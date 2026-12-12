@@ -1,0 +1,3 @@
+Fichiers audio générés avec Kokoro-82M v1.1-zh (hexgrad, licence Apache 2.0),
+voix zf_007, via sherpa-onnx (Apache 2.0), à partir du pinyin de data/hsk.json.
+https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
