@@ -1,6 +1,7 @@
 import { BookOpen, ChevronRight, Flame, GraduationCap, PenLine, Play, Settings2, Sprout, Target } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { AudioButton } from '../components/AudioButton'
+import { Han, Pinyin } from '../components/Tones'
 import { levelLabel, levelOf, mainForm, otherForm, SYSTEMS, type Script, type Word } from '../data/vocab'
 import { dayKey, estimateLevel, levelsProgress, streak, type ProgressData } from '../lib/progress'
 import type { Settings } from '../lib/settings'
@@ -149,9 +150,9 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
           <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
             {recent.map((w) => (
               <li key={w.id} className="w-28 shrink-0 rounded-2xl border border-line bg-card p-3">
-                <p className="han text-2xl leading-tight">{mainForm(w, script)}</p>
-                {otherForm(w, script) && <p className="han text-xs text-muted">{otherForm(w, script)}</p>}
-                <p className="mt-1 truncate text-sm font-medium text-accent">{w.pinyin}</p>
+                <Han text={mainForm(w, script)} p={w.pinyin} className="han block text-2xl leading-tight" />
+                {otherForm(w, script) && <Han text={otherForm(w, script)!} p={w.pinyin} className="han block text-xs opacity-70" />}
+                <Pinyin p={w.pinyin} han={w.hanzi} className="mt-1 block truncate text-sm font-medium" />
                 <p className="truncate text-xs text-muted">{w.fr[0]}</p>
               </li>
             ))}
@@ -169,10 +170,10 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
           <div className="flex items-center gap-3 rounded-2xl bg-lune p-4">
             <div className="min-w-0 flex-1">
               <p className="han text-4xl leading-tight">
-                {mainForm(wordOfDay, script)}
-                {otherForm(wordOfDay, script) && <span className="ml-2 text-lg text-muted">{otherForm(wordOfDay, script)}</span>}
+                <Han text={mainForm(wordOfDay, script)} p={wordOfDay.pinyin} />
+                {otherForm(wordOfDay, script) && <Han text={otherForm(wordOfDay, script)!} p={wordOfDay.pinyin} className="ml-2 text-lg opacity-70" />}
               </p>
-              <p className="font-medium text-accent">{wordOfDay.pinyin}</p>
+              <Pinyin p={wordOfDay.pinyin} han={wordOfDay.hanzi} className="block font-medium" />
               <p className="line-clamp-2 text-sm">{wordOfDay.fr.slice(0, 3).join(' ; ')}</p>
             </div>
             <div className="flex flex-col gap-2">

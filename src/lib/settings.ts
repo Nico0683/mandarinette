@@ -7,10 +7,12 @@ export interface Settings {
   newPerDay: number
   /** Caractères simplifiés, traditionnels ou les deux */
   script: Script
+  /** Colorer pinyin et caractères selon les tons */
+  toneColors: boolean
 }
 
 const KEY = 'hanzi-fr:settings:v1'
-export const DEFAULT_SETTINGS: Settings = { system: 'hsk3', levels: [1], newPerDay: 10, script: 'both' }
+export const DEFAULT_SETTINGS: Settings = { system: 'hsk3', levels: [1], newPerDay: 10, script: 'both', toneColors: true }
 
 export function loadSettings(): Settings {
   try {

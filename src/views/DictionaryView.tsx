@@ -2,8 +2,10 @@ import { Check, ChevronDown, Copy, PenLine, Search, X } from 'lucide-react'
 import { pinyin } from 'pinyin-pro'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { AudioButton } from '../components/AudioButton'
+import { Han, Pinyin } from '../components/Tones'
 import { levelLabel, levelOf, mainForm, otherForm, SYSTEMS, wordLevelLabel, type HskSystem, type Script, type Word } from '../data/vocab'
-import { HAN_RE, numberedToAccented } from '../lib/pinyin'
+import { HAN_RE, normalizeFr, numberedToAccented, stripTones } from '../lib/pinyin'
+import { splitPinyin } from '../lib/tones'
 import { searchWords } from '../lib/search'
 import { formatInterval } from '../lib/sm2'
 import type { Deck } from '../lib/storage'
@@ -18,6 +20,47 @@ interface Props {
 
 const PAGE = 60
 
+type Sort = 'pinyin' | 'fr' | 'level'
+const SORTS: { id: Sort; label: string }[] = [
+  { id: 'pinyin', label: 'A–Z pinyin' },
+  { id: 'fr', label: 'A–Z français' },
+  { id: 'level', label: 'Programme' },
+]
+const SORT_KEY = 'hanzi-fr:dict-sort'
+function readSort(): Sort {
+  try {
+    const v = localStorage.getItem(SORT_KEY)
+    return v === 'fr' || v === 'level' ? v : 'pinyin'
+  } catch {
+    return 'pinyin'
+  }
+}
+
+const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true })
+
+/** Clé de tri pinyin : lettres sans tons, puis tons syllabe par syllabe (mā < má < mǎ < mà < ma) */
+function pinyinKey(w: Word): [string, string] {
+  const letters = stripTones(w.pinyin).replace(/[^a-z]/g, '')
+  const tones = (splitPinyin(w.pinyin, [...w.hanzi].length) ?? [])
+    .filter((x) => x.tone)
+    .map((x) => x.tone)
+    .join('')
+  return [letters, tones]
+}
+
+/** Clé de tri français : premier sens, sans les précisions entre parenthèses en tête */
+function frKey(w: Word): string {
+  const first = w.fr[0] ?? ''
+  return normalizeFr(first.replace(/^(\s*\([^)]*\)\s*)+/, '').replace(/^[^\p{L}\d]+/u, '')) || normalizeFr(first)
+}
+
+/** Lettre d'en-tête de section */
+function initial(w: Word, sort: Sort): string {
+  const k = sort === 'pinyin' ? stripTones(w.pinyin) : frKey(w)
+  const c = k.replace(/^[^a-z\d]+/, '')[0] ?? '#'
+  return /[a-z]/.test(c) ? c.toUpperCase() : '#'
+}
+
 export function DictionaryView({ words, deck, system, script, onWrite }: Props) {
   const [query, setQuery] = useState('')
   const [level, setLevel] = useState<number | null>(null)
@@ -25,13 +68,25 @@ export function DictionaryView({ words, deck, system, script, onWrite }: Props) 
   const [shown, setShown] = useState(PAGE)
   const [copied, setCopied] = useState(false)
   const [now] = useState(Date.now)
+  const [sort, setSort] = useState<Sort>(readSort)
   const deferred = useDeferredValue(query)
+
+  // Clés de tri calculées une fois pour tout le vocabulaire
+  const keys = useMemo(() => new Map(words.map((w) => [w.id, { py: pinyinKey(w), fr: frKey(w) }])), [words])
 
   const pool = useMemo(() => {
     const list = level === null ? words : words.filter((w) => levelOf(w, system) === level)
-    // Sans recherche : ordre d'apprentissage du programme choisi
-    return [...list].sort((a, b) => (levelOf(a, system) ?? 99) - (levelOf(b, system) ?? 99) || a.freq - b.freq)
-  }, [words, level, system])
+    const byLevel = (a: Word, b: Word) => (levelOf(a, system) ?? 99) - (levelOf(b, system) ?? 99) || a.freq - b.freq
+    if (sort === 'level') return [...list].sort(byLevel)
+    if (sort === 'fr') return [...list].sort((a, b) => collator.compare(keys.get(a.id)!.fr, keys.get(b.id)!.fr) || a.freq - b.freq)
+    return [...list].sort((a, b) => {
+      const ka = keys.get(a.id)!.py
+      const kb = keys.get(b.id)!.py
+      return ka[0] < kb[0] ? -1 : ka[0] > kb[0] ? 1 : ka[1] < kb[1] ? -1 : ka[1] > kb[1] ? 1 : a.freq - b.freq
+    })
+  }, [words, level, system, sort, keys])
+  const searching = deferred.trim() !== ''
+  const sections = !searching && sort !== 'level'
 
   const results = useMemo(() => searchWords(pool, deferred), [pool, deferred])
 
@@ -113,6 +168,30 @@ export function DictionaryView({ words, deck, system, script, onWrite }: Props) 
             </button>
           ))}
         </div>
+
+        {/* Tri */}
+        <div className="flex items-center gap-1.5 text-sm">
+          <span className="text-xs text-muted">Trier :</span>
+          {SORTS.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              aria-pressed={sort === o.id}
+              onClick={() => {
+                setSort(o.id)
+                setShown(PAGE)
+                try {
+                  localStorage.setItem(SORT_KEY, o.id)
+                } catch {
+                  /* stockage indisponible */
+                }
+              }}
+              className={`rounded-full px-2.5 py-1 text-xs font-medium ${sort === o.id ? 'bg-accent-soft text-accent' : 'text-muted'}`}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 pb-4">
@@ -123,10 +202,12 @@ export function DictionaryView({ words, deck, system, script, onWrite }: Props) 
                 ? `${results.length >= 200 ? '200+' : results.length} résultat${results.length > 1 ? 's' : ''}`
                 : `${results.length.toLocaleString('fr-FR')} mots`}
               {level !== null && ` · HSK ${levelLabel(system, level)}`}
+              {searching && ' · par pertinence'}
             </p>
-            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
-              {results.slice(0, shown).map((w) => (
+            <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
+              {results.slice(0, shown).map((w, i, arr) => (
                 <WordRow
+                  section={sections && (i === 0 || initial(arr[i - 1], sort) !== initial(w, sort)) ? initial(w, sort) : undefined}
                   key={w.id}
                   w={w}
                   deck={deck}
@@ -158,6 +239,7 @@ export function DictionaryView({ words, deck, system, script, onWrite }: Props) 
 }
 
 function WordRow({
+  section,
   w,
   deck,
   now,
@@ -167,6 +249,7 @@ function WordRow({
   onToggle,
   onWrite,
 }: {
+  section?: string
   w: Word
   deck: Deck
   now: number
@@ -182,6 +265,11 @@ function WordRow({
 
   return (
     <li>
+      {section && (
+        <div className="sticky top-0 z-10 border-b border-line bg-paper/95 px-4 py-1 font-display text-sm font-semibold text-accent backdrop-blur">
+          {section}
+        </div>
+      )}
       <div
         role="button"
         tabIndex={0}
@@ -190,12 +278,12 @@ function WordRow({
         className="flex items-center gap-3 px-4 py-3 active:bg-paper"
       >
         <span className={`han flex shrink-0 flex-col ${w.hanzi.length > 3 ? 'w-24' : 'w-16'}`}>
-          <span className={w.hanzi.length > 3 ? 'text-lg' : 'text-2xl'}>{mainForm(w, script)}</span>
-          {otherForm(w, script) && <span className="text-xs text-muted">{otherForm(w, script)}</span>}
+          <Han text={mainForm(w, script)} p={w.pinyin} className={w.hanzi.length > 3 ? 'text-lg' : 'text-2xl'} />
+          {otherForm(w, script) && <Han text={otherForm(w, script)!} p={w.pinyin} className="text-xs opacity-70" />}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2">
-            <span className="truncate font-medium text-accent">{w.pinyin}</span>
+            <Pinyin p={w.pinyin} han={w.hanzi} className="truncate font-medium" />
             <span className="shrink-0 text-[11px] text-muted">{wordLevelLabel(w, system)}</span>
           </div>
           <div className="truncate text-sm text-muted">{w.fr.join(', ')}</div>
@@ -213,7 +301,7 @@ function WordRow({
           {w.alt?.map((a, i) => (
             <div key={a.pinyin}>
               <AudioButton text={`${w.hanzi}~${i + 2}`} label={`${w.hanzi} ${a.pinyin}`} size="xs" className="mr-1.5 align-middle" />
-              <span className="font-medium text-accent">{a.pinyin}</span>
+              <Pinyin p={a.pinyin} han={w.hanzi} className="font-medium" />
               {a.trad && script !== 'simp' && <span className="han"> ({a.trad})</span>} : {a.fr.join(', ')}
             </div>
           ))}

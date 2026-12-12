@@ -1,6 +1,7 @@
 import { ArrowLeftRight, PartyPopper } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { AudioButton } from '../components/AudioButton'
+import { Han, Pinyin } from '../components/Tones'
 import { Exercise } from '../components/Exercise'
 import type { Skill } from '../lib/progress'
 import { mainForm, otherForm, wordLevelLabel, type Script, type Word } from '../data/vocab'
@@ -49,16 +50,16 @@ function read<T extends string>(key: string, fallback: T): T {
 }
 
 /** Caractères du mot selon l'écriture choisie ; en mode « les deux », le traditionnel en dessous. */
-function Hanzi({ w, script }: { w: Word; script: Script }) {
+function Hanzi({ w, script, colored }: { w: Word; script: Script; colored?: boolean }) {
   const main = mainForm(w, script)
   const other = otherForm(w, script)
   return (
     <span className="flex flex-col items-center gap-1">
-      <span className={`han ${hanziSize(main.length)} font-medium tracking-wide`}>{main}</span>
+      <Han text={main} p={w.pinyin} plain={!colored} className={`han ${hanziSize(main.length)} font-medium tracking-wide`} />
       {other && (
         <span className="han text-2xl text-muted" title="Traditionnel">
           <span className="mr-1.5 align-middle text-xs">繁</span>
-          {other}
+          <Han text={other} p={w.pinyin} plain={!colored} />
         </span>
       )}
     </span>
@@ -140,7 +141,7 @@ export function ReviewView({ words, deck, stats, settings, onGrade, onSkill, onO
   const meanings = current.fr.slice(0, 4).join(' · ')
   const front =
     direction === 'zh-fr' ? (
-      <Hanzi w={current} script={settings.script} />
+      <Hanzi w={current} script={settings.script} colored={revealed} />
     ) : (
       <span className="text-2xl leading-snug font-semibold">{meanings}</span>
     )
@@ -235,20 +236,20 @@ export function ReviewView({ words, deck, stats, settings, onGrade, onSkill, onO
                 <div className="h-px w-16 bg-line" />
                 {direction === 'zh-fr' ? (
                   <>
-                    <span className="text-2xl font-medium text-accent">{current.pinyin}</span>
+                    <Pinyin p={current.pinyin} han={current.hanzi} className="text-2xl font-medium" />
                     <span className="text-lg leading-snug">{meanings}</span>
                   </>
                 ) : (
                   <>
-                    <Hanzi w={current} script={settings.script} />
-                    <span className="text-2xl font-medium text-accent">{current.pinyin}</span>
+                    <Hanzi w={current} script={settings.script} colored />
+                    <Pinyin p={current.pinyin} han={current.hanzi} className="text-2xl font-medium" />
                     <AudioButton text={current.hanzi} />
                   </>
                 )}
                 {current.alt?.map((a, i) => (
                   <span key={a.pinyin} className="text-sm text-muted">
                     <AudioButton text={`${current.hanzi}~${i + 2}`} label={`${current.hanzi} ${a.pinyin}`} size="xs" className="mr-1 align-middle" />
-                    aussi <span className="font-medium text-accent">{a.pinyin}</span>
+                    aussi <Pinyin p={a.pinyin} han={current.hanzi} className="font-medium" />
                     {a.trad && settings.script !== 'simp' && <span className="han"> ({a.trad})</span>} : {a.fr.join(', ')}
                   </span>
                 ))}

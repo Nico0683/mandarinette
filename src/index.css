@@ -14,6 +14,12 @@
   --color-vermillon: #c0392b;
   --color-jade: #2e7d5b;
   --color-jade-soft: #e3f1ea;
+  /* Couleurs des tons (lisibles sur papier et blanc, contraste ≥ 4,5:1) */
+  --color-tone1: #c0392b; /* 1er ton : vermillon, le sceau */
+  --color-tone2: #2e7d5b; /* 2e ton : jade, les feuilles */
+  --color-tone3: #2b63a8; /* 3e ton : indigo, l'encre */
+  --color-tone4: #a8327a; /* 4e ton : prune, la fleur de prunier */
+  --color-tone5: #7a6e62; /* ton neutre : gris */
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Fredoka', var(--font-sans);
   --font-han: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Source Han Sans SC', sans-serif;

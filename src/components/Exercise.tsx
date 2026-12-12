@@ -9,6 +9,7 @@ import type { Settings } from '../lib/settings'
 import { audioSupported, speak } from '../lib/speech'
 import { pinyin as toPinyin } from 'pinyin-pro'
 import { AudioButton } from './AudioButton'
+import { Han, Pinyin } from './Tones'
 import { CharWriter } from './CharWriter'
 
 interface Props {
@@ -74,11 +75,15 @@ export function Exercise({ word, type, pool, settings, onAnswer, onNext }: Props
         <p className="text-sm font-medium text-muted">{QUESTION[type]}</p>
         {showsHanzi && (
           <div className="flex flex-col items-center">
-            <span className={`han ${hanziClass(main.length)} font-medium`}>{main}</span>
-            {other && <span className="han mt-1 text-xl text-muted">繁 {other}</span>}
+            <Han text={main} p={word.pinyin} plain={!showsPinyin} className={`han ${hanziClass(main.length)} font-medium`} />
+            {other && (
+              <span className="han mt-1 text-xl text-muted">
+                繁 <Han text={other} p={word.pinyin} plain={!showsPinyin} />
+              </span>
+            )}
           </div>
         )}
-        {showsPinyin && <span className="text-2xl font-medium text-accent">{word.pinyin}</span>}
+        {showsPinyin && <Pinyin p={word.pinyin} han={word.hanzi} className="text-2xl font-medium" />}
         {showsMeaning && <span className="text-xl leading-snug font-semibold">{word.fr.slice(0, 3).join(' · ')}</span>}
         {(type === 'meaning' || type === 'oral') && <AudioButton text={word.hanzi} />}
       </div>
@@ -317,9 +322,9 @@ function Feedback({ word, script, correct, note, onNext }: { word: Word; script:
       </div>
       {note && <p className="mb-1 text-sm text-muted">{note}</p>}
       <div className="flex items-center gap-3">
-        <span className="han text-3xl">{mainForm(word, script)}</span>
+        <Han text={mainForm(word, script)} p={word.pinyin} className="han text-3xl" />
         <div className="min-w-0 flex-1">
-          <div className="font-medium text-accent">{word.pinyin}</div>
+          <Pinyin p={word.pinyin} han={word.hanzi} className="block font-medium" />
           <div className="truncate text-sm">{word.fr.slice(0, 3).join(', ')}</div>
         </div>
         <AudioButton text={word.hanzi} size="sm" className="bg-white" />

@@ -5,6 +5,7 @@ import { SettingsSheet } from './components/SettingsSheet'
 import { levelLabel, loadVocab, SYSTEMS, type Word } from './data/vocab'
 import { buildQueue } from './lib/queue'
 import { hideSplash } from './lib/splash'
+import { ToneColorsContext } from './lib/toneContext'
 import { loadProgress, recordActivity, saveProgress, type ProgressData, type Skill } from './lib/progress'
 import { loadSettings, saveSettings, type Settings } from './lib/settings'
 import type { Grade } from './lib/sm2'
@@ -89,6 +90,7 @@ export default function App() {
   }
 
   return (
+    <ToneColorsContext.Provider value={settings.toneColors}>
     <div className="flex h-dvh flex-col">
       <header className="pt-safe shrink-0 border-b border-line bg-card/95">
         <div className="mx-auto flex max-w-md items-center gap-2 px-4 py-2.5">
@@ -231,5 +233,6 @@ export default function App() {
         />
       )}
     </div>
+    </ToneColorsContext.Provider>
   )
 }

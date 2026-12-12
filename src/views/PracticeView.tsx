@@ -1,4 +1,5 @@
 import { ArrowLeft, Brush, Ear, Keyboard, Languages, Mic, PenLine, Shuffle, Sparkles, Trophy, X, type LucideIcon } from 'lucide-react'
+import { Han, Pinyin } from '../components/Tones'
 import { useMemo, useState } from 'react'
 import { Exercise } from '../components/Exercise'
 import { levelLabel, levelOf, mainForm, type Word } from '../data/vocab'
@@ -180,8 +181,8 @@ function Session({
             <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
               {missed.map(({ word }) => (
                 <li key={word.id} className="flex items-center gap-3 px-4 py-2.5">
-                  <span className="han text-xl">{mainForm(word, settings.script)}</span>
-                  <span className="font-medium text-accent">{word.pinyin}</span>
+                  <Han text={mainForm(word, settings.script)} p={word.pinyin} className="han text-xl" />
+                  <Pinyin p={word.pinyin} han={word.hanzi} className="font-medium" />
                   <span className="min-w-0 flex-1 truncate text-sm text-muted">{word.fr.slice(0, 2).join(', ')}</span>
                 </li>
               ))}

@@ -1,4 +1,5 @@
 import { RotateCcw, X } from 'lucide-react'
+import { TONE_CLASS, TONE_LEGEND } from '../lib/tones'
 import { useMemo, useState } from 'react'
 import { levelLabel, levelOf, SYSTEMS, type HskSystem, type Script, type Word } from '../data/vocab'
 import type { Settings } from '../lib/settings'
@@ -98,6 +99,29 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
               </button>
             ))}
           </div>
+        </Section>
+
+        <Section title="Couleurs des tons" hint="Pinyin et caractères prennent la couleur de leur ton. Masquées pendant les exercices sur les tons.">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.toneColors}
+            onClick={() => onChange({ ...settings, toneColors: !settings.toneColors })}
+            className="flex w-full items-center gap-3 rounded-2xl border border-line bg-card px-3 py-2.5 text-left"
+          >
+            <span className="grid flex-1 grid-cols-5 gap-1 text-center">
+              {TONE_LEGEND.map((t) => (
+                <span key={t.tone} className={settings.toneColors ? TONE_CLASS[t.tone] : 'text-muted'}>
+                  <span className="han block text-xl leading-tight">{t.han}</span>
+                  <span className="block text-sm font-medium">{t.example}</span>
+                  <span className="block text-[10px] text-muted">{t.label}</span>
+                </span>
+              ))}
+            </span>
+            <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${settings.toneColors ? 'bg-jade' : 'bg-line'}`}>
+              <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${settings.toneColors ? 'left-6' : 'left-1'}`} />
+            </span>
+          </button>
         </Section>
 
         <Section title="Niveaux à apprendre" hint="Les nouvelles cartes viennent de ces niveaux. Les mots déjà vus restent en révision.">
