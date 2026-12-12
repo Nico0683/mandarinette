@@ -6,7 +6,7 @@ import { listen, listenSupported, type ListenHandle } from '../lib/listen'
 import { numberedToAccented } from '../lib/pinyin'
 import type { Skill } from '../lib/progress'
 import type { Settings } from '../lib/settings'
-import { speak, speechSupported } from '../lib/speech'
+import { audioSupported, speak } from '../lib/speech'
 import { pinyin as toPinyin } from 'pinyin-pro'
 import { AudioButton } from './AudioButton'
 import { CharWriter } from './CharWriter'
@@ -234,7 +234,7 @@ function OralInput({ word, done, onAnswer }: { word: Word; done: boolean; onAnsw
       {error && <p className="text-center text-sm text-vermillon">{error}</p>}
       {heard && !done && <p className="text-sm text-muted">Entendu : {heard.text}</p>}
       <div className="flex items-center gap-4">
-        {speechSupported && (
+        {audioSupported && (
           <button
             type="button"
             onClick={() => speak(word.hanzi)}

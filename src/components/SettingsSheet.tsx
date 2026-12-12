@@ -174,14 +174,38 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
           </button>
         </Section>
 
-        <p className="pb-4 text-xs leading-relaxed text-muted">
-          Vocabulaire : listes HSK de drkameleon/complete-hsk-vocabulary (MIT). Traductions : CFDICT © Chine Informations
-          (CC BY-SA 3.0) et compléments CxDICT (CC BY-SA 4.0). Tracés : hanzi-writer-data (Make Me a Hanzi).
-        </p>
+        <Section title="Sources et licences">
+          <ul className="space-y-1.5 pb-4 text-xs leading-relaxed text-muted">
+            {CREDITS.map(([what, text, url]) => (
+              <li key={what}>
+                <b className="font-semibold text-ink">{what}</b> :{' '}
+                <a href={url} target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-2">
+                  {text}
+                </a>
+              </li>
+            ))}
+            <li>
+              Le vocabulaire traduit de Mandarinette (fichier <code>data/hsk.json</code>) est dérivé de CFDICT et diffusé sous la même
+              licence, CC BY-SA 4.0.
+            </li>
+          </ul>
+        </Section>
       </div>
     </div>
   )
 }
+
+const CREDITS: [string, string, string][] = [
+  ['Listes HSK', 'complete-hsk-vocabulary, drkameleon (MIT)', 'https://github.com/drkameleon/complete-hsk-vocabulary'],
+  ['Traductions', 'CFDICT © Chine Informations (CC BY-SA 3.0)', 'https://chine.in/mandarin/dictionnaire/CFDICT/'],
+  ['Compléments', 'CxDICT, licryle (CC BY-SA 4.0)', 'https://github.com/licryle/CxDICT'],
+  ['Tracés des caractères', 'Make Me a Hanzi / hanzi-writer-data (Arphic Public License)', 'https://github.com/skishore/makemeahanzi'],
+  ['Voix', 'Kokoro-82M v1.1-zh, hexgrad (Apache 2.0), via sherpa-onnx', 'https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh'],
+  ['Écriture au doigt', 'hanzi-writer, David Chanin (MIT)', 'https://github.com/chanind/hanzi-writer'],
+  ['Pinyin', 'pinyin-pro (MIT)', 'https://github.com/zh-lx/pinyin-pro'],
+  ['Police', 'Fredoka (SIL Open Font License)', 'https://github.com/hafontia-zz/Fredoka'],
+  ['Icônes', 'Lucide (ISC)', 'https://lucide.dev'],
+]
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (

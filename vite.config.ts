@@ -32,9 +32,19 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json}'],
         // ~3 000 fichiers de tracés : mis en cache à la demande plutôt que préchargés
-        globIgnores: ['hanzi-data/**'],
+        globIgnores: ['hanzi-data/**', 'audio/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
+          {
+            // ~12 000 fichiers audio : mis en cache au fil de l'écoute
+            urlPattern: ({ url }) => url.pathname.includes('/audio/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'audio',
+              expiration: { maxEntries: 13000 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
           {
             urlPattern: ({ url }) => url.pathname.includes('/hanzi-data/'),
             handler: 'CacheFirst',
@@ -50,7 +60,7 @@ export default defineConfig({
             options: {
               cacheName: 'hanzi-writer-data',
               expiration: { maxEntries: 500, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
+              cacheableResponse: { statuses: [200] },
             },
           },
         ],

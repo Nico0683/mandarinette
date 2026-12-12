@@ -33,7 +33,7 @@ function numericKey(p) {
 
 /** « ài hào » → « àihào », « Xī ān » → « Xī'ān » */
 function joinPinyin(p) {
-  const syl = p.trim().replace(/[0-5]/g, '').split(/\s+/)
+  const syl = p.trim().replace(/u:/g, 'ü').replace(/˙/g, '').replace(/[0-5]/g, '').split(/\s+/)
   return syl.reduce((acc, s, i) => {
     if (i === 0) return s
     if (i === syl.length - 1 && /^(r|er)$/.test(s)) return acc + 'r' // érhuà : 一会儿 yīhuìr

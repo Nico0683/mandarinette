@@ -245,8 +245,9 @@ export function ReviewView({ words, deck, stats, settings, onGrade, onSkill, onO
                     <AudioButton text={current.hanzi} />
                   </>
                 )}
-                {current.alt?.map((a) => (
+                {current.alt?.map((a, i) => (
                   <span key={a.pinyin} className="text-sm text-muted">
+                    <AudioButton text={`${current.hanzi}~${i + 2}`} label={`${current.hanzi} ${a.pinyin}`} size="xs" className="mr-1 align-middle" />
                     aussi <span className="font-medium text-accent">{a.pinyin}</span>
                     {a.trad && settings.script !== 'simp' && <span className="han"> ({a.trad})</span>} : {a.fr.join(', ')}
                   </span>

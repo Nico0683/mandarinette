@@ -210,8 +210,9 @@ function WordRow({
               <li key={f}>{f}</li>
             ))}
           </ol>
-          {w.alt?.map((a) => (
+          {w.alt?.map((a, i) => (
             <div key={a.pinyin}>
+              <AudioButton text={`${w.hanzi}~${i + 2}`} label={`${w.hanzi} ${a.pinyin}`} size="xs" className="mr-1.5 align-middle" />
               <span className="font-medium text-accent">{a.pinyin}</span>
               {a.trad && script !== 'simp' && <span className="han"> ({a.trad})</span>} : {a.fr.join(', ')}
             </div>
