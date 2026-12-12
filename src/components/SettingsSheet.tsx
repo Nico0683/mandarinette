@@ -185,6 +185,12 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
               </li>
             ))}
             <li>
+              <a href={`${import.meta.env.BASE_URL}confidentialite.html`} target="_blank" rel="noreferrer" className="font-semibold text-accent underline underline-offset-2">
+                Politique de confidentialité
+              </a>{' '}
+              : aucune donnée collectée, votre progression reste sur votre appareil.
+            </li>
+            <li>
               Le vocabulaire traduit de Mandarinette (fichier <code>data/hsk.json</code>) est dérivé de CFDICT et diffusé sous la même
               licence, CC BY-SA 4.0.
             </li>
