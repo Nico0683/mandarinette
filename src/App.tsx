@@ -4,6 +4,7 @@ import { BottomNav, type Tab } from './components/BottomNav'
 import { SettingsSheet } from './components/SettingsSheet'
 import { levelLabel, loadVocab, SYSTEMS, type Word } from './data/vocab'
 import { buildQueue } from './lib/queue'
+import { hideSplash } from './lib/splash'
 import { loadProgress, recordActivity, saveProgress, type ProgressData, type Skill } from './lib/progress'
 import { loadSettings, saveSettings, type Settings } from './lib/settings'
 import type { Grade } from './lib/sm2'
@@ -65,6 +66,10 @@ export default function App() {
   useEffect(() => {
     void fetchVocab()
   }, [fetchVocab])
+  // L'écran d'ouverture disparaît une fois le vocabulaire chargé (ou en cas d'erreur)
+  useEffect(() => {
+    if (words || error) hideSplash()
+  }, [words, error])
   const load = () => {
     setError(false)
     void fetchVocab()

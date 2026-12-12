@@ -11,7 +11,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'logo.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'logo.svg', 'wordmark.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Mandarinette — le chinois, un quartier à la fois',
         short_name: 'Mandarinette',

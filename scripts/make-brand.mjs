@@ -115,6 +115,13 @@ const icon = (pad) => svg(512, 512, `<g transform="translate(${pad} ${pad + 8}) 
 files['docs/brand/icone-app.svg'] = icon(40)
 files['public/favicon.svg'] = svg(512, 512, mascot({ withSeal: false }))
 files['public/logo.svg'] = svg(512, 512, mascot())
+{
+  // Nom seul (écran d'ouverture de l'application)
+  const size = 120
+  const tw = textWidth('Mandarinette', size)
+  const w = Math.ceil(tw + 20)
+  files['public/wordmark.svg'] = svg(w, 210, wordmark(10, 120, size) + glyph('小', w / 2 - 68, 138, 64, C.vermillon) + glyph('桔', w / 2 + 4, 138, 64, C.vermillon))
+}
 
 for (const [f, content] of Object.entries(files)) writeFileSync(f, content)
 console.log('SVG :', Object.keys(files).join(', '))
