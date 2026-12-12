@@ -1,34 +1,43 @@
 import { Check, ChevronDown, Copy, PenLine, Search, X } from 'lucide-react'
 import { pinyin } from 'pinyin-pro'
-import { useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import { AudioButton } from '../components/AudioButton'
-import { HSK1, type Word } from '../data/hsk1'
+import { levelLabel, levelOf, SYSTEMS, wordLevelLabel, type HskSystem, type Word } from '../data/vocab'
 import { HAN_RE, numberedToAccented } from '../lib/pinyin'
-import { formatInterval } from '../lib/sm2'
 import { searchWords } from '../lib/search'
+import { formatInterval } from '../lib/sm2'
 import type { Deck } from '../lib/storage'
 
 interface Props {
+  words: Word[]
   deck: Deck
+  system: HskSystem
   onWrite: (hanzi: string) => void
 }
 
-export function DictionaryView({ deck, onWrite }: Props) {
+const PAGE = 60
+
+export function DictionaryView({ words, deck, system, onWrite }: Props) {
   const [query, setQuery] = useState('')
+  const [level, setLevel] = useState<number | null>(null)
   const [open, setOpen] = useState<string | null>(null)
+  const [shown, setShown] = useState(PAGE)
   const [copied, setCopied] = useState(false)
   const [now] = useState(Date.now)
+  const deferred = useDeferredValue(query)
 
-  const results = useMemo(() => searchWords(HSK1, query), [query])
+  const pool = useMemo(() => {
+    const list = level === null ? words : words.filter((w) => levelOf(w, system) === level)
+    // Sans recherche : ordre d'apprentissage du programme choisi
+    return [...list].sort((a, b) => (levelOf(a, system) ?? 99) - (levelOf(b, system) ?? 99) || a.freq - b.freq)
+  }, [words, level, system])
+
+  const results = useMemo(() => searchWords(pool, deferred), [pool, deferred])
 
   // Convertisseur : pinyin numéroté → accents ; caractères → pinyin
   const hasHan = HAN_RE.test(query)
   const hasNumbers = /[a-zA-Züv:][0-5]/.test(query)
-  const conversion = hasHan
-    ? pinyin(query, { type: 'string' })
-    : hasNumbers
-      ? numberedToAccented(query)
-      : ''
+  const conversion = hasHan ? pinyin(query, { type: 'string' }) : hasNumbers ? numberedToAccented(query) : ''
 
   async function copy() {
     try {
@@ -40,13 +49,6 @@ export function DictionaryView({ deck, onWrite }: Props) {
     }
   }
 
-  const grouped = useMemo(() => {
-    if (query.trim()) return null
-    const map = new Map<string, Word[]>()
-    for (const w of HSK1) map.set(w.category, [...(map.get(w.category) ?? []), w])
-    return [...map.entries()]
-  }, [query])
-
   return (
     <div className="mx-auto flex h-full max-w-md flex-col">
       <div className="shrink-0 space-y-2 px-4 pt-3 pb-2">
@@ -54,11 +56,15 @@ export function DictionaryView({ deck, onWrite }: Props) {
           <Search size={20} className="shrink-0 text-muted" />
           <input
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setShown(PAGE)
+            }}
             placeholder="Français, pinyin (wo3 ai4 ni3) ou 汉字"
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
+            enterKeyHint="search"
             className="min-w-0 flex-1 bg-transparent py-3.5 text-base outline-none"
           />
           {query && (
@@ -87,33 +93,62 @@ export function DictionaryView({ deck, onWrite }: Props) {
             </button>
           </div>
         )}
+
+        {/* Filtre par niveau */}
+        <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
+          {[null, ...SYSTEMS[system].levels].map((l) => (
+            <button
+              key={l ?? 'all'}
+              type="button"
+              onClick={() => {
+                setLevel(l)
+                setShown(PAGE)
+              }}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium ${
+                level === l ? 'border-ink bg-ink text-white' : 'border-line bg-card text-muted'
+              }`}
+            >
+              {l === null ? 'Tous' : `HSK ${levelLabel(system, l)}`}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 pb-4">
-        {grouped ? (
-          grouped.map(([cat, words]) => (
-            <section key={cat} className="mb-4">
-              <h3 className="mb-1.5 px-1 text-xs font-semibold tracking-wide text-muted uppercase">{cat}</h3>
-              <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
-                {words.map((w) => (
-                  <WordRow key={w.id} w={w} deck={deck} now={now} open={open === w.id} onToggle={setOpen} onWrite={onWrite} />
-                ))}
-              </ul>
-            </section>
-          ))
-        ) : results.length ? (
+        {results.length ? (
           <>
             <p className="mb-1.5 px-1 text-xs text-muted">
-              {results.length} résultat{results.length > 1 ? 's' : ''} · HSK 1
+              {deferred.trim()
+                ? `${results.length >= 200 ? '200+' : results.length} résultat${results.length > 1 ? 's' : ''}`
+                : `${results.length.toLocaleString('fr-FR')} mots`}
+              {level !== null && ` · HSK ${levelLabel(system, level)}`}
             </p>
             <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
-              {results.map((w) => (
-                <WordRow key={w.id} w={w} deck={deck} now={now} open={open === w.id} onToggle={setOpen} onWrite={onWrite} />
+              {results.slice(0, shown).map((w) => (
+                <WordRow
+                  key={w.id}
+                  w={w}
+                  deck={deck}
+                  now={now}
+                  system={system}
+                  open={open === w.id}
+                  onToggle={setOpen}
+                  onWrite={onWrite}
+                />
               ))}
             </ul>
+            {results.length > shown && (
+              <button
+                type="button"
+                onClick={() => setShown((s) => s + PAGE)}
+                className="mt-3 w-full rounded-2xl border border-line bg-card py-3 font-medium"
+              >
+                Afficher plus ({(results.length - shown).toLocaleString('fr-FR')} restants)
+              </button>
+            )}
           </>
         ) : (
-          <p className="mt-10 text-center text-muted">Aucun mot trouvé dans le lexique HSK 1.</p>
+          <p className="mt-10 text-center text-muted">Aucun mot trouvé.</p>
         )}
       </div>
     </div>
@@ -124,6 +159,7 @@ function WordRow({
   w,
   deck,
   now,
+  system,
   open,
   onToggle,
   onWrite,
@@ -131,13 +167,14 @@ function WordRow({
   w: Word
   deck: Deck
   now: number
+  system: HskSystem
   open: boolean
   onToggle: (id: string | null) => void
   onWrite: (hanzi: string) => void
 }) {
   const card = deck[w.id]
   const days = card ? Math.ceil((card.due - now) / 86_400_000) : 0
-  const status = !card ? 'Nouveau' : days <= 0 ? 'À réviser' : `Dans ${formatInterval(days)}`
+  const status = !card ? 'pas encore étudié' : days <= 0 ? 'à réviser' : `dans ${formatInterval(days)}`
 
   return (
     <li>
@@ -148,35 +185,46 @@ function WordRow({
         onKeyDown={(e) => e.key === 'Enter' && onToggle(open ? null : w.id)}
         className="flex items-center gap-3 px-4 py-3 active:bg-paper"
       >
-        <span className="han w-16 shrink-0 text-2xl">{w.hanzi}</span>
+        <span className={`han shrink-0 ${w.hanzi.length > 3 ? 'w-24 text-lg' : 'w-16 text-2xl'}`}>{w.hanzi}</span>
         <div className="min-w-0 flex-1">
-          <div className="font-medium text-accent">{w.pinyin}</div>
+          <div className="flex items-baseline gap-2">
+            <span className="truncate font-medium text-accent">{w.pinyin}</span>
+            <span className="shrink-0 text-[11px] text-muted">{wordLevelLabel(w, system)}</span>
+          </div>
           <div className="truncate text-sm text-muted">{w.fr.join(', ')}</div>
         </div>
         <AudioButton text={w.hanzi} size="sm" />
         <ChevronDown size={18} className={`shrink-0 text-muted transition ${open ? 'rotate-180' : ''}`} />
       </div>
       {open && (
-        <div className="animate-pop flex items-center gap-2 bg-paper/60 px-4 py-3">
-          <div className="flex-1 text-sm">
-            <div>
-              <span className="text-muted">Caractères : </span>
-              <span className="han">
-                {[...w.hanzi].map((c) => `${c} (${pinyin(c)})`).join(' · ')}
-              </span>
+        <div className="animate-pop space-y-2 bg-paper/60 px-4 py-3 text-sm">
+          <ol className="list-decimal space-y-0.5 pl-5">
+            {w.fr.map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ol>
+          {w.alt?.map((a) => (
+            <div key={a.pinyin}>
+              <span className="font-medium text-accent">{a.pinyin}</span> : {a.fr.join(', ')}
             </div>
-            <div>
-              <span className="text-muted">Révision : </span>
-              {status}
-            </div>
+          ))}
+          {w.hanzi.length > 1 && (
+            <div className="han text-muted">{[...w.hanzi].map((c) => `${c} ${pinyin(c)}`).join(' · ')}</div>
+          )}
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <span className="text-muted">
+              Révision : {status}
+              {w.hsk2 && w.hsk3 && system === 'hsk3' && ` · HSK 2.0 : ${w.hsk2}`}
+              {w.hsk2 && w.hsk3 && system === 'hsk2' && ` · HSK 3.0 : ${levelLabel('hsk3', w.hsk3)}`}
+            </span>
+            <button
+              type="button"
+              onClick={() => onWrite(w.hanzi)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2 font-medium text-white"
+            >
+              <PenLine size={16} /> Écrire
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => onWrite(w.hanzi)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-medium text-white"
-          >
-            <PenLine size={16} /> Écrire
-          </button>
         </div>
       )}
     </li>

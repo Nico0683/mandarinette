@@ -1,17 +1,38 @@
 import { Search, X } from 'lucide-react'
 import { pinyin } from 'pinyin-pro'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AudioButton } from '../components/AudioButton'
 import { CharWriter } from '../components/CharWriter'
-import { HSK1 } from '../data/hsk1'
+import { levelOf, type Word } from '../data/vocab'
 import { HAN_RE } from '../lib/pinyin'
+import { searchWords } from '../lib/search'
+import type { Settings } from '../lib/settings'
+import type { Deck } from '../lib/storage'
 
 interface Props {
+  words: Word[]
+  deck: Deck
+  settings: Settings
   initialText?: string
 }
 
-export function WriteView({ initialText }: Props) {
-  const [text, setText] = useState(initialText ?? HSK1[0].hanzi)
+export function WriteView({ words, deck, settings, initialText }: Props) {
+  // Mots proposés : les derniers révisés, complétés par ceux des niveaux choisis
+  const suggestions = useMemo(() => {
+    const recent = words
+      .filter((w) => deck[w.id])
+      .sort((a, b) => (deck[b.id].lastReview ?? 0) - (deck[a.id].lastReview ?? 0))
+      .slice(0, 40)
+    const levels = new Set(settings.levels)
+    const fill = words
+      .filter((w) => !deck[w.id] && levels.has(levelOf(w, settings.system) ?? 0))
+      .sort((a, b) => a.freq - b.freq)
+      .slice(0, Math.max(0, 40 - recent.length))
+    return [...recent, ...fill]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [words])
+  const byHanzi = useMemo(() => new Map(words.map((w) => [w.hanzi, w])), [words])
+  const [text, setText] = useState(initialText ?? suggestions[0]?.hanzi ?? '我')
   const [charIdx, setCharIdx] = useState(0)
   const [searching, setSearching] = useState(false)
   const [custom, setCustom] = useState('')
@@ -36,8 +57,13 @@ export function WriteView({ initialText }: Props) {
 
   const chars = [...text].filter((c) => HAN_RE.test(c))
   const char = chars[Math.min(charIdx, chars.length - 1)] ?? '我'
-  const word = HSK1.find((w) => w.hanzi === text)
+  const word = byHanzi.get(text)
   const reading = word?.pinyin ?? pinyin(text)
+
+  // Le mot en cours (venu du dictionnaire par ex.) est ajouté en tête s'il n'est pas proposé
+  const chips = suggestions.some((w) => w.hanzi === text)
+    ? suggestions.map((w) => w.hanzi)
+    : [text, ...suggestions.map((w) => w.hanzi)]
 
   function select(t: string) {
     setText(t)
@@ -52,8 +78,11 @@ export function WriteView({ initialText }: Props) {
           className="flex shrink-0 items-center gap-2 px-4 pt-3 pb-2"
           onSubmit={(e) => {
             e.preventDefault()
-            if ([...custom].some((c) => HAN_RE.test(c))) {
-              select(custom.trim())
+            const q = custom.trim()
+            // Caractères tapés directement, sinon premier résultat de recherche (pinyin ou français)
+            const target = HAN_RE.test(q) ? [...q].filter((c) => HAN_RE.test(c)).join('') : searchWords(words, q, 1)[0]?.hanzi
+            if (target) {
+              select(target)
               setCustom('')
               setSearching(false)
             }
@@ -63,7 +92,7 @@ export function WriteView({ initialText }: Props) {
             autoFocus
             value={custom}
             onChange={(e) => setCustom(e.target.value)}
-            placeholder="Tapez un caractère : 学"
+            placeholder="汉字, pinyin ou français"
             lang="zh-CN"
             enterKeyHint="go"
             className="han h-11 min-w-0 flex-1 rounded-full border border-line bg-card px-4 outline-none focus:border-accent"
@@ -90,19 +119,19 @@ export function WriteView({ initialText }: Props) {
           >
             <Search size={18} />
           </button>
-          {HSK1.map((w) => {
-            const active = w.hanzi === text
+          {chips.map((h) => {
+            const active = h === text
             return (
               <button
-                key={w.id}
+                key={h}
                 type="button"
                 data-active={active}
-                onClick={() => select(w.hanzi)}
+                onClick={() => select(h)}
                 className={`han h-11 shrink-0 rounded-full border px-3.5 text-lg transition ${
                   active ? 'border-accent bg-accent text-white' : 'border-line bg-card'
                 }`}
               >
-                {w.hanzi}
+                {h}
               </button>
             )
           })}
@@ -114,7 +143,7 @@ export function WriteView({ initialText }: Props) {
         <div className="flex w-full items-center gap-2 rounded-2xl border border-line bg-card px-3 py-2">
           <div className="min-w-0 flex-1">
             <div className="font-medium text-accent">{reading}</div>
-            <div className="truncate text-sm text-muted">{word ? word.fr.join(', ') : 'Hors lexique'}</div>
+            <div className="truncate text-sm text-muted">{word ? word.fr.join(', ') : 'Hors vocabulaire HSK'}</div>
           </div>
           {chars.length > 1 &&
             chars.map((c, i) => (

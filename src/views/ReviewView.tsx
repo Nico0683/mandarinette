@@ -1,17 +1,20 @@
-import { ArrowLeftRight, PartyPopper, RotateCcw } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { ArrowLeftRight, PartyPopper } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { AudioButton } from '../components/AudioButton'
-import { HSK1, type Word } from '../data/hsk1'
+import { wordLevelLabel, type Word } from '../data/vocab'
 import { aheadQueue, buildQueue } from '../lib/queue'
+import type { Settings } from '../lib/settings'
 import { formatInterval, newCardState, previewInterval, type Grade } from '../lib/sm2'
 import { speak } from '../lib/speech'
 import type { Deck, DailyStats } from '../lib/storage'
 
 interface Props {
+  words: Word[]
   deck: Deck
   stats: DailyStats
+  settings: Settings
   onGrade: (id: string, g: Grade) => void
-  onReset: () => void
+  onOpenSettings: () => void
 }
 
 type Direction = 'zh-fr' | 'fr-zh'
@@ -24,22 +27,41 @@ const GRADES: { grade: Grade; label: string; cls: string }[] = [
   { grade: 5, label: 'Facile', cls: 'bg-ink text-white' },
 ]
 
-export function ReviewView({ deck, stats, onGrade, onReset }: Props) {
+/** Taille des caractères selon la longueur du mot (les chengyu ont 4 caractères ou plus). */
+function hanziSize(len: number) {
+  if (len <= 2) return 'text-7xl sm:text-8xl'
+  if (len <= 3) return 'text-6xl'
+  if (len <= 4) return 'text-5xl'
+  return 'text-4xl'
+}
+
+function readDirection(): Direction {
+  try {
+    return (localStorage.getItem(DIR_KEY) as Direction | null) ?? 'zh-fr'
+  } catch {
+    return 'zh-fr'
+  }
+}
+
+export function ReviewView({ words, deck, stats, settings, onGrade, onOpenSettings }: Props) {
   // La file est figée au début de la session ; les cartes ratées sont remises à la fin.
-  const [queue, setQueue] = useState<Word[]>(() => buildQueue(HSK1, deck, stats))
+  const [queue, setQueue] = useState<Word[]>(() => buildQueue(words, deck, stats, settings))
   const [revealed, setRevealed] = useState(false)
   const [done, setDone] = useState(0)
-  const [direction, setDirection] = useState<Direction>(
-    () => (localStorage.getItem(DIR_KEY) as Direction | null) ?? 'zh-fr',
-  )
+  const [direction, setDirection] = useState<Direction>(readDirection)
 
-  useEffect(() => localStorage.setItem(DIR_KEY, direction), [direction])
+  useEffect(() => {
+    try {
+      localStorage.setItem(DIR_KEY, direction)
+    } catch {
+      /* ignore */
+    }
+  }, [direction])
 
   const current = queue[0]
   const state = current ? (deck[current.id] ?? newCardState()) : null
   const isNew = current ? !deck[current.id] : false
-
-  const learnedCount = useMemo(() => Object.keys(deck).length, [deck])
+  const learnedCount = Object.keys(deck).length
 
   function reveal() {
     setRevealed(true)
@@ -64,38 +86,29 @@ export function ReviewView({ deck, stats, onGrade, onReset }: Props) {
           <h2 className="text-xl font-semibold">Session terminée !</h2>
           <p className="mt-1 text-muted">
             {stats.reviewed} carte{stats.reviewed > 1 ? 's' : ''} révisée{stats.reviewed > 1 ? 's' : ''} aujourd'hui ·{' '}
-            {learnedCount}/{HSK1.length} mots étudiés
+            {learnedCount.toLocaleString('fr-FR')} mot{learnedCount > 1 ? 's' : ''} étudié{learnedCount > 1 ? 's' : ''}
           </p>
         </div>
         <button
           type="button"
-          onClick={() => setQueue(aheadQueue(HSK1, deck))}
+          onClick={() => setQueue(aheadQueue(words, deck, settings))}
           className="w-full max-w-xs rounded-2xl bg-ink py-4 font-semibold text-white active:scale-[0.98]"
         >
-          Réviser en avance
+          Continuer (10 cartes de plus)
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            if (confirm('Effacer toute la progression ?')) {
-              onReset()
-              setQueue(buildQueue(HSK1, {}, { day: 0, reviewed: 0, newSeen: 0 }))
-              setDone(0)
-            }
-          }}
-          className="inline-flex items-center gap-1.5 text-sm text-muted"
-        >
-          <RotateCcw size={14} /> Réinitialiser la progression
+        <button type="button" onClick={onOpenSettings} className="text-sm font-medium text-accent">
+          Changer de niveau ou de rythme
         </button>
       </div>
     )
   }
 
+  const meanings = current.fr.slice(0, 4).join(' · ')
   const front =
     direction === 'zh-fr' ? (
-      <span className="han text-7xl font-medium tracking-wide sm:text-8xl">{current.hanzi}</span>
+      <span className={`han ${hanziSize(current.hanzi.length)} font-medium tracking-wide`}>{current.hanzi}</span>
     ) : (
-      <span className="text-3xl font-semibold">{current.fr.join(', ')}</span>
+      <span className="text-2xl leading-snug font-semibold">{meanings}</span>
     )
 
   return (
@@ -132,14 +145,13 @@ export function ReviewView({ deck, stats, onGrade, onReset }: Props) {
         key={current.id + String(revealed)}
         onClick={() => !revealed && reveal()}
         onKeyDown={(e) => e.key === 'Enter' && !revealed && reveal()}
-        className="animate-pop relative mt-4 flex flex-1 flex-col items-center justify-center gap-4 rounded-3xl border border-line bg-card p-6 text-center shadow-sm"
+        className="animate-pop relative mt-4 flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto rounded-3xl border border-line bg-card px-5 py-14 text-center shadow-sm"
       >
-        <span className="absolute top-4 left-4 rounded-full bg-paper px-2.5 py-0.5 text-xs text-muted">
-          {isNew ? 'Nouveau' : current.category}
+        <span className="absolute top-4 left-4 flex gap-1.5 text-xs">
+          {isNew && <span className="rounded-full bg-accent px-2.5 py-0.5 font-semibold text-white">Nouveau</span>}
+          <span className="rounded-full bg-paper px-2.5 py-0.5 text-muted">{wordLevelLabel(current, settings.system)}</span>
         </span>
-        {direction === 'zh-fr' && (
-          <AudioButton text={current.hanzi} size="md" className="absolute top-3 right-3" />
-        )}
+        {direction === 'zh-fr' && <AudioButton text={current.hanzi} size="md" className="absolute top-3 right-3" />}
 
         {front}
 
@@ -149,15 +161,20 @@ export function ReviewView({ deck, stats, onGrade, onReset }: Props) {
             {direction === 'zh-fr' ? (
               <>
                 <span className="text-2xl font-medium text-accent">{current.pinyin}</span>
-                <span className="text-xl">{current.fr.join(', ')}</span>
+                <span className="text-lg leading-snug">{meanings}</span>
               </>
             ) : (
               <>
-                <span className="han text-6xl font-medium">{current.hanzi}</span>
+                <span className={`han ${hanziSize(current.hanzi.length)} font-medium`}>{current.hanzi}</span>
                 <span className="text-2xl font-medium text-accent">{current.pinyin}</span>
                 <AudioButton text={current.hanzi} />
               </>
             )}
+            {current.alt?.map((a) => (
+              <span key={a.pinyin} className="text-sm text-muted">
+                aussi <span className="font-medium text-accent">{a.pinyin}</span> : {a.fr.join(', ')}
+              </span>
+            ))}
           </div>
         ) : (
           <span className="text-sm text-muted">Touchez pour voir la réponse</span>
@@ -165,7 +182,7 @@ export function ReviewView({ deck, stats, onGrade, onReset }: Props) {
       </div>
 
       {/* Actions — en bas, accessibles au pouce */}
-      <div className="mt-3 h-[4.5rem]">
+      <div className="mt-3 h-[4.5rem] shrink-0">
         {revealed && state ? (
           <div className="grid h-full grid-cols-4 gap-2">
             {GRADES.map(({ grade: g, label, cls }) => (

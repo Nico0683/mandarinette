@@ -9,7 +9,9 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "predev": "node scripts/copy-hanzi-data.mjs",
-    "prebuild": "node scripts/copy-hanzi-data.mjs"
+    "prebuild": "node scripts/copy-hanzi-data.mjs",
+    "data:fetch": "node scripts/fetch-sources.mjs",
+    "data:build": "node scripts/build-hsk.mjs"
   },
   "dependencies": {
     "hanzi-writer": "^3.7.3",

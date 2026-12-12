@@ -4,10 +4,25 @@ import { useEffect, useRef, useState } from 'react'
 
 const CDN = 'https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0'
 
+const get = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText))))
+
+// Option de build : tracés regroupés en paquets (hébergements limités en nombre de fichiers)
+const SHARDS = Number(import.meta.env.VITE_HANZI_SHARDS) || 0
+const shardCache = new Map<number, Promise<Record<string, unknown>>>()
+function fromShard(char: string) {
+  const i = char.codePointAt(0)! % SHARDS
+  let p = shardCache.get(i)
+  if (!p) {
+    p = get(`${import.meta.env.BASE_URL}hanzi-shards/${i}.json`)
+    shardCache.set(i, p)
+  }
+  return p.then((s) => s[char] ?? Promise.reject(new Error('absent')))
+}
+
 /** Données locales (copiées au build pour le hors-ligne), sinon CDN. */
 const loader: CharDataLoaderFn = (char, onLoad, onError) => {
-  const get = (url: string) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText))))
-  get(`${import.meta.env.BASE_URL}hanzi-data/${char}.json`)
+  const local = SHARDS ? fromShard(char) : get(`${import.meta.env.BASE_URL}hanzi-data/${char}.json`)
+  local
     .catch(() => get(`${CDN}/${encodeURIComponent(char)}.json`))
     .then(onLoad)
     .catch(onError)
