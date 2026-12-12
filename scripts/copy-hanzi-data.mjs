@@ -7,7 +7,10 @@ import { fileURLToPath } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const vocab = JSON.parse(readFileSync(join(root, 'public/data/hsk.json'), 'utf8'))
 const chars = new Set()
-for (const w of vocab) for (const c of w.h) chars.add(c)
+for (const w of vocab) {
+  // simplifié + traditionnel (forme principale et autres lectures)
+  for (const c of w.h + (w.t ?? '') + (w.x ?? []).map((x) => x[2] ?? '').join('')) chars.add(c)
+}
 
 const dataDir = join(root, 'node_modules/hanzi-writer-data')
 const outDir = join(root, 'public/hanzi-data')

@@ -1,12 +1,16 @@
 export interface Reading {
   pinyin: string
   fr: string[]
+  /** Forme traditionnelle propre à cette lecture, si différente */
+  trad?: string
 }
 
 export interface Word {
   /** Identifiant = caractères simplifiés (uniques dans le vocabulaire) */
   id: string
   hanzi: string
+  /** Forme traditionnelle (= hanzi si identique) */
+  trad: string
   pinyin: string
   fr: string[]
   /** Niveau HSK 2.0 (1-6) */
@@ -20,6 +24,19 @@ export interface Word {
 }
 
 export type HskSystem = 'hsk3' | 'hsk2'
+
+/** Écriture affichée : simplifiée, traditionnelle ou les deux */
+export type Script = 'simp' | 'trad' | 'both'
+
+/** Forme principale à afficher selon l'écriture choisie */
+export function mainForm(w: Word, script: Script): string {
+  return script === 'trad' ? w.trad : w.hanzi
+}
+
+/** Forme secondaire (affichée en petit en mode « les deux »), ou null */
+export function otherForm(w: Word, script: Script): string | null {
+  return script === 'both' && w.trad !== w.hanzi ? w.trad : null
+}
 
 export const SYSTEMS: Record<HskSystem, { label: string; levels: number[] }> = {
   hsk3: { label: 'HSK 3.0', levels: [1, 2, 3, 4, 5, 6, 7] },
@@ -48,9 +65,10 @@ interface RawWord {
   p: string
   f: string[]
   q: number
+  t?: string
   o?: number
   n?: number
-  x?: [string, string[]][]
+  x?: ([string, string[]] | [string, string[], string])[]
 }
 
 let cache: Promise<Word[]> | null = null
@@ -66,12 +84,13 @@ export function loadVocab(): Promise<Word[]> {
       raw.map((r) => ({
         id: r.h,
         hanzi: r.h,
+        trad: r.t ?? r.h,
         pinyin: r.p,
         fr: r.f,
         hsk2: r.o,
         hsk3: r.n,
         freq: r.q,
-        alt: r.x?.map(([pinyin, fr]) => ({ pinyin, fr })),
+        alt: r.x?.map(([pinyin, fr, trad]) => ({ pinyin, fr, trad })),
       })),
     )
     .catch((e) => {

@@ -3,6 +3,7 @@
 PWA mobile-first (React + TypeScript + Vite + Tailwind CSS v4), pensée pour une utilisation à une main.
 
 **Vocabulaire : 11 470 mots, tout le HSK 2.0 (niveaux 1-6, ~5 000 mots) et le HSK 3.0 (niveaux 1-9, ~11 000 mots), traduits en français.**
+Chaque mot est disponible en caractères **simplifiés et traditionnels** (réglage « Écriture » : simplifié, traditionnel ou les deux).
 
 ## Fonctionnalités
 

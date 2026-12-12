@@ -54,9 +54,11 @@ export default function App() {
   )
 
   function changeSettings(s: Settings) {
+    // Changer seulement l'écriture affichée ne relance pas la session de révision
+    const onlyScript = s.system === settings.system && s.newPerDay === settings.newPerDay && s.levels.join() === settings.levels.join()
     setSettings(s)
     saveSettings(s)
-    setSession((n) => n + 1)
+    if (!onlyScript) setSession((n) => n + 1)
   }
 
   return (
@@ -118,6 +120,7 @@ export default function App() {
                   words={words}
                   deck={deck}
                   system={settings.system}
+                  script={settings.script}
                   onWrite={(h) => {
                     setWriteText(h)
                     setTab('write')

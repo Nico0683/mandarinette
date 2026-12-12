@@ -1,6 +1,6 @@
 import { RotateCcw, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { levelLabel, levelOf, SYSTEMS, type HskSystem, type Word } from '../data/vocab'
+import { levelLabel, levelOf, SYSTEMS, type HskSystem, type Script, type Word } from '../data/vocab'
 import type { Settings } from '../lib/settings'
 import type { Deck } from '../lib/storage'
 
@@ -14,6 +14,12 @@ interface Props {
 }
 
 const NEW_PER_DAY = [5, 10, 20, 30]
+
+const SCRIPTS: { id: Script; zh: string; label: string }[] = [
+  { id: 'simp', zh: '简', label: 'Simplifié' },
+  { id: 'trad', zh: '繁', label: 'Traditionnel' },
+  { id: 'both', zh: '简繁', label: 'Les deux' },
+]
 
 export function SettingsSheet({ words, deck, settings, onChange, onReset, onClose }: Props) {
   const [confirmReset, setConfirmReset] = useState(false)
@@ -71,6 +77,24 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
               >
                 <div className={`font-semibold ${s === system ? 'text-accent' : ''}`}>{SYSTEMS[s].label}</div>
                 <div className="text-xs text-muted">{s === 'hsk3' ? 'Depuis 2021 · 9 niveaux' : 'Ancien · 6 niveaux'}</div>
+              </button>
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Écriture" hint="Les deux : le simplifié en grand, le traditionnel en dessous quand il diffère.">
+          <div className="grid grid-cols-3 gap-2">
+            {SCRIPTS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => onChange({ ...settings, script: s.id })}
+                className={`rounded-2xl border px-2 py-2.5 transition ${
+                  settings.script === s.id ? 'border-accent bg-accent-soft text-accent' : 'border-line bg-card'
+                }`}
+              >
+                <div className="han text-lg">{s.zh}</div>
+                <div className="text-xs">{s.label}</div>
               </button>
             ))}
           </div>

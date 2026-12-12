@@ -35,11 +35,15 @@ function index(words: Word[]): Indexed[] {
 function scoreOne(it: Indexed, q: string): number {
   const { w } = it
   if (HAN_RE.test(q)) {
-    if (w.hanzi === q) return 100
-    if (w.hanzi.startsWith(q)) return 70
-    if (w.hanzi.includes(q)) return 60
-    if (q.length > 1 && q.includes(w.hanzi)) return 40
-    return 0
+    let best = 0
+    // Simplifié et traditionnel
+    for (const h of w.trad === w.hanzi ? [w.hanzi] : [w.hanzi, w.trad]) {
+      if (h === q) best = Math.max(best, 100)
+      else if (h.startsWith(q)) best = Math.max(best, 70)
+      else if (h.includes(q)) best = Math.max(best, 60)
+      else if (q.length > 1 && q.includes(h)) best = Math.max(best, 40)
+    }
+    return best
   }
 
   let score = 0

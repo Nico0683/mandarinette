@@ -1,7 +1,7 @@
 import { ArrowLeftRight, PartyPopper } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { AudioButton } from '../components/AudioButton'
-import { wordLevelLabel, type Word } from '../data/vocab'
+import { mainForm, otherForm, wordLevelLabel, type Script, type Word } from '../data/vocab'
 import { aheadQueue, buildQueue } from '../lib/queue'
 import type { Settings } from '../lib/settings'
 import { formatInterval, newCardState, previewInterval, type Grade } from '../lib/sm2'
@@ -41,6 +41,23 @@ function readDirection(): Direction {
   } catch {
     return 'zh-fr'
   }
+}
+
+/** Caractères du mot selon l'écriture choisie ; en mode « les deux », le traditionnel en dessous. */
+function Hanzi({ w, script }: { w: Word; script: Script }) {
+  const main = mainForm(w, script)
+  const other = otherForm(w, script)
+  return (
+    <span className="flex flex-col items-center gap-1">
+      <span className={`han ${hanziSize(main.length)} font-medium tracking-wide`}>{main}</span>
+      {other && (
+        <span className="han text-2xl text-muted" title="Traditionnel">
+          <span className="mr-1.5 align-middle text-xs">繁</span>
+          {other}
+        </span>
+      )}
+    </span>
+  )
 }
 
 export function ReviewView({ words, deck, stats, settings, onGrade, onOpenSettings }: Props) {
@@ -106,7 +123,7 @@ export function ReviewView({ words, deck, stats, settings, onGrade, onOpenSettin
   const meanings = current.fr.slice(0, 4).join(' · ')
   const front =
     direction === 'zh-fr' ? (
-      <span className={`han ${hanziSize(current.hanzi.length)} font-medium tracking-wide`}>{current.hanzi}</span>
+      <Hanzi w={current} script={settings.script} />
     ) : (
       <span className="text-2xl leading-snug font-semibold">{meanings}</span>
     )
@@ -165,14 +182,15 @@ export function ReviewView({ words, deck, stats, settings, onGrade, onOpenSettin
               </>
             ) : (
               <>
-                <span className={`han ${hanziSize(current.hanzi.length)} font-medium`}>{current.hanzi}</span>
+                <Hanzi w={current} script={settings.script} />
                 <span className="text-2xl font-medium text-accent">{current.pinyin}</span>
                 <AudioButton text={current.hanzi} />
               </>
             )}
             {current.alt?.map((a) => (
               <span key={a.pinyin} className="text-sm text-muted">
-                aussi <span className="font-medium text-accent">{a.pinyin}</span> : {a.fr.join(', ')}
+                aussi <span className="font-medium text-accent">{a.pinyin}</span>
+                {a.trad && settings.script !== 'simp' && <span className="han"> ({a.trad})</span>} : {a.fr.join(', ')}
               </span>
             ))}
           </div>

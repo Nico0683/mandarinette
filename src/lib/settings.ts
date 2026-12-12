@@ -1,14 +1,16 @@
-import type { HskSystem } from '../data/vocab'
+import type { HskSystem, Script } from '../data/vocab'
 
 export interface Settings {
   system: HskSystem
   /** Niveaux d'où proviennent les nouvelles cartes */
   levels: number[]
   newPerDay: number
+  /** Caractères simplifiés, traditionnels ou les deux */
+  script: Script
 }
 
 const KEY = 'hanzi-fr:settings:v1'
-export const DEFAULT_SETTINGS: Settings = { system: 'hsk3', levels: [1], newPerDay: 10 }
+export const DEFAULT_SETTINGS: Settings = { system: 'hsk3', levels: [1], newPerDay: 10, script: 'both' }
 
 export function loadSettings(): Settings {
   try {

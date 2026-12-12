@@ -2,7 +2,7 @@ import { Check, ChevronDown, Copy, PenLine, Search, X } from 'lucide-react'
 import { pinyin } from 'pinyin-pro'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { AudioButton } from '../components/AudioButton'
-import { levelLabel, levelOf, SYSTEMS, wordLevelLabel, type HskSystem, type Word } from '../data/vocab'
+import { levelLabel, levelOf, mainForm, otherForm, SYSTEMS, wordLevelLabel, type HskSystem, type Script, type Word } from '../data/vocab'
 import { HAN_RE, numberedToAccented } from '../lib/pinyin'
 import { searchWords } from '../lib/search'
 import { formatInterval } from '../lib/sm2'
@@ -12,12 +12,13 @@ interface Props {
   words: Word[]
   deck: Deck
   system: HskSystem
+  script: Script
   onWrite: (hanzi: string) => void
 }
 
 const PAGE = 60
 
-export function DictionaryView({ words, deck, system, onWrite }: Props) {
+export function DictionaryView({ words, deck, system, script, onWrite }: Props) {
   const [query, setQuery] = useState('')
   const [level, setLevel] = useState<number | null>(null)
   const [open, setOpen] = useState<string | null>(null)
@@ -131,6 +132,7 @@ export function DictionaryView({ words, deck, system, onWrite }: Props) {
                   deck={deck}
                   now={now}
                   system={system}
+                  script={script}
                   open={open === w.id}
                   onToggle={setOpen}
                   onWrite={onWrite}
@@ -160,6 +162,7 @@ function WordRow({
   deck,
   now,
   system,
+  script,
   open,
   onToggle,
   onWrite,
@@ -168,6 +171,7 @@ function WordRow({
   deck: Deck
   now: number
   system: HskSystem
+  script: Script
   open: boolean
   onToggle: (id: string | null) => void
   onWrite: (hanzi: string) => void
@@ -185,7 +189,10 @@ function WordRow({
         onKeyDown={(e) => e.key === 'Enter' && onToggle(open ? null : w.id)}
         className="flex items-center gap-3 px-4 py-3 active:bg-paper"
       >
-        <span className={`han shrink-0 ${w.hanzi.length > 3 ? 'w-24 text-lg' : 'w-16 text-2xl'}`}>{w.hanzi}</span>
+        <span className={`han flex shrink-0 flex-col ${w.hanzi.length > 3 ? 'w-24' : 'w-16'}`}>
+          <span className={w.hanzi.length > 3 ? 'text-lg' : 'text-2xl'}>{mainForm(w, script)}</span>
+          {otherForm(w, script) && <span className="text-xs text-muted">{otherForm(w, script)}</span>}
+        </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2">
             <span className="truncate font-medium text-accent">{w.pinyin}</span>
@@ -205,9 +212,18 @@ function WordRow({
           </ol>
           {w.alt?.map((a) => (
             <div key={a.pinyin}>
-              <span className="font-medium text-accent">{a.pinyin}</span> : {a.fr.join(', ')}
+              <span className="font-medium text-accent">{a.pinyin}</span>
+              {a.trad && script !== 'simp' && <span className="han"> ({a.trad})</span>} : {a.fr.join(', ')}
             </div>
           ))}
+          {w.trad !== w.hanzi && (
+            <div>
+              <span className="text-muted">Simplifié </span>
+              <span className="han text-base">{w.hanzi}</span>
+              <span className="text-muted"> · traditionnel </span>
+              <span className="han text-base">{w.trad}</span>
+            </div>
+          )}
           {w.hanzi.length > 1 && (
             <div className="han text-muted">{[...w.hanzi].map((c) => `${c} ${pinyin(c)}`).join(' · ')}</div>
           )}

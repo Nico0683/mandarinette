@@ -32,6 +32,9 @@ export function WriteView({ words, deck, settings, initialText }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [words])
   const byHanzi = useMemo(() => new Map(words.map((w) => [w.hanzi, w])), [words])
+  const byTrad = useMemo(() => new Map(words.map((w) => [w.trad, w])), [words])
+  // Forme tracée : simplifiée ou traditionnelle
+  const [form, setForm] = useState<'simp' | 'trad'>(settings.script === 'trad' ? 'trad' : 'simp')
   const [text, setText] = useState(initialText ?? suggestions[0]?.hanzi ?? '我')
   const [charIdx, setCharIdx] = useState(0)
   const [searching, setSearching] = useState(false)
@@ -55,9 +58,11 @@ export function WriteView({ words, deck, settings, initialText }: Props) {
     chipsRef.current?.querySelector('[data-active="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
   }, [text, searching])
 
-  const chars = [...text].filter((c) => HAN_RE.test(c))
-  const char = chars[Math.min(charIdx, chars.length - 1)] ?? '我'
   const word = byHanzi.get(text)
+  const hasTrad = !!word && word.trad !== word.hanzi
+  const shown = form === 'trad' && word ? word.trad : text
+  const chars = [...shown].filter((c) => HAN_RE.test(c))
+  const char = chars[Math.min(charIdx, chars.length - 1)] ?? '我'
   const reading = word?.pinyin ?? pinyin(text)
 
   // Le mot en cours (venu du dictionnaire par ex.) est ajouté en tête s'il n'est pas proposé
@@ -80,7 +85,13 @@ export function WriteView({ words, deck, settings, initialText }: Props) {
             e.preventDefault()
             const q = custom.trim()
             // Caractères tapés directement, sinon premier résultat de recherche (pinyin ou français)
-            const target = HAN_RE.test(q) ? [...q].filter((c) => HAN_RE.test(c)).join('') : searchWords(words, q, 1)[0]?.hanzi
+            let target = HAN_RE.test(q) ? [...q].filter((c) => HAN_RE.test(c)).join('') : searchWords(words, q, 1)[0]?.hanzi
+            // Mot saisi en traditionnel : on le retrouve et on trace la forme traditionnelle
+            const tradWord = target && !byHanzi.has(target) ? byTrad.get(target) : undefined
+            if (tradWord) {
+              target = tradWord.hanzi
+              setForm('trad')
+            }
             if (target) {
               select(target)
               setCustom('')
@@ -127,11 +138,12 @@ export function WriteView({ words, deck, settings, initialText }: Props) {
                 type="button"
                 data-active={active}
                 onClick={() => select(h)}
+                aria-label={h}
                 className={`han h-11 shrink-0 rounded-full border px-3.5 text-lg transition ${
                   active ? 'border-accent bg-accent text-white' : 'border-line bg-card'
                 }`}
               >
-                {h}
+                {settings.script === 'trad' ? (byHanzi.get(h)?.trad ?? h) : h}
               </button>
             )
           })}
@@ -145,6 +157,25 @@ export function WriteView({ words, deck, settings, initialText }: Props) {
             <div className="font-medium text-accent">{reading}</div>
             <div className="truncate text-sm text-muted">{word ? word.fr.join(', ') : 'Hors vocabulaire HSK'}</div>
           </div>
+          {hasTrad && (
+            <div className="flex shrink-0 overflow-hidden rounded-xl border border-line" role="group" aria-label="Forme à tracer">
+              {(['simp', 'trad'] as const).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={form === f}
+                  aria-label={f === 'simp' ? 'Simplifié' : 'Traditionnel'}
+                  onClick={() => {
+                    setForm(f)
+                    setCharIdx(0)
+                  }}
+                  className={`han h-10 w-9 text-base ${form === f ? 'bg-ink text-white' : 'bg-card text-muted'}`}
+                >
+                  {f === 'simp' ? '简' : '繁'}
+                </button>
+              ))}
+            </div>
+          )}
           {chars.length > 1 &&
             chars.map((c, i) => (
               <button
@@ -163,7 +194,7 @@ export function WriteView({ words, deck, settings, initialText }: Props) {
         </div>
 
         <CharWriter
-          key={char + charIdx}
+          key={char + charIdx + form}
           char={char}
           size={size}
           onComplete={() => setTimeout(() => setCharIdx((i) => Math.min(i + 1, chars.length - 1)), 1200)}

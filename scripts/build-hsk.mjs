@@ -132,7 +132,7 @@ for (const w of hsk) {
       const num = f.transcriptions.numeric.replace(/\s*r5?$/, '')
       fr = clean(french(base, num, f.transcriptions.pinyin.replace(/r$/, '')) ?? [])
     }
-    readings.push({ p: pinyin, f: fr, en: f.meanings })
+    readings.push({ p: pinyin, f: fr, en: f.meanings, t: f.traditional })
   }
   let kept = readings.filter((r) => r.f.length)
   if (kept.length > 1) {
@@ -145,9 +145,12 @@ for (const w of hsk) {
   }
 
   const entry = { h: w.simplified, p: kept[0].p, f: kept[0].f, q: w.frequency }
+  // Forme traditionnelle (omise quand identique à la forme simplifiée)
+  if (kept[0].t && kept[0].t !== w.simplified) entry.t = kept[0].t
   if (old) entry.o = Number(old.slice(4))
   if (neu) entry.n = Number(neu.slice(4))
-  if (kept.length > 1) entry.x = kept.slice(1, 3).map((r) => [r.p, r.f.slice(0, 3)])
+  if (kept.length > 1)
+    entry.x = kept.slice(1, 3).map((r) => (r.t && r.t !== (entry.t ?? w.simplified) ? [r.p, r.f.slice(0, 3), r.t] : [r.p, r.f.slice(0, 3)]))
   words.push(entry)
 }
 
