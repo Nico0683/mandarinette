@@ -4,6 +4,8 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+  // Sous-dossier de publication (ex. /mandarinette/ sur GitHub Pages)
+  base: process.env.BASE_PATH ?? '/',
   plugins: [
     react(),
     tailwindcss(),
@@ -15,7 +17,8 @@ export default defineConfig({
         short_name: 'Mandarinette',
         description: 'Flashcards, écriture et dictionnaire HSK 1 à 9 pour apprendre le mandarin depuis le français.',
         lang: 'fr',
-        start_url: '/',
+        start_url: './',
+        scope: './',
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#fbf5ec',

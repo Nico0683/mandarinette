@@ -28,6 +28,13 @@ npm run preview  # tester la PWA buildée
 
 Pour tester sur un téléphone du même réseau : `npm run dev -- --host`.
 
+## Mise en ligne (GitHub Pages)
+
+Chaque envoi sur la branche `main` construit et publie l'application avec le workflow
+`.github/workflows/deploy.yml`, à l'adresse `https://<utilisateur>.github.io/<dépôt>/`
+(le sous-dossier est passé à Vite par la variable `BASE_PATH`).
+Sur le téléphone : ouvrir l'adresse puis « Ajouter à l'écran d'accueil ».
+
 ## Organisation
 
 ```
