@@ -1,8 +1,9 @@
-import { BookOpen, ChartNoAxesColumn, Layers, Target, type LucideIcon } from 'lucide-react'
+import { BookOpen, ChartNoAxesColumn, House, Layers, Target, type LucideIcon } from 'lucide-react'
 
-export type Tab = 'review' | 'practice' | 'dict' | 'progress'
+export type Tab = 'home' | 'review' | 'practice' | 'dict' | 'progress'
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
+  { id: 'home', label: 'Accueil', icon: House },
   { id: 'review', label: 'Réviser', icon: Layers },
   { id: 'practice', label: 'Pratiquer', icon: Target },
   { id: 'dict', label: 'Dictionnaire', icon: BookOpen },
@@ -31,7 +32,7 @@ export function BottomNav({ tab, onChange, badge = 0 }: Props) {
                   active ? 'text-accent' : 'text-muted'
                 }`}
               >
-                <span className={`rounded-full px-4 py-1 transition ${active ? 'bg-accent-soft' : ''}`}>
+                <span className={`rounded-full px-3.5 py-1 transition ${active ? 'bg-accent-soft' : ''}`}>
                   <Icon size={22} strokeWidth={active ? 2.4 : 2} />
                 </span>
                 {label}

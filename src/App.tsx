@@ -8,6 +8,7 @@ import { loadProgress, recordActivity, saveProgress, type ProgressData, type Ski
 import { loadSettings, saveSettings, type Settings } from './lib/settings'
 import type { Grade } from './lib/sm2'
 import { useDeck } from './lib/useDeck'
+import { HomeView } from './views/HomeView'
 import { ReviewView } from './views/ReviewView'
 
 // Chargés à la demande : pinyin-pro et hanzi-writer alourdissent le bundle
@@ -16,6 +17,7 @@ const ProgressView = lazy(() => import('./views/ProgressView').then((m) => ({ de
 const DictionaryView = lazy(() => import('./views/DictionaryView').then((m) => ({ default: m.DictionaryView })))
 
 const TITLES: Record<Tab, { zh: string; fr: string }> = {
+  home: { zh: '首页', fr: 'Mandarinette' },
   review: { zh: '复习', fr: 'Réviser' },
   practice: { zh: '练习', fr: 'Pratiquer' },
   dict: { zh: '词典', fr: 'Dictionnaire' },
@@ -33,7 +35,7 @@ function levelsBadge(s: Settings): string {
 }
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>('review')
+  const [tab, setTab] = useState<Tab>('home')
   const [writeText, setWriteText] = useState<string>()
   const [words, setWords] = useState<Word[] | null>(null)
   const [error, setError] = useState(false)
@@ -139,6 +141,27 @@ export default function App() {
                 onOpenSettings={() => setSettingsOpen(true)}
               />
             </div>
+            {tab === 'home' && (
+              <HomeView
+                words={words}
+                deck={deck}
+                stats={stats}
+                settings={settings}
+                progress={progress}
+                dueCount={dueCount}
+                onReview={() => setTab('review')}
+                onPractice={() => {
+                  setWriteText(undefined)
+                  setTab('practice')
+                }}
+                onDictionary={() => setTab('dict')}
+                onWrite={(h) => {
+                  setWriteText(h)
+                  setTab('practice')
+                }}
+                onOpenSettings={() => setSettingsOpen(true)}
+              />
+            )}
             <Suspense fallback={<div className="p-8 text-center text-muted">Chargement…</div>}>
               {tab === 'practice' && (
                 <PracticeView

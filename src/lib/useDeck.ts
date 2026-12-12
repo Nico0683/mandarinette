@@ -9,7 +9,9 @@ export function useDeck() {
   const grade = useCallback((id: string, g: Grade) => {
     setDeck((prev) => {
       const isNew = !prev[id]
-      const next = { ...prev, [id]: review(getCard(prev, id), g) }
+      const card = review(getCard(prev, id), g)
+      card.added = prev[id]?.added ?? (isNew ? card.lastReview : undefined)
+      const next = { ...prev, [id]: card }
       saveDeck(next)
       setStats((s) => {
         const fresh = s.day === loadStats().day ? s : loadStats()

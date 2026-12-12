@@ -5,6 +5,8 @@ export interface CardState {
   reps: number // nombre de répétitions réussies d'affilée
   due: number // timestamp (ms) de la prochaine révision
   lastReview?: number
+  /** Première fois que la carte a été étudiée */
+  added?: number
   lapses: number
 }
 
