@@ -1,7 +1,7 @@
 // Construit docs/charte-graphique.html en y intégrant les logos SVG de docs/brand/.
 import { readFileSync, writeFileSync } from 'node:fs'
 const b = (f) => readFileSync(`docs/brand/${f}.svg`, 'utf8').trim()
-const sized = (svg, cls, style = '') => svg.replace('<svg ', `<svg ${cls ? `class="${cls}" ` : ''}${style ? `style="${style}" ` : ''}role="img" aria-label="Lampion" `)
+const sized = (svg, cls, style = '') => svg.replace('<svg ', `<svg ${cls ? `class="${cls}" ` : ''}${style ? `style="${style}" ` : ''}role="img" aria-label="Mandarinette" `)
 let html = readFileSync('docs/charte-template.html', 'utf8')
 const parts = {
   mascotte: sized(b('mascotte'), ''),

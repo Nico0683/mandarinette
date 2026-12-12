@@ -172,7 +172,7 @@ function Session({
           {score} / {questions.length}
         </h2>
         <p className="text-muted">
-          {score === questions.length ? 'Parfait, 太棒了 !' : score >= questions.length * 0.7 ? 'Très bien, continuez !' : 'Chaque erreur éclaire le chemin.'}
+          {score === questions.length ? 'Parfait, 太棒了 !' : score >= questions.length * 0.7 ? 'Très bien, continuez !' : 'Chaque erreur est un quartier de plus.'}
         </p>
         {missed.length > 0 && (
           <div className="mt-5 w-full text-left">
@@ -207,7 +207,7 @@ function Session({
           <X size={22} />
         </button>
         <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-laque transition-all" style={{ width: `${(i / questions.length) * 100}%` }} />
+          <div className="h-full rounded-full bg-mandarine transition-all" style={{ width: `${(i / questions.length) * 100}%` }} />
         </div>
         <span className="text-sm text-muted">
           {i + 1}/{questions.length}

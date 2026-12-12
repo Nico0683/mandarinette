@@ -85,7 +85,7 @@ export default function App() {
     <div className="flex h-dvh flex-col">
       <header className="pt-safe shrink-0 border-b border-line bg-card/95">
         <div className="mx-auto flex max-w-md items-center gap-2 px-4 py-2.5">
-          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Lampion" className="-ml-1 h-8 w-8" />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Mandarinette" className="-ml-1 h-8 w-8" />
           <h1 className="font-display text-xl font-semibold">{TITLES[tab].fr}</h1>
           <span className="han text-muted">{TITLES[tab].zh}</span>
           <button
