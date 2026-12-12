@@ -1,0 +1,49 @@
+import { BookOpen, Layers, PenLine, type LucideIcon } from 'lucide-react'
+
+export type Tab = 'review' | 'write' | 'dict'
+
+const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
+  { id: 'review', label: 'Réviser', icon: Layers },
+  { id: 'write', label: 'Écrire', icon: PenLine },
+  { id: 'dict', label: 'Dictionnaire', icon: BookOpen },
+]
+
+interface Props {
+  tab: Tab
+  onChange: (t: Tab) => void
+  badge?: number
+}
+
+export function BottomNav({ tab, onChange, badge = 0 }: Props) {
+  return (
+    <nav className="pb-safe shrink-0 border-t border-line bg-card/95 backdrop-blur">
+      <ul className="mx-auto flex max-w-md">
+        {TABS.map(({ id, label, icon: Icon }) => {
+          const active = tab === id
+          return (
+            <li key={id} className="flex-1">
+              <button
+                type="button"
+                onClick={() => onChange(id)}
+                aria-current={active ? 'page' : undefined}
+                className={`relative flex w-full flex-col items-center gap-0.5 pt-2.5 pb-1 text-xs font-medium transition ${
+                  active ? 'text-accent' : 'text-muted'
+                }`}
+              >
+                <span className={`rounded-full px-5 py-1 transition ${active ? 'bg-accent-soft' : ''}`}>
+                  <Icon size={22} strokeWidth={active ? 2.4 : 2} />
+                </span>
+                {label}
+                {id === 'review' && badge > 0 && (
+                  <span className="absolute top-1.5 left-1/2 ml-3 min-w-5 rounded-full bg-accent px-1.5 text-[11px] leading-5 font-semibold text-white">
+                    {badge}
+                  </span>
+                )}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}
