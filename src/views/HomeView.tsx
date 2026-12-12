@@ -1,6 +1,7 @@
 import { BookOpen, ChevronRight, Flame, GraduationCap, PenLine, Play, Settings2, Sprout, Target } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { AudioButton } from '../components/AudioButton'
+import { WordDetail } from '../components/WordDetail'
 import { Han, Pinyin } from '../components/Tones'
 import { levelLabel, levelOf, mainForm, otherForm, SYSTEMS, type Script, type Word } from '../data/vocab'
 import { dayKey, estimateLevel, levelsProgress, streak, type ProgressData } from '../lib/progress'
@@ -39,6 +40,7 @@ function hash(s: string) {
 
 export function HomeView({ words, deck, stats, settings, progress, dueCount, onReview, onPractice, onDictionary, onWrite, onOpenSettings }: Props) {
   const { system, script } = settings
+  const [detail, setDetail] = useState<Word | null>(null)
   const levels = useMemo(() => levelsProgress(words, deck, system), [words, deck, system])
   const est = estimateLevel(levels)
   const studied = Object.keys(deck).length
@@ -149,11 +151,13 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
         {recent.length ? (
           <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
             {recent.map((w) => (
-              <li key={w.id} className="w-28 shrink-0 rounded-2xl border border-line bg-card p-3">
+              <li key={w.id} className="w-28 shrink-0">
+                <button type="button" onClick={() => setDetail(w)} className="block w-full rounded-2xl border border-line bg-card p-3 text-left active:bg-paper">
                 <Han text={mainForm(w, script)} p={w.pinyin} className="han block text-2xl leading-tight" />
                 {otherForm(w, script) && <Han text={otherForm(w, script)!} p={w.pinyin} className="han block text-xs opacity-70" />}
                 <Pinyin p={w.pinyin} han={w.hanzi} className="mt-1 block truncate text-sm font-medium" />
                 <p className="truncate text-xs text-muted">{w.fr[0]}</p>
+                </button>
               </li>
             ))}
           </ul>
@@ -168,14 +172,17 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
       {wordOfDay && (
         <Section title="Le mot du jour" aside="每日一词">
           <div className="flex items-center gap-3 rounded-2xl bg-lune p-4">
-            <div className="min-w-0 flex-1">
+            <button type="button" onClick={() => setDetail(wordOfDay)} className="min-w-0 flex-1 text-left">
               <p className="han text-4xl leading-tight">
                 <Han text={mainForm(wordOfDay, script)} p={wordOfDay.pinyin} />
                 {otherForm(wordOfDay, script) && <Han text={otherForm(wordOfDay, script)!} p={wordOfDay.pinyin} className="ml-2 text-lg opacity-70" />}
               </p>
               <Pinyin p={wordOfDay.pinyin} han={wordOfDay.hanzi} className="block font-medium" />
               <p className="line-clamp-2 text-sm">{wordOfDay.fr.slice(0, 3).join(' ; ')}</p>
-            </div>
+              <span className="mt-1 inline-flex items-center text-xs font-medium text-accent">
+                Exemples et détails <ChevronRight size={14} />
+              </span>
+            </button>
             <div className="flex flex-col gap-2">
               <AudioButton text={wordOfDay.hanzi} />
               <button
@@ -198,6 +205,17 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
           <Shortcut icon={<BookOpen size={20} />} title="Dictionnaire" text="11 470 mots à chercher" onClick={onDictionary} />
         </div>
       </Section>
+      {detail && (
+        <WordDetail
+          word={detail}
+          words={words}
+          deck={deck}
+          system={system}
+          script={script}
+          onWrite={onWrite}
+          onClose={() => setDetail(null)}
+        />
+      )}
     </div>
   )
 }

@@ -229,6 +229,8 @@ const CREDITS: [string, string, string][] = [
   ['Listes HSK', 'complete-hsk-vocabulary, drkameleon (MIT)', 'https://github.com/drkameleon/complete-hsk-vocabulary'],
   ['Traductions', 'CFDICT © Chine Informations (CC BY-SA 3.0)', 'https://chine.in/mandarin/dictionnaire/CFDICT/'],
   ['Compléments', 'CxDICT, licryle (CC BY-SA 4.0)', 'https://github.com/licryle/CxDICT'],
+  ['Phrases d’exemple', 'Tatoeba et ses contributeurs (CC BY 2.0 FR)', 'https://tatoeba.org/fr'],
+  ['Traditionnel ↔ simplifié', 'OpenCC (Apache 2.0)', 'https://github.com/BYVoid/OpenCC'],
   ['Tracés des caractères', 'Make Me a Hanzi / hanzi-writer-data (Arphic Public License)', 'https://github.com/skishore/makemeahanzi'],
   ['Voix', 'Kokoro-82M v1.1-zh, hexgrad (Apache 2.0), via sherpa-onnx', 'https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh'],
   ['Écriture au doigt', 'hanzi-writer, David Chanin (MIT)', 'https://github.com/chanind/hanzi-writer'],

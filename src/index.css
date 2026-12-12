@@ -88,3 +88,22 @@ button {
 .animate-pop {
   animation: pop 180ms ease-out;
 }
+
+/* Grille 米字格 en simple décor (le défilement reste possible) */
+.mizige.decor {
+  touch-action: auto;
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.animate-slide-up {
+  animation: slide-up 220ms ease-out;
+}

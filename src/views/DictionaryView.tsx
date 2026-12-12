@@ -1,13 +1,13 @@
-import { Check, ChevronDown, Copy, PenLine, Search, X } from 'lucide-react'
+import { Check, ChevronRight, Copy, Search, X } from 'lucide-react'
 import { pinyin } from 'pinyin-pro'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { AudioButton } from '../components/AudioButton'
+import { WordDetail } from '../components/WordDetail'
 import { Han, Pinyin } from '../components/Tones'
 import { levelLabel, levelOf, mainForm, otherForm, SYSTEMS, wordLevelLabel, type HskSystem, type Script, type Word } from '../data/vocab'
 import { HAN_RE, normalizeFr, numberedToAccented, stripTones } from '../lib/pinyin'
 import { splitPinyin } from '../lib/tones'
 import { searchWords } from '../lib/search'
-import { formatInterval } from '../lib/sm2'
 import type { Deck } from '../lib/storage'
 
 interface Props {
@@ -64,7 +64,7 @@ function initial(w: Word, sort: Sort): string {
 export function DictionaryView({ words, deck, system, script, onWrite }: Props) {
   const [query, setQuery] = useState('')
   const [level, setLevel] = useState<number | null>(null)
-  const [open, setOpen] = useState<string | null>(null)
+  const [open, setOpen] = useState<Word | null>(null)
   const [shown, setShown] = useState(PAGE)
   const [copied, setCopied] = useState(false)
   const [now] = useState(Date.now)
@@ -214,9 +214,7 @@ export function DictionaryView({ words, deck, system, script, onWrite }: Props) 
                   now={now}
                   system={system}
                   script={script}
-                  open={open === w.id}
-                  onToggle={setOpen}
-                  onWrite={onWrite}
+                  onOpen={setOpen}
                 />
               ))}
             </ul>
@@ -234,6 +232,17 @@ export function DictionaryView({ words, deck, system, script, onWrite }: Props) 
           <p className="mt-10 text-center text-muted">Aucun mot trouvé.</p>
         )}
       </div>
+      {open && (
+        <WordDetail
+          word={open}
+          words={words}
+          deck={deck}
+          system={system}
+          script={script}
+          onWrite={onWrite}
+          onClose={() => setOpen(null)}
+        />
+      )}
     </div>
   )
 }
@@ -245,9 +254,7 @@ function WordRow({
   now,
   system,
   script,
-  open,
-  onToggle,
-  onWrite,
+  onOpen,
 }: {
   section?: string
   w: Word
@@ -255,13 +262,10 @@ function WordRow({
   now: number
   system: HskSystem
   script: Script
-  open: boolean
-  onToggle: (id: string | null) => void
-  onWrite: (hanzi: string) => void
+  onOpen: (w: Word) => void
 }) {
   const card = deck[w.id]
-  const days = card ? Math.ceil((card.due - now) / 86_400_000) : 0
-  const status = !card ? 'pas encore étudié' : days <= 0 ? 'à réviser' : `dans ${formatInterval(days)}`
+  const due = card && card.due <= now
 
   return (
     <li>
@@ -273,8 +277,9 @@ function WordRow({
       <div
         role="button"
         tabIndex={0}
-        onClick={() => onToggle(open ? null : w.id)}
-        onKeyDown={(e) => e.key === 'Enter' && onToggle(open ? null : w.id)}
+        aria-label={`${w.hanzi} : ouvrir la fiche`}
+        onClick={() => onOpen(w)}
+        onKeyDown={(e) => e.key === 'Enter' && onOpen(w)}
         className="flex items-center gap-3 px-4 py-3 active:bg-paper"
       >
         <span className={`han flex shrink-0 flex-col ${w.hanzi.length > 3 ? 'w-24' : 'w-16'}`}>
@@ -289,49 +294,8 @@ function WordRow({
           <div className="truncate text-sm text-muted">{w.fr.join(', ')}</div>
         </div>
         <AudioButton text={w.hanzi} size="sm" />
-        <ChevronDown size={18} className={`shrink-0 text-muted transition ${open ? 'rotate-180' : ''}`} />
+        <ChevronRight size={18} className={`shrink-0 ${due ? 'text-accent' : 'text-muted'}`} />
       </div>
-      {open && (
-        <div className="animate-pop space-y-2 bg-paper/60 px-4 py-3 text-sm">
-          <ol className="list-decimal space-y-0.5 pl-5">
-            {w.fr.map((f) => (
-              <li key={f}>{f}</li>
-            ))}
-          </ol>
-          {w.alt?.map((a, i) => (
-            <div key={a.pinyin}>
-              <AudioButton text={`${w.hanzi}~${i + 2}`} label={`${w.hanzi} ${a.pinyin}`} size="xs" className="mr-1.5 align-middle" />
-              <Pinyin p={a.pinyin} han={w.hanzi} className="font-medium" />
-              {a.trad && script !== 'simp' && <span className="han"> ({a.trad})</span>} : {a.fr.join(', ')}
-            </div>
-          ))}
-          {w.trad !== w.hanzi && (
-            <div>
-              <span className="text-muted">Simplifié </span>
-              <span className="han text-base">{w.hanzi}</span>
-              <span className="text-muted"> · traditionnel </span>
-              <span className="han text-base">{w.trad}</span>
-            </div>
-          )}
-          {w.hanzi.length > 1 && (
-            <div className="han text-muted">{[...w.hanzi].map((c) => `${c} ${pinyin(c)}`).join(' · ')}</div>
-          )}
-          <div className="flex items-center justify-between gap-2 pt-1">
-            <span className="text-muted">
-              Révision : {status}
-              {w.hsk2 && w.hsk3 && system === 'hsk3' && ` · HSK 2.0 : ${w.hsk2}`}
-              {w.hsk2 && w.hsk3 && system === 'hsk2' && ` · HSK 3.0 : ${levelLabel('hsk3', w.hsk3)}`}
-            </span>
-            <button
-              type="button"
-              onClick={() => onWrite(w.hanzi)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2 font-medium text-white"
-            >
-              <PenLine size={16} /> Écrire
-            </button>
-          </div>
-        </div>
-      )}
     </li>
   )
 }
