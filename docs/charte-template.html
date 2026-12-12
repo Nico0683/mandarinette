@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mandarinette — charte graphique</title>
-<meta name="claude:search" content="Charte graphique de Mandarinette, une application pour apprendre le chinois depuis le français. On y trouve le nom et son histoire, le logo mandarine souriante avec son sceau rouge 吉, la palette de couleurs, les typographies, le ton de voix, des slogans et des exemples de publications pour les réseaux sociaux. Guide de marque, identité visuelle, brand book.">
+<title>Lampion — charte graphique</title>
+<meta name="claude:search" content="Charte graphique de Lampion (小灯笼), une application pour apprendre le chinois depuis le français. On y trouve le nom et son histoire, la mascotte lampion rouge souriante avec son losange doré 福, la palette de couleurs, les typographies, l'univers, le ton de voix, des slogans et des exemples de publications pour les réseaux sociaux. Guide de marque, identité visuelle, brand book.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#FBF5EC,#1B1916);--card:light-dark(#FFFFFF,#26231F);--ink:light-dark(#23201C,#F6EFE4);--muted:light-dark(#7A6E62,#B9AE9F);--line:light-dark(#EDE3D3,#3A352E);--accent:light-dark(#B9520B,#FFB463)}
+:root{color-scheme:light dark;--bg:light-dark(#FBF5EC,#1B1916);--card:light-dark(#FFFFFF,#26231F);--ink:light-dark(#23201C,#F6EFE4);--muted:light-dark(#7A6E62,#B9AE9F);--line:light-dark(#EDE3D3,#3A352E);--accent:light-dark(#B02A1F,#F4B52F)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -26,22 +26,22 @@ section{padding:56px 0;border-top:1px solid var(--line)}
 .label{font-size:13px;color:var(--muted);margin-top:10px}
 nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px 20px;position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);z-index:5;border-bottom:1px solid var(--line)}
 nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
-nav a:focus-visible,button:focus-visible{outline:3px solid #F28B24;outline-offset:2px}
+nav a:focus-visible,button:focus-visible{outline:3px solid #F4B52F;outline-offset:2px}
 @media(max-width:900px){nav.scroll{position:static}}
 /* Hero */
-.hero{background:#F28B24;color:#23201C;padding:48px 0 40px}
+.hero{background:radial-gradient(circle at 78% 55%,rgba(244,181,47,.35),transparent 45%),#24233F;color:#FBF5EC;padding:48px 0 40px}
 .hero .wrap{display:grid;gap:24px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}
 .hero h1{font-size:clamp(44px,7vw,84px)}
-.hero h1 span{color:#FBF5EC}
+.hero h1 span{color:#F4B52F}
 .hero p{font-size:19px;max-width:44ch}
 .hero .mascot svg{width:100%;max-width:400px;height:auto;display:block;margin:0 auto}
 @media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero .mascot svg{max-width:240px}}
-.pill{display:inline-block;background:#23201C;color:#FBF5EC;border-radius:999px;padding:6px 14px;font-size:14px;margin-right:6px}
+.pill{display:inline-block;background:#F4B52F;color:#24233F;border-radius:999px;padding:6px 14px;font-size:14px;margin-right:6px}
 /* Nom */
 .meanings{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));margin-top:20px}
 .meaning{border-radius:20px;padding:18px;background:var(--card);border:1px solid var(--line)}
 .meaning b{font-family:Fredoka,sans-serif;font-size:26px;display:block;color:var(--accent)}
-.big-han{font-size:64px;line-height:1;color:#C0392B}
+.big-han{font-size:64px;line-height:1;color:#B02A1F}
 /* Couleurs */
 .swatches{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
 .sw{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
@@ -55,7 +55,7 @@ nav a:focus-visible,button:focus-visible{outline:3px solid #F28B24;outline-offse
 @media(max-width:600px){.type-row{grid-template-columns:1fr}}
 /* Do / don't */
 .dont{position:relative}
-.dont::after{content:"✕";position:absolute;top:10px;right:14px;color:#C0392B;font-weight:700;font-size:20px}
+.dont::after{content:"✕";position:absolute;top:10px;right:14px;color:#B02A1F;font-weight:700;font-size:20px}
 .do{position:relative}
 .do::after{content:"✓";position:absolute;top:10px;right:14px;color:#2E7D5B;font-weight:700;font-size:20px}
 /* Social */
@@ -76,11 +76,11 @@ code{background:var(--card);border:1px solid var(--line);border-radius:6px;paddi
 <header class="hero">
   <div class="wrap">
     <div>
-      <p class="display" style="font-size:18px;margin-bottom:10px">Charte graphique · v1</p>
-      <h1>Mandarin<span>ette</span></h1>
-      <p class="han" style="font-size:28px;margin:6px 0 14px">小桔 · xiǎo jú</p>
+      <p class="display" style="font-size:18px;margin-bottom:10px;color:#FFE9B8">Charte graphique · v2</p>
+      <h1>Lam<span>pion</span></h1>
+      <p class="han" style="font-size:28px;margin:6px 0 14px">小灯笼 · xiǎo dēnglong</p>
       <p>L'application pour apprendre le chinois depuis le français : flashcards, QCM, oral, pinyin et écriture des caractères, du HSK 1 au HSK 9.</p>
-      <p style="margin-top:18px"><span class="pill">Le chinois, un quartier à la fois</span><span class="pill han">一瓣一瓣学中文</span></p>
+      <p style="margin-top:18px"><span class="pill">Le chinois, une lanterne à la fois</span><span class="pill han">一盏一盏学中文</span></p>
     </div>
     <div class="mascot">{{mascotte}}</div>
   </div>
@@ -92,146 +92,147 @@ code{background:var(--card);border:1px solid var(--line);border-radius:6px;paddi
 
 <main class="wrap">
 <section id="nom">
-  <h2>Un nom, trois quartiers</h2>
-  <p class="lead">Mandarinette réunit la France et la Chine dans un seul mot, comme deux quartiers d'un même fruit.</p>
+  <h2>Un nom qui s'allume</h2>
+  <p class="lead">Lampion est un mot français que tout le monde sait prononcer, et pourtant il évoque immédiatement la Chine : les lanternes rouges du Nouvel An et de la fête des Lanternes.</p>
   <div class="meanings">
-    <div class="meaning"><b>Mandarine</b>Le fruit d'hiver des marchés français… et, en Chine, le cadeau du Nouvel An : on offre des mandarines pour souhaiter la chance.</div>
-    <div class="meaning"><b>Mandarin</b>La langue que l'on apprend : 普通话, parlée par plus d'un milliard de personnes.</div>
-    <div class="meaning"><b>-ette</b>Le suffixe tendre du français, celui de baguette, de chouette et de pâquerette : petit, proche, attachant.</div>
-    <div class="meaning"><span class="big-han han">桔 → 吉</span><br>Le caractère 桔 (<i>jú</i>, mandarine) contient 吉 (<i>jí</i>, chance). Notre nom chinois, 小桔, signifie « petite mandarine ».</div>
+    <div class="meaning"><b>Lampion</b>En français, la lanterne en papier des fêtes : le 14 Juillet, les guinguettes, les fêtes de village. Un mot simple, joyeux, en deux syllabes.</div>
+    <div class="meaning"><span class="big-han han">灯笼</span><br><i>dēnglong</i>, la lanterne chinoise. Rouge pour la chance, elle illumine les rues au Nouvel An et au 元宵节, la fête des Lanternes, où l'on y accroche des devinettes.</div>
+    <div class="meaning"><b>Une lanterne à la fois</b>Chaque mot appris allume une petite lanterne. Peu à peu, la rue entière s'éclaire : c'est votre chinois qui prend forme.</div>
+    <div class="meaning"><span class="big-han han">福</span><br><i>fú</i>, le bonheur. Le losange doré 福 que l'on colle aux portes au Nouvel An accompagne la mascotte comme une signature.</div>
   </div>
+  <p class="label" style="margin-top:14px">Notre nom chinois, 小灯笼 (<i>xiǎo dēnglong</i>), signifie « petite lanterne ».</p>
 </section>
 
 <section id="logo">
   <h2>Le logo</h2>
-  <p class="lead">Une mandarine souriante : deux feuilles en coup de pinceau, des joues roses, et un sceau rouge 吉 comme ceux qui signent les peintures chinoises.</p>
+  <p class="lead">Un lampion rouge tout rond qui sourit : un chapeau et un pompon dorés, des joues roses, et un losange 福 en signature.</p>
   <div class="grid">
     <div class="card" style="grid-column:1/-1">{{logo-horizontal}}<div class="label">Logo principal, horizontal. À utiliser en priorité (sites, bannières, en-têtes).</div></div>
     <div class="card">{{logo-vertical}}<div class="label">Version verticale : affiches, écrans de lancement, formats carrés.</div></div>
-    <div class="card">{{icone-app}}<div class="label">Icône d'application : la mascotte sur fond papier.</div></div>
-    <div class="card" style="background:#23201C">{{logo-horizontal-blanc}}<div class="label" style="color:#B9AE9F">Sur fond sombre : texte papier, nom chinois couleur lune.</div></div>
+    <div class="card">{{icone-app}}<div class="label">Icône d'application : le lampion qui brille sur un fond nuit.</div></div>
+    <div class="card" style="background:#24233F">{{logo-horizontal-blanc}}<div class="label" style="color:#B9B6D6">Sur fond sombre : texte papier, nom chinois doré.</div></div>
     <div class="card">{{mascotte-mono}}<div class="label">Monochrome encre : tampons, gravure, impression une couleur.</div></div>
   </div>
   <div class="grid" style="margin-top:16px">
-    <div class="card"><h3>Zone de protection</h3><p>Autour du logo, laisser un espace vide égal à la hauteur d'une feuille (environ ¼ de la mascotte). Aucun texte ni bord d'image dans cette zone.</p></div>
-    <div class="card"><h3>Tailles minimales</h3><p>Logo horizontal : 120 px (ou 30 mm) de large. Mascotte seule : 24 px. En dessous de 48 px, utiliser la mascotte sans sceau.</p></div>
-    <div class="card"><h3>Le sceau 吉</h3><p>Toujours en bas à droite, légèrement incliné (−8°), rouge vermillon. Il peut vivre seul comme signature (fin de vidéo, coin d'une image).</p></div>
+    <div class="card"><h3>Zone de protection</h3><p>Autour du logo, laisser un espace vide égal à la hauteur du chapeau doré du lampion. Aucun texte ni bord d'image dans cette zone.</p></div>
+    <div class="card"><h3>Tailles minimales</h3><p>Logo horizontal : 120 px (ou 30 mm) de large. Mascotte seule : 24 px. En dessous de 48 px, utiliser la mascotte sans losange 福.</p></div>
+    <div class="card"><h3>Le losange 福</h3><p>Toujours en bas à droite, doré, caractère rouge. Il peut vivre seul comme signature : fin de vidéo, coin d'une image, badge de réussite.</p></div>
   </div>
   <h3 style="margin-top:28px">À éviter</h3>
   <div class="grid">
     <div class="card dont"><div style="transform:scaleX(1.5);transform-origin:left">{{mascotte-sans-sceau-small}}</div><div class="label">Déformer ou étirer la mascotte.</div></div>
-    <div class="card dont"><div style="filter:hue-rotate(120deg)">{{mascotte-sans-sceau-small}}</div><div class="label">Changer ses couleurs (une mandarine reste orange).</div></div>
-    <div class="card dont" style="background:repeating-linear-gradient(45deg,#2E7D5B 0 12px,#C0392B 12px 24px)">{{mascotte-sans-sceau-small}}<div class="label" style="color:#fff">Poser le logo sur un fond chargé.</div></div>
-    <div class="card do" style="background:#FFE3B3">{{mascotte-sans-sceau-small}}<div class="label" style="color:#7A6E62">Préférer un fond uni : papier, lune, blanc ou encre.</div></div>
+    <div class="card dont"><div style="filter:hue-rotate(160deg)">{{mascotte-sans-sceau-small}}</div><div class="label">Changer ses couleurs : un lampion reste rouge et or.</div></div>
+    <div class="card dont" style="background:repeating-linear-gradient(45deg,#2E7D5B 0 12px,#D9382C 12px 24px)">{{mascotte-sans-sceau-small}}<div class="label" style="color:#fff">Poser le logo sur un fond chargé.</div></div>
+    <div class="card do" style="background:#24233F">{{mascotte-sans-sceau-small}}<div class="label" style="color:#FFE9B8">Préférer un fond uni : nuit, papier, lueur ou blanc.</div></div>
   </div>
 </section>
 
 <section id="couleurs">
   <h2>Les couleurs</h2>
-  <p class="lead">Une palette de marché d'hiver : la mandarine en vedette, le jade des feuilles, le vermillon des sceaux et l'encre de la calligraphie, sur un papier chaud.</p>
+  <p class="lead">Une palette de soir de fête : le rouge laqué des lanternes, l'or des pompons, le bleu nuit du ciel et l'encre de la calligraphie, sur un papier chaud.</p>
   <div class="swatches" id="swatches"></div>
   <div class="ratio" aria-label="Proportions conseillées">
-    <span style="width:45%;background:#FBF5EC;border:1px solid var(--line)"></span><span style="width:20%;background:#F28B24"></span><span style="width:15%;background:#23201C"></span><span style="width:8%;background:#2E7D5B"></span><span style="width:6%;background:#B9520B"></span><span style="width:4%;background:#C0392B"></span><span style="width:2%;background:#FFE3B3"></span>
+    <span style="width:42%;background:#FBF5EC;border:1px solid var(--line)"></span><span style="width:18%;background:#D9382C"></span><span style="width:14%;background:#24233F"></span><span style="width:12%;background:#23201C"></span><span style="width:7%;background:#F4B52F"></span><span style="width:4%;background:#B02A1F"></span><span style="width:3%;background:#2E7D5B"></span>
   </div>
-  <p class="label">Proportions conseillées : beaucoup de papier, une grande touche de mandarine, l'encre pour le texte, le reste en accents.</p>
-  <div class="card" style="margin-top:16px"><h3>Lisibilité</h3><p>Le texte se compose en encre sur papier (contraste 15:1). Pour un texte ou un bouton orange, utiliser l'<b>orange profond #B9520B</b> (4,5:1 sur papier). La mandarine #F28B24 est réservée aux illustrations, aux aplats et au texte très grand sur fond encre.</p></div>
+  <p class="label">Proportions conseillées : beaucoup de papier, une grande touche de rouge, la nuit pour les visuels forts, l'or en petites étincelles.</p>
+  <div class="card" style="margin-top:16px"><h3>Lisibilité</h3><p>Le texte se compose en encre sur papier (contraste 15:1). Pour un texte ou un bouton rouge, utiliser le <b>rouge profond #B02A1F</b> (6:1 sur papier). Le rouge lanterne #D9382C est réservé aux illustrations et aux aplats. Sur fond nuit, l'or #F4B52F se lit très bien (8:1).</p></div>
 </section>
 
 <section id="typo">
   <h2>La typographie</h2>
   <p class="lead">Des lettres rondes et amicales pour les titres, une écriture nette pour lire, et une police chinoise claire pour les caractères.</p>
-  <div class="type-row"><div class="label">Titres · Fredoka 600</div><div class="display" style="font-size:44px">Petite mandarine, grands progrès</div></div>
+  <div class="type-row"><div class="label">Titres · Fredoka 600</div><div class="display" style="font-size:44px">Petit lampion, grands progrès</div></div>
   <div class="type-row"><div class="label">Sous-titres · Fredoka 500</div><div style="font-family:Fredoka;font-weight:500;font-size:24px">Révisez 10 mots par jour, à votre rythme</div></div>
   <div class="type-row"><div class="label">Texte · Inter 400 / 600</div><div>Chaque carte vous montre le caractère, le pinyin et sa traduction. <b>Touchez pour retourner la carte.</b></div></div>
-  <div class="type-row"><div class="label">Chinois · Noto Sans SC</div><div class="han" style="font-size:40px">你好 · 谢谢 · 中国 <span style="color:var(--muted);font-size:24px">繁 中國</span></div></div>
-  <div class="type-row"><div class="label">Pinyin · Inter 500, orange profond</div><div style="font-weight:500;font-size:24px;color:var(--accent)">nǐ hǎo · xièxie · Zhōngguó</div></div>
+  <div class="type-row"><div class="label">Chinois · Noto Sans SC</div><div class="han" style="font-size:40px">你好 · 谢谢 · 灯笼 <span style="color:var(--muted);font-size:24px">繁 燈籠</span></div></div>
+  <div class="type-row"><div class="label">Pinyin · Inter 500, rouge profond</div><div style="font-weight:500;font-size:24px;color:var(--accent)">nǐ hǎo · xièxie · dēnglong</div></div>
   <p class="label" style="margin-top:12px">Toutes les polices sont gratuites (Google Fonts, licence OFL). Pour le chinois, on peut aussi utiliser PingFang SC (Apple) ou Microsoft YaHei.</p>
 </section>
 
 <section id="univers">
   <h2>L'univers</h2>
   <div class="grid">
-    <div class="card"><h3>Les quartiers</h3><p>Une leçon, c'est un quartier de mandarine : petit, facile, et on en reprend. Les barres de progression se remplissent comme un fruit qu'on épluche.</p></div>
-    <div class="card"><h3>Le pinceau</h3><p>Les feuilles et les accents graphiques ont la forme d'un coup de pinceau : épais au départ, fin à la sortie.</p></div>
-    <div class="card"><h3>Les sceaux</h3><p>Le carré rouge signe les réussites : badges de niveau, fin de série, partages. On y place un seul caractère positif : 吉 chance, 好 bien, 棒 super.</p></div>
-    <div class="card"><h3>Les deux rives</h3><p>Les clins d'œil croisent les deux cultures : le croissant et la lune du 中秋, le thé (un mot venu du chinois <i>tê</i>), le Nouvel An et la galette.</p></div>
+    <div class="card"><h3>Allumer les lanternes</h3><p>Chaque mot maîtrisé allume une lanterne. Les écrans de progrès ressemblent à une rue qui s'éclaire au crépuscule : plus vous apprenez, plus il y a de lumière.</p></div>
+    <div class="card"><h3>La nuit et la lueur</h3><p>Les visuels forts se posent sur le bleu nuit, avec un halo doré autour du lampion. Au quotidien, l'application reste claire, sur fond papier.</p></div>
+    <div class="card"><h3>Les devinettes</h3><p>À la fête des Lanternes, on accroche des devinettes (灯谜) aux lampions. Les QCM et les défis de Lampion reprennent cette idée : une question, une lumière.</p></div>
+    <div class="card"><h3>Les deux rives</h3><p>Les clins d'œil croisent les deux cultures : le lampion du 14 Juillet et celui du Nouvel An, les feux d'artifice inventés en Chine, le thé (un mot venu du chinois <i>tê</i>).</p></div>
   </div>
 </section>
 
 <section id="voix">
   <h2>Le ton de voix</h2>
-  <p class="lead">Mandarinette parle comme une amie qui a vécu à Shanghai : chaleureuse, encourageante, précise, jamais condescendante. On vouvoie dans l'app, on peut tutoyer sur les réseaux sociaux.</p>
+  <p class="lead">Lampion parle comme un ami qui a vécu à Shanghai : chaleureux, encourageant, précis, jamais condescendant. On vouvoie dans l'app, on peut tutoyer sur les réseaux sociaux.</p>
   <div class="scroll"><table class="voice">
     <thead><tr><th>Situation</th><th>Plutôt</th><th>Plutôt pas</th></tr></thead>
     <tbody>
       <tr><td>Bonne réponse</td><td>Bravo ! 很好</td><td>Correct.</td></tr>
       <tr><td>Erreur</td><td>Presque ! Les syllabes sont justes, pas les tons.</td><td>Faux. Réessayez.</td></tr>
-      <tr><td>Fin de session</td><td>Chaque erreur est un quartier de plus.</td><td>Score insuffisant.</td></tr>
-      <tr><td>Rappel</td><td>Vos mandarines vous attendent : 12 cartes aujourd'hui.</td><td>Vous n'avez pas révisé depuis 3 jours !</td></tr>
+      <tr><td>Fin de session</td><td>Chaque erreur éclaire le chemin.</td><td>Score insuffisant.</td></tr>
+      <tr><td>Rappel</td><td>12 lanternes attendent d'être rallumées aujourd'hui.</td><td>Vous n'avez pas révisé depuis 3 jours !</td></tr>
     </tbody>
   </table></div>
   <h3 style="margin-top:24px">Slogans</h3>
   <div class="grid">
-    <div class="card"><div class="display" style="font-size:24px">Le chinois, un quartier à la fois.</div><div class="han label" style="font-size:16px">一瓣一瓣学中文</div></div>
-    <div class="card"><div class="display" style="font-size:24px">Petite mandarine, grands progrès.</div><div class="han label" style="font-size:16px">小桔子，大进步</div></div>
-    <div class="card"><div class="display" style="font-size:24px">Du français au mandarin, en douceur.</div><div class="han label" style="font-size:16px">从法语到中文</div></div>
+    <div class="card"><div class="display" style="font-size:24px">Le chinois, une lanterne à la fois.</div><div class="han label" style="font-size:16px">一盏一盏学中文</div></div>
+    <div class="card"><div class="display" style="font-size:24px">Petit lampion, grands progrès.</div><div class="han label" style="font-size:16px">小灯笼，大进步</div></div>
+    <div class="card"><div class="display" style="font-size:24px">Chaque mot allume une lanterne.</div><div class="han label" style="font-size:16px">每个词，点亮一盏灯</div></div>
   </div>
 </section>
 
 <section id="communication">
   <h2>Exemples de communication</h2>
-  <p class="lead">Formats prêts à décliner pour les réseaux sociaux. Une idée par visuel, la mascotte qui déborde du cadre, le sceau en signature.</p>
+  <p class="lead">Formats prêts à décliner pour les réseaux sociaux. Une idée par visuel, la mascotte qui déborde du cadre, le losange 福 en signature.</p>
   <div class="grid">
-    <div class="post" style="background:#F28B24;color:#23201C">
-      <div class="s display">Le mot du jour</div>
-      <div><div class="han" style="font-size:72px;line-height:1;position:relative">桔子</div><div class="t" style="font-size:22px">júzi · mandarine</div></div>
+    <div class="post" style="background:#24233F;color:#FBF5EC">
+      <div class="s display" style="color:#F4B52F">Le mot du jour</div>
+      <div><div class="han" style="font-size:72px;line-height:1;position:relative">灯笼</div><div class="t" style="font-size:22px;max-width:60%">dēnglong<br>la lanterne</div></div>
       {{mascotte-m}}
     </div>
-    <div class="post" style="background:#23201C;color:#FBF5EC">
-      <div class="s display" style="color:#FFB463">Le saviez-vous ?</div>
+    <div class="post" style="background:#D9382C;color:#FBF5EC">
+      <div class="s display" style="color:#FFE9B8">Le saviez-vous ?</div>
       <div class="t">Le mot « thé » vient du chinois <span class="han">茶</span>, prononcé <i>tê</i> à Xiamen.</div>
-      <div class="s">Mandarinette · 小桔</div>
+      <div class="s">Lampion · 小灯笼</div>
     </div>
     <div class="post" style="background:#FBF5EC;color:#23201C;border:1px solid var(--line)">
-      <div class="s display" style="color:#B9520B">Nouveau</div>
+      <div class="s display" style="color:#B02A1F">Nouveau</div>
       <div class="t">Tout le HSK, du niveau 1 au niveau 9. En français.</div>
       <div class="s">11 470 mots · simplifié et traditionnel</div>
       {{mascotte-m}}
     </div>
-    <div class="post story" style="background:#FFE3B3;color:#23201C">
+    <div class="post story" style="background:#FFE9B8;color:#23201C">
       <div class="s display">Défi de la semaine</div>
       <div><div class="t">Trace 你好 sans modèle</div><div class="han" style="font-size:96px;line-height:1.1;position:relative">你好</div></div>
-      <div class="s">Partage ton score avec #Mandarinette</div>
+      <div class="s">Partage ton score avec #Lampion</div>
       {{mascotte-m}}
     </div>
   </div>
   <div class="card" style="margin-top:16px">
     <h3>Présentation sur les stores (exemple)</h3>
-    <p><b>Mandarinette : apprendre le chinois</b><br>Le chinois, un quartier à la fois. Flashcards à répétition espacée, QCM, prononciation au micro, pinyin et écriture des caractères au doigt : tout le vocabulaire du HSK 1 au HSK 9, traduit en français, en caractères simplifiés et traditionnels.</p>
+    <p><b>Lampion : apprendre le chinois</b><br>Le chinois, une lanterne à la fois. Flashcards à répétition espacée, QCM, prononciation au micro, pinyin et écriture des caractères au doigt : tout le vocabulaire du HSK 1 au HSK 9, traduit en français, en caractères simplifiés et traditionnels.</p>
   </div>
 </section>
 
 <section id="fichiers">
   <h2>Fichiers et mentions</h2>
   <p>Les logos vectoriels sont dans le dossier <code>docs/brand/</code> du projet : <code>logo-horizontal.svg</code>, <code>logo-horizontal-blanc.svg</code>, <code>logo-vertical.svg</code>, <code>mascotte.svg</code>, <code>mascotte-sans-sceau.svg</code>, <code>mascotte-mono.svg</code>, <code>icone-app.svg</code> et <code>icone-app-1024.png</code>. Ils sont régénérés par <code>scripts/make-brand.mjs</code>.</p>
-  <p>Avant toute publication commerciale, vérifier la disponibilité du nom « Mandarinette » auprès de l'INPI et de l'EUIPO (classes 9 et 41) et réserver le nom de domaine et les comptes de réseaux sociaux.</p>
-  <p>Le sceau 吉 et le nom 小桔 sont dessinés avec les tracés de Make Me a Hanzi (Arphic Public License). Le texte du logo utilise Fredoka (SIL Open Font License).</p>
+  <p>« Lampion » est un mot courant : avant toute publication commerciale, vérifier qu'il est déposable comme marque pour une application d'apprentissage auprès de l'INPI et de l'EUIPO (classes 9 et 41), et réserver le nom de domaine et les comptes de réseaux sociaux (au besoin avec une variante : « Lampion Chinois », « Lampion App »).</p>
+  <p>Le losange 福 et le nom 小灯笼 sont dessinés avec les tracés de Make Me a Hanzi (Arphic Public License). Le texte du logo utilise Fredoka (SIL Open Font License).</p>
 </section>
 </main>
 
-<footer class="wrap">Mandarinette · 小桔 — charte graphique, version 1.</footer>
+<footer class="wrap">Lampion · 小灯笼 — charte graphique, version 2.</footer>
 
 <script>
 {
 const colors = [
-  ['Mandarine', '#F28B24', 'Couleur signature : mascotte, aplats, grandes surfaces.', '#23201C'],
-  ['Orange profond', '#B9520B', 'Textes, liens et boutons orange.', '#FBF5EC'],
+  ['Rouge lanterne', '#D9382C', 'Couleur signature : mascotte, aplats, grandes surfaces.', '#FBF5EC'],
+  ['Rouge profond', '#B02A1F', 'Textes, liens et boutons rouges.', '#FBF5EC'],
+  ['Or', '#F4B52F', 'Pompon, étincelles, réussites, texte sur fond nuit.', '#24233F'],
+  ['Nuit', '#24233F', 'Fonds des visuels forts, icône d’application.', '#FBF5EC'],
   ['Papier', '#FBF5EC', 'Fond principal, chaud et doux.', '#23201C'],
-  ['Encre', '#23201C', 'Texte, contrastes forts, fonds sombres.', '#FBF5EC'],
-  ['Jade', '#2E7D5B', 'Feuilles, réussite, progression.', '#FBF5EC'],
-  ['Vermillon', '#C0392B', 'Sceaux, erreurs, alertes.', '#FBF5EC'],
-  ['Lune', '#FFE3B3', 'Fonds légers, mises en avant douces.', '#23201C'],
-  ['Joue', '#F7A58C', 'Petites touches de tendresse (mascotte).', '#23201C'],
+  ['Encre', '#23201C', 'Texte, contrastes forts.', '#FBF5EC'],
+  ['Lueur', '#FFE9B8', 'Fonds légers, mises en avant douces.', '#23201C'],
+  ['Jade', '#2E7D5B', 'Réussite, progression, mots maîtrisés.', '#FBF5EC'],
 ]
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(', ')
 const box = document.getElementById('swatches')

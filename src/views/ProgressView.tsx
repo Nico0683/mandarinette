@@ -31,23 +31,24 @@ export function ProgressView({ words, deck, stats, settings, progress, onOpenSet
   return (
     <div className="mx-auto h-full max-w-md overflow-y-auto px-4 pt-3 pb-6">
       {/* Niveau */}
-      <section className="relative overflow-hidden rounded-3xl bg-mandarine p-5 text-ink">
-        <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="absolute -right-3 -bottom-3 h-32 w-32" />
-        <p className="text-sm font-medium">Votre niveau · {sysLabel}</p>
-        <p className="font-display text-4xl font-semibold">
+      <section className="relative overflow-hidden rounded-3xl bg-nuit p-5 text-paper">
+        <div className="absolute -right-6 -bottom-8 h-44 w-44 rounded-full bg-or/25 blur-2xl" />
+        <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="absolute right-1 -bottom-2 h-32 w-32" />
+        <p className="relative text-sm font-medium text-lune">Votre niveau · {sysLabel}</p>
+        <p className="relative font-display text-4xl font-semibold">
           {est.validated ? `HSK ${levelLabel(system, est.validated)}` : 'Débutant'}
         </p>
         {currentLabel ? (
           <>
-            <p className="mt-1 max-w-[70%] text-sm">
+            <p className="relative mt-1 max-w-[70%] text-sm">
               En route vers le {currentLabel} : {Math.round(est.ratio * 100)} %
             </p>
-            <div className="mt-2 h-3 max-w-[70%] overflow-hidden rounded-full bg-white/50">
-              <div className="h-full rounded-full bg-ink" style={{ width: `${Math.max(2, est.ratio * 100)}%` }} />
+            <div className="relative mt-2 h-3 max-w-[70%] overflow-hidden rounded-full bg-white/20">
+              <div className="h-full rounded-full bg-or" style={{ width: `${Math.max(2, est.ratio * 100)}%` }} />
             </div>
           </>
         ) : (
-          <p className="mt-1 text-sm">Tous les niveaux sont validés. 了不起 !</p>
+          <p className="relative mt-1 text-sm">Tous les niveaux sont validés. 了不起 !</p>
         )}
       </section>
 
@@ -64,7 +65,7 @@ export function ProgressView({ words, deck, stats, settings, progress, onOpenSet
           {days.map((d, i) => (
             <div key={d.key} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
               <div
-                className={`w-full rounded-md ${i === days.length - 1 ? 'bg-accent' : d.count ? 'bg-mandarine' : 'bg-line'}`}
+                className={`w-full rounded-md ${i === days.length - 1 ? 'bg-accent' : d.count ? 'bg-laque' : 'bg-line'}`}
                 style={{ height: `${d.count ? Math.max(8, (d.count / maxDay) * 100) : 4}%` }}
                 title={`${d.count} exercices`}
               />
@@ -87,7 +88,7 @@ export function ProgressView({ words, deck, stats, settings, progress, onOpenSet
               </div>
               <div className="flex h-2.5 overflow-hidden rounded-full bg-line">
                 <div className="h-full bg-jade" style={{ width: `${pct(l.mastered, l.total)}%` }} />
-                <div className="h-full bg-mandarine" style={{ width: `${pct(l.learning, l.total)}%` }} />
+                <div className="h-full bg-laque" style={{ width: `${pct(l.learning, l.total)}%` }} />
               </div>
             </div>
           ))}
@@ -96,7 +97,7 @@ export function ProgressView({ words, deck, stats, settings, progress, onOpenSet
               <span className="h-2.5 w-2.5 rounded-full bg-jade" /> maîtrisés (révision ≥ 3 semaines)
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-mandarine" /> en cours
+              <span className="h-2.5 w-2.5 rounded-full bg-laque" /> en cours
             </span>
           </div>
         </div>

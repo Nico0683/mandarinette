@@ -81,7 +81,7 @@ export function CharWriter({ char, size, onComplete, exercise = false }: Props) 
       strokeColor: '#1f1b16',
       outlineColor: '#eadfd0',
       highlightColor: '#2f7d62',
-      drawingColor: '#b9520b',
+      drawingColor: '#b02a1f',
       drawingWidth: Math.max(14, Math.round(size / 18)),
       strokeAnimationSpeed: 1.2,
       delayBetweenStrokes: 220,

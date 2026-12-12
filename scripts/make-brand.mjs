@@ -1,20 +1,23 @@
-// Identité Mandarinette : génère les logos SVG (docs/brand/) et les icônes PWA (public/).
+// Identité Lampion : génère les logos SVG (docs/brand/) et les icônes PWA (public/).
 // Lancer avec : NODE_PATH=$(npm root -g) node scripts/make-brand.mjs   (Playwright requis pour les PNG)
 import { createRequire } from 'node:module'
 import { readFileSync, writeFileSync } from 'node:fs'
 import opentype from 'opentype.js'
 
 export const C = {
-  mandarine: '#F28B24',
-  zeste: '#FFB463',
-  orange: '#B9520B',
-  vermillon: '#C0392B',
-  jade: '#2E7D5B',
-  jadeClair: '#3F9A72',
+  laque: '#D9382C', // rouge lanterne : mascotte, aplats
+  laqueClair: '#EF6B4E',
+  laqueOmbre: '#A9261C',
+  rouge: '#B02A1F', // rouge profond : textes et boutons
+  or: '#F4B52F',
+  orOmbre: '#C98A12',
+  nuit: '#24233F',
   encre: '#23201C',
   papier: '#FBF5EC',
-  lune: '#FFE3B3',
-  joue: '#F7A58C',
+  lueur: '#FFE9B8',
+  jade: '#2E7D5B',
+  joue: '#FFB3A3',
+  muted: '#7A6E62',
 }
 
 const strokes = (c) => JSON.parse(readFileSync(`node_modules/hanzi-writer-data/${c}.json`, 'utf8')).strokes
@@ -26,33 +29,41 @@ function glyph(c, x, y, size, fill) {
     .join('')}</g>`
 }
 
-/** Sceau rouge 吉 (« chance ») */
-function seal(x, y, size, rotate = -8) {
-  return `<g transform="rotate(${rotate} ${x + size / 2} ${y + size / 2})">
-  <rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${size * 0.16}" fill="${C.vermillon}"/>
-  <rect x="${x + size * 0.07}" y="${y + size * 0.07}" width="${size * 0.86}" height="${size * 0.86}" rx="${size * 0.1}" fill="none" stroke="${C.papier}" stroke-width="${size * 0.035}" opacity=".9"/>
-  ${glyph('吉', x + size * 0.14, y + size * 0.12, size * 0.72, C.papier)}
+/** Losange doré 福 (« bonheur »), comme les 斗方 collés aux portes au Nouvel An */
+function fu(cx, cy, size) {
+  const h = size / 2
+  return `<g>
+  <rect x="${cx - h}" y="${cy - h}" width="${size}" height="${size}" rx="${size * 0.12}" transform="rotate(45 ${cx} ${cy})" fill="${C.or}" stroke="${C.papier}" stroke-width="${size * 0.06}"/>
+  ${glyph('福', cx - size * 0.36, cy - size * 0.36, size * 0.72, C.rouge)}
 </g>`
 }
 
-/** La mascotte : une mandarine souriante, feuilles en coup de pinceau (repère 512×512) */
+/** La mascotte : un lampion rouge souriant, pompon doré (repère 512×512) */
 export function mascot({ withSeal = true, mono = null } = {}) {
   const f = (c) => mono ?? c
   const face = mono ? C.papier : C.encre
   return `
-  <path d="M258 132 C 296 62, 384 56, 424 88 C 384 138, 312 158, 258 132 Z" fill="${f(C.jade)}"/>
-  <path d="M252 130 C 222 88, 168 80, 138 98 C 168 134, 220 144, 252 130 Z" fill="${f(C.jadeClair)}"/>
-  <rect x="246" y="108" width="18" height="34" rx="8" fill="${f('#6B4A2B')}"/>
-  <ellipse cx="256" cy="302" rx="182" ry="168" fill="${f(C.mandarine)}"/>
-  ${mono ? '' : `<ellipse cx="178" cy="214" rx="46" ry="24" transform="rotate(-28 178 214)" fill="${C.zeste}" opacity=".9"/>
-  <g fill="#E07610" opacity=".45"><circle cx="330" cy="200" r="5"/><circle cx="360" cy="236" r="4"/><circle cx="150" cy="380" r="5"/><circle cx="120" cy="300" r="4"/><circle cx="380" cy="300" r="4"/></g>`}
-  <ellipse cx="200" cy="300" rx="15" ry="20" fill="${face}"/>
-  <ellipse cx="312" cy="300" rx="15" ry="20" fill="${face}"/>
-  ${mono ? '' : `<circle cx="205" cy="292" r="5" fill="#fff"/><circle cx="317" cy="292" r="5" fill="#fff"/>
-  <ellipse cx="158" cy="346" rx="28" ry="15" fill="${C.joue}" opacity=".85"/>
-  <ellipse cx="354" cy="346" rx="28" ry="15" fill="${C.joue}" opacity=".85"/>`}
-  <path d="M234 340 Q256 364 278 340" fill="none" stroke="${face}" stroke-width="10" stroke-linecap="round"/>
-  ${withSeal && !mono ? seal(352, 368, 112) : ''}`
+  <path d="M256 14 V76" stroke="${f(C.orOmbre)}" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="256" cy="22" r="13" fill="none" stroke="${f(C.orOmbre)}" stroke-width="7"/>
+  <rect x="180" y="66" width="152" height="42" rx="14" fill="${f(C.or)}"/>
+  ${mono ? '' : `<rect x="180" y="92" width="152" height="12" fill="${C.orOmbre}" opacity=".55"/>`}
+  <path d="M256 102 C 380 100, 456 170, 456 262 C 456 354, 380 424, 256 424 C 132 424, 56 354, 56 262 C 56 170, 132 104, 256 102 Z" fill="${f(C.laque)}"/>
+  ${mono ? '' : `<g fill="none" stroke="${C.laqueOmbre}" stroke-width="7" opacity=".35">
+    <path d="M256 104 C 160 140, 140 380, 256 422"/><path d="M256 104 C 352 140, 372 380, 256 422"/>
+    <path d="M256 104 C 76 130, 76 396, 256 422"/><path d="M256 104 C 436 130, 436 396, 256 422"/></g>
+  <ellipse cx="150" cy="176" rx="44" ry="22" transform="rotate(-32 150 176)" fill="${C.laqueClair}" opacity=".9"/>
+  <ellipse cx="120" cy="226" rx="10" ry="8" fill="${C.laqueClair}" opacity=".8"/>`}
+  <rect x="190" y="410" width="132" height="34" rx="12" fill="${f(C.or)}"/>
+  <circle cx="256" cy="458" r="13" fill="${f(C.orOmbre)}"/>
+  <path d="M242 466 H270 L286 508 Q256 514 226 508 Z" fill="${f(C.or)}"/>
+  ${mono ? '' : `<path d="M248 472 L242 506 M256 472 V509 M264 472 L270 506" stroke="${C.orOmbre}" stroke-width="4" stroke-linecap="round"/>`}
+  <ellipse cx="200" cy="270" rx="16" ry="21" fill="${face}"/>
+  <ellipse cx="312" cy="270" rx="16" ry="21" fill="${face}"/>
+  ${mono ? '' : `<circle cx="206" cy="262" r="5.5" fill="#fff"/><circle cx="318" cy="262" r="5.5" fill="#fff"/>
+  <ellipse cx="158" cy="318" rx="28" ry="15" fill="${C.joue}" opacity=".75"/>
+  <ellipse cx="354" cy="318" rx="28" ry="15" fill="${C.joue}" opacity=".75"/>`}
+  <path d="M232 312 Q256 338 280 312" fill="none" stroke="${face}" stroke-width="10" stroke-linecap="round"/>
+  ${withSeal && !mono ? fu(410, 392, 92) : ''}`
 }
 
 const font = opentype.parse(readFileSync('node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff').buffer)
@@ -61,60 +72,56 @@ function text(str, x, y, size, fill) {
   return `<path d="${font.getPath(str, x, y, size).toPathData(2)}" fill="${fill}"/>`
 }
 const textWidth = (str, size) => font.getAdvanceWidth(str, size)
-
-function wordmark(x, y, size, mono = null) {
-  const w1 = textWidth('Mandarin', size)
-  return text('Mandarin', x, y, size, mono ?? C.encre) + text('ette', x + w1, y, size, mono ?? C.orange)
-}
+const NAME = 'Lampion'
+const SLOGAN = 'le chinois, une lanterne à la fois'
+const hanName = (x, y, size, fill) => ['小', '灯', '笼'].map((c, i) => glyph(c, x + i * size * 1.04, y, size, fill)).join('')
 
 const svg = (w, h, body, bg = null) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${bg ? `<rect width="${w}" height="${h}" fill="${bg}"/>` : ''}${body}</svg>\n`
 
 const files = {}
-files['docs/brand/mascotte.svg'] = svg(512, 512, mascot())
-files['docs/brand/mascotte-sans-sceau.svg'] = svg(512, 512, mascot({ withSeal: false }))
-files['docs/brand/mascotte-mono.svg'] = svg(512, 512, mascot({ mono: C.encre }))
+files['docs/brand/mascotte.svg'] = svg(512, 520, mascot())
+files['docs/brand/mascotte-sans-sceau.svg'] = svg(512, 520, mascot({ withSeal: false }))
+files['docs/brand/mascotte-mono.svg'] = svg(512, 520, mascot({ mono: C.encre }))
 {
-  // Logo horizontal : mascotte + Mandarinette + 小桔
-  const size = 120
-  const w = 300 + textWidth('Mandarinette', size) + 40
-  files['docs/brand/logo-horizontal.svg'] = svg(
-    w,
-    300,
-    `<g transform="translate(10 22) scale(0.5)">${mascot()}</g>` +
-      wordmark(290, 160, size) +
-      glyph('小', 296, 192, 70, C.vermillon) +
-      glyph('桔', 370, 192, 70, C.vermillon) +
-      text('le chinois, un quartier à la fois', 460, 240, 26, '#7A6E62'),
-  )
-  files['docs/brand/logo-horizontal-blanc.svg'] = svg(
-    w,
-    300,
-    `<g transform="translate(10 22) scale(0.5)">${mascot()}</g>` +
-      wordmark(290, 160, size, C.papier) +
-      glyph('小', 296, 192, 70, C.lune) +
-      glyph('桔', 370, 192, 70, C.lune),
-  )
+  // Logo horizontal : mascotte + Lampion + 小灯笼
+  const size = 132
+  const tw = textWidth(NAME, size)
+  const w = Math.max(290 + tw, 290 + textWidth(SLOGAN, 26)) + 40
+  const body = (ink, han, sub) =>
+    `<g transform="translate(14 18) scale(0.52)">${mascot()}</g>` +
+    text(NAME, 290, 160, size, ink) +
+    hanName(296, 190, 62, han) +
+    (sub ? text(SLOGAN, 296, 290, 26, sub) : '')
+  files['docs/brand/logo-horizontal.svg'] = svg(w, 310, body(C.encre, C.rouge, C.muted))
+  files['docs/brand/logo-horizontal-blanc.svg'] = svg(w, 310, body(C.papier, C.or, null))
 }
 {
   // Logo vertical
-  const size = 96
-  const tw = textWidth('Mandarinette', size)
-  const w = Math.max(560, tw + 80)
+  const size = 110
+  const tw = textWidth(NAME, size)
+  const w = Math.max(520, tw + 80)
   files['docs/brand/logo-vertical.svg'] = svg(
     w,
-    640,
-    `<g transform="translate(${(w - 400) / 2} 10) scale(${400 / 512})">${mascot()}</g>` +
-      wordmark((w - tw) / 2, 500, size) +
-      glyph('小', w / 2 - 66, 530, 62, C.vermillon) +
-      glyph('桔', w / 2 + 4, 530, 62, C.vermillon),
+    660,
+    `<g transform="translate(${(w - 400) / 2} 6) scale(${400 / 512})">${mascot()}</g>` +
+      text(NAME, (w - tw) / 2, 530, size, C.encre) +
+      hanName(w / 2 - 96, 556, 62, C.rouge),
   )
 }
-// Icône d'application (fond papier, coins gérés par le système)
-const icon = (pad) => svg(512, 512, `<g transform="translate(${pad} ${pad + 8}) scale(${(512 - 2 * pad) / 512})">${mascot()}</g>`, C.papier)
-files['docs/brand/icone-app.svg'] = icon(40)
-files['public/favicon.svg'] = svg(512, 512, mascot({ withSeal: false }))
-files['public/logo.svg'] = svg(512, 512, mascot())
+// Icône d'application : lampion sur fond nuit (lumière dans le noir)
+const icon = (pad) =>
+  svg(
+    512,
+    512,
+    `<defs><radialGradient id="g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${C.or}" stop-opacity=".45"/><stop offset="1" stop-color="${C.or}" stop-opacity="0"/></radialGradient></defs>` +
+      `<circle cx="256" cy="268" r="${250 - pad / 2}" fill="url(#g)"/>` +
+      `<g transform="translate(${pad + 4} ${pad}) scale(${(512 - 2 * pad) / 512})">${mascot({ withSeal: false })}</g>`,
+    C.nuit,
+  )
+files['docs/brand/icone-app.svg'] = icon(52)
+files['public/favicon.svg'] = svg(512, 520, mascot({ withSeal: false }))
+files['public/logo.svg'] = svg(512, 520, mascot())
 
 for (const [f, content] of Object.entries(files)) writeFileSync(f, content)
 console.log('SVG :', Object.keys(files).join(', '))
@@ -128,10 +135,10 @@ async function png(content, file, w, h = w) {
   await page.setContent(`<style>*{margin:0}svg{width:${w}px;height:${h}px;display:block}</style>${content}`)
   await page.screenshot({ path: file, omitBackground: true })
 }
-await png(icon(40), 'public/pwa-192.png', 192)
-await png(icon(40), 'public/pwa-512.png', 512)
-await png(icon(76), 'public/pwa-512-maskable.png', 512)
-await png(icon(40), 'public/apple-touch-icon.png', 180)
-await png(icon(40), 'docs/brand/icone-app-1024.png', 1024)
+await png(icon(52), 'public/pwa-192.png', 192)
+await png(icon(52), 'public/pwa-512.png', 512)
+await png(icon(96), 'public/pwa-512-maskable.png', 512)
+await png(icon(52), 'public/apple-touch-icon.png', 180)
+await png(icon(52), 'docs/brand/icone-app-1024.png', 1024)
 await browser.close()
 console.log('PNG générés')
