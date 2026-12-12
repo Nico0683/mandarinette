@@ -1,6 +1,8 @@
 import { ArrowLeftRight, PartyPopper } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { AudioButton } from '../components/AudioButton'
+import { Exercise } from '../components/Exercise'
+import type { Skill } from '../lib/progress'
 import { mainForm, otherForm, wordLevelLabel, type Script, type Word } from '../data/vocab'
 import { aheadQueue, buildQueue } from '../lib/queue'
 import type { Settings } from '../lib/settings'
@@ -14,15 +16,18 @@ interface Props {
   stats: DailyStats
   settings: Settings
   onGrade: (id: string, g: Grade) => void
+  onSkill: (skill: Skill, correct: boolean) => void
   onOpenSettings: () => void
 }
 
 type Direction = 'zh-fr' | 'fr-zh'
+type Mode = 'cards' | 'qcm'
 const DIR_KEY = 'hanzi-fr:direction'
+const MODE_KEY = 'hanzi-fr:review-mode'
 
 const GRADES: { grade: Grade; label: string; cls: string }[] = [
-  { grade: 1, label: 'À revoir', cls: 'bg-accent text-white' },
-  { grade: 3, label: 'Difficile', cls: 'bg-amber text-white' },
+  { grade: 1, label: 'À revoir', cls: 'bg-vermillon text-white' },
+  { grade: 3, label: 'Difficile', cls: 'bg-accent text-white' },
   { grade: 4, label: 'Bien', cls: 'bg-jade text-white' },
   { grade: 5, label: 'Facile', cls: 'bg-ink text-white' },
 ]
@@ -35,11 +40,11 @@ function hanziSize(len: number) {
   return 'text-4xl'
 }
 
-function readDirection(): Direction {
+function read<T extends string>(key: string, fallback: T): T {
   try {
-    return (localStorage.getItem(DIR_KEY) as Direction | null) ?? 'zh-fr'
+    return (localStorage.getItem(key) as T | null) ?? fallback
   } catch {
-    return 'zh-fr'
+    return fallback
   }
 }
 
@@ -60,20 +65,24 @@ function Hanzi({ w, script }: { w: Word; script: Script }) {
   )
 }
 
-export function ReviewView({ words, deck, stats, settings, onGrade, onOpenSettings }: Props) {
+export function ReviewView({ words, deck, stats, settings, onGrade, onSkill, onOpenSettings }: Props) {
   // La file est figée au début de la session ; les cartes ratées sont remises à la fin.
   const [queue, setQueue] = useState<Word[]>(() => buildQueue(words, deck, stats, settings))
   const [revealed, setRevealed] = useState(false)
   const [done, setDone] = useState(0)
-  const [direction, setDirection] = useState<Direction>(readDirection)
+  const [direction, setDirection] = useState<Direction>(() => read(DIR_KEY, 'zh-fr'))
+  const [mode, setMode] = useState<Mode>(() => read(MODE_KEY, 'cards'))
+  // Mode QCM : la carte a-t-elle été répondue ? (pour ne noter qu'une fois)
+  const [answered, setAnswered] = useState(false)
 
   useEffect(() => {
     try {
       localStorage.setItem(DIR_KEY, direction)
+      localStorage.setItem(MODE_KEY, mode)
     } catch {
       /* ignore */
     }
-  }, [direction])
+  }, [direction, mode])
 
   const current = queue[0]
   const state = current ? (deck[current.id] ?? newCardState()) : null
@@ -88,10 +97,18 @@ export function ReviewView({ words, deck, stats, settings, onGrade, onOpenSettin
   function grade(g: Grade) {
     if (!current) return
     onGrade(current.id, g)
+    next(g)
+  }
+
+  function next(g: Grade) {
     setRevealed(false)
+    setAnswered(false)
     setDone((d) => d + 1)
     setQueue(([head, ...rest]) => (g < 3 ? [...rest, head] : rest))
   }
+
+  // QCM : bonne réponse = « Bien », erreur = « À revoir » (la carte revient en fin de session)
+  const [lastGrade, setLastGrade] = useState<Grade>(4)
 
   if (!current) {
     return (
@@ -136,17 +153,38 @@ export function ReviewView({ words, deck, stats, settings, onGrade, onOpenSettin
           <strong className="text-ink">{queue.length}</strong> restante{queue.length > 1 ? 's' : ''} · {done} vue
           {done > 1 ? 's' : ''}
         </span>
-        <button
-          type="button"
-          onClick={() => {
-            setDirection((d) => (d === 'zh-fr' ? 'fr-zh' : 'zh-fr'))
-            setRevealed(false)
-          }}
-          className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 font-medium text-ink"
-        >
-          {direction === 'zh-fr' ? '汉 → FR' : 'FR → 汉'}
-          <ArrowLeftRight size={14} />
-        </button>
+        <span className="flex items-center gap-1.5">
+          <span className="flex overflow-hidden rounded-full border border-line bg-card text-xs font-semibold" role="group" aria-label="Mode de révision">
+            {(['cards', 'qcm'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={mode === m}
+                disabled={answered}
+                onClick={() => {
+                  setMode(m)
+                  setRevealed(false)
+                }}
+                className={`px-3 py-2 ${mode === m ? 'bg-ink text-white' : 'text-muted'}`}
+              >
+                {m === 'cards' ? 'Cartes' : 'QCM'}
+              </button>
+            ))}
+          </span>
+          <button
+            type="button"
+            disabled={answered}
+            onClick={() => {
+              setDirection((d) => (d === 'zh-fr' ? 'fr-zh' : 'zh-fr'))
+              setRevealed(false)
+            }}
+            aria-label="Changer le sens"
+            className="inline-flex items-center gap-1 rounded-full border border-line bg-card px-3 py-1.5 font-medium text-ink"
+          >
+            {direction === 'zh-fr' ? '汉→FR' : 'FR→汉'}
+            <ArrowLeftRight size={14} />
+          </button>
+        </span>
       </div>
       <div className="mt-2 h-1 overflow-hidden rounded-full bg-line">
         <div
@@ -155,78 +193,100 @@ export function ReviewView({ words, deck, stats, settings, onGrade, onOpenSettin
         />
       </div>
 
-      {/* Carte */}
-      <div
-        role="button"
-        tabIndex={0}
-        key={current.id + String(revealed)}
-        onClick={() => !revealed && reveal()}
-        onKeyDown={(e) => e.key === 'Enter' && !revealed && reveal()}
-        className="animate-pop relative mt-4 flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto rounded-3xl border border-line bg-card px-5 py-14 text-center shadow-sm"
-      >
-        <span className="absolute top-4 left-4 flex gap-1.5 text-xs">
-          {isNew && <span className="rounded-full bg-accent px-2.5 py-0.5 font-semibold text-white">Nouveau</span>}
-          <span className="rounded-full bg-paper px-2.5 py-0.5 text-muted">{wordLevelLabel(current, settings.system)}</span>
-        </span>
-        {direction === 'zh-fr' && <AudioButton text={current.hanzi} size="md" className="absolute top-3 right-3" />}
-
-        {front}
-
-        {revealed ? (
-          <div className="flex flex-col items-center gap-2">
-            <div className="h-px w-16 bg-line" />
-            {direction === 'zh-fr' ? (
-              <>
-                <span className="text-2xl font-medium text-accent">{current.pinyin}</span>
-                <span className="text-lg leading-snug">{meanings}</span>
-              </>
-            ) : (
-              <>
-                <Hanzi w={current} script={settings.script} />
-                <span className="text-2xl font-medium text-accent">{current.pinyin}</span>
-                <AudioButton text={current.hanzi} />
-              </>
-            )}
-            {current.alt?.map((a) => (
-              <span key={a.pinyin} className="text-sm text-muted">
-                aussi <span className="font-medium text-accent">{a.pinyin}</span>
-                {a.trad && settings.script !== 'simp' && <span className="han"> ({a.trad})</span>} : {a.fr.join(', ')}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <span className="text-sm text-muted">Touchez pour voir la réponse</span>
-        )}
-      </div>
-
-      {/* Actions — en bas, accessibles au pouce */}
-      <div className="mt-3 h-[4.5rem] shrink-0">
-        {revealed && state ? (
-          <div className="grid h-full grid-cols-4 gap-2">
-            {GRADES.map(({ grade: g, label, cls }) => (
-              <button
-                key={g}
-                type="button"
-                onClick={() => grade(g)}
-                className={`${cls} flex flex-col items-center justify-center rounded-2xl text-sm font-semibold transition active:scale-95`}
-              >
-                {label}
-                <span className="text-xs font-normal opacity-80">
-                  {g < 3 ? 'maintenant' : formatInterval(previewInterval(state, g))}
-                </span>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={reveal}
-            className="h-full w-full rounded-2xl bg-ink text-lg font-semibold text-white transition active:scale-[0.98]"
+      {mode === 'qcm' ? (
+        <div className="mt-4 min-h-0 flex-1">
+          <Exercise
+            key={current.id + done}
+            word={current}
+            type={direction === 'zh-fr' ? 'meaning' : 'hanzi'}
+            pool={words}
+            settings={settings}
+            onAnswer={(ok) => {
+              const g: Grade = ok ? 4 : 1
+              setAnswered(true)
+              setLastGrade(g)
+              onGrade(current.id, g)
+              onSkill(direction === 'zh-fr' ? 'meaning' : 'hanzi', ok)
+            }}
+            onNext={() => next(lastGrade)}
+          />
+        </div>
+      ) : (
+        <>
+          {/* Carte */}
+          <div
+            role="button"
+            tabIndex={0}
+            key={current.id + String(revealed)}
+            onClick={() => !revealed && reveal()}
+            onKeyDown={(e) => e.key === 'Enter' && !revealed && reveal()}
+            className="animate-pop relative mt-4 flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto rounded-3xl border border-line bg-card px-5 py-14 text-center shadow-sm"
           >
-            Afficher la réponse
-          </button>
-        )}
-      </div>
+            <span className="absolute top-4 left-4 flex gap-1.5 text-xs">
+              {isNew && <span className="rounded-full bg-accent px-2.5 py-0.5 font-semibold text-white">Nouveau</span>}
+              <span className="rounded-full bg-paper px-2.5 py-0.5 text-muted">{wordLevelLabel(current, settings.system)}</span>
+            </span>
+            {direction === 'zh-fr' && <AudioButton text={current.hanzi} size="md" className="absolute top-3 right-3" />}
+
+            {front}
+
+            {revealed ? (
+              <div className="flex flex-col items-center gap-2">
+                <div className="h-px w-16 bg-line" />
+                {direction === 'zh-fr' ? (
+                  <>
+                    <span className="text-2xl font-medium text-accent">{current.pinyin}</span>
+                    <span className="text-lg leading-snug">{meanings}</span>
+                  </>
+                ) : (
+                  <>
+                    <Hanzi w={current} script={settings.script} />
+                    <span className="text-2xl font-medium text-accent">{current.pinyin}</span>
+                    <AudioButton text={current.hanzi} />
+                  </>
+                )}
+                {current.alt?.map((a) => (
+                  <span key={a.pinyin} className="text-sm text-muted">
+                    aussi <span className="font-medium text-accent">{a.pinyin}</span>
+                    {a.trad && settings.script !== 'simp' && <span className="han"> ({a.trad})</span>} : {a.fr.join(', ')}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <span className="text-sm text-muted">Touchez pour voir la réponse</span>
+            )}
+          </div>
+
+          {/* Actions — en bas, accessibles au pouce */}
+          <div className="mt-3 h-[4.5rem] shrink-0">
+            {revealed && state ? (
+              <div className="grid h-full grid-cols-4 gap-2">
+                {GRADES.map(({ grade: g, label, cls }) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => grade(g)}
+                    className={`${cls} flex flex-col items-center justify-center rounded-2xl text-sm font-semibold transition active:scale-95`}
+                  >
+                    {label}
+                    <span className="text-xs font-normal opacity-80">
+                      {g < 3 ? 'maintenant' : formatInterval(previewInterval(state, g))}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={reveal}
+                className="h-full w-full rounded-2xl bg-ink text-lg font-semibold text-white transition active:scale-[0.98]"
+              >
+                Afficher la réponse
+              </button>
+            )}
+          </div>
+        </>
+      )}
     </div>
   )
 }

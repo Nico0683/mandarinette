@@ -1,4 +1,4 @@
-# Hanzi FR — apprendre le mandarin depuis le français
+# Mandarinette 小桔 — le chinois, un quartier à la fois
 
 PWA mobile-first (React + TypeScript + Vite + Tailwind CSS v4), pensée pour une utilisation à une main.
 
@@ -9,9 +9,13 @@ Chaque mot est disponible en caractères **simplifiés et traditionnels** (régl
 
 | Onglet | Contenu |
 | --- | --- |
-| **Réviser** | Flashcards avec répétition espacée **SM-2** (`src/lib/sm2.ts`), sauvegardées dans `localStorage`. Programme (HSK 3.0 ou 2.0), niveaux et nombre de nouvelles cartes par jour réglables (bouton en haut à droite). Cartes ratées remises en fin de session, sens 汉→FR ou FR→汉, audio zh-CN (Web Speech API), autres lectures des polyphones. |
-| **Écrire** | Tracé au doigt avec `hanzi-writer` sur grille 米字格 : animation de l'ordre des traits, indice, mode sans guide, comptage des erreurs, enchaînement des caractères d'un mot. Mots proposés : les derniers révisés ; la 🔍 accepte caractères, pinyin ou français. |
-| **Dictionnaire** | Un seul champ : convertit le pinyin numéroté (`wo3 ai4 ni3` → `wǒ ài nǐ`, `nv3` → `nǚ`), donne le pinyin de caractères saisis (`pinyin-pro`), et cherche dans les 11 470 mots en français, pinyin (avec/sans tons) ou caractères. Filtre par niveau. |
+| **Réviser** | Répétition espacée **SM-2** (`src/lib/sm2.ts`), en **cartes** ou en **QCM** (bonne réponse = « Bien », erreur = « À revoir »). Sens 汉→FR ou FR→汉, audio zh-CN, autres lectures des polyphones. Programme (HSK 3.0 ou 2.0), niveaux, nouvelles cartes par jour et écriture (simplifiée, traditionnelle, les deux) réglables. |
+| **Pratiquer** | Séries de 10 exercices sur vos mots étudiés (les plus fragiles d'abord) : QCM sens, QCM caractères, QCM tons, pinyin au clavier, **oral** (reconnaissance vocale, Chrome/Safari), **écriture** de mémoire (`hanzi-writer`), ou mélange. Plus le tracé libre avec modèle et animation. |
+| **Dictionnaire** | Un seul champ : convertit le pinyin numéroté (`wo3 ai4 ni3` → `wǒ ài nǐ`), donne le pinyin de caractères saisis, et cherche dans les 11 470 mots en français, pinyin ou caractères (simplifiés ou traditionnels). Filtre par niveau. |
+| **Progrès** | Niveau estimé, série de jours, mots étudiés et maîtrisés, activité des 14 derniers jours, progression par niveau, taux de réussite par compétence. |
+
+Identité visuelle : voir `docs/charte-graphique.html` et les logos dans `docs/brand/`
+(`node scripts/make-brand.mjs` puis `node scripts/make-charte.mjs` pour les régénérer).
 
 ## Démarrer
 

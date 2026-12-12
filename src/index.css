@@ -1,16 +1,21 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-paper: #faf7f2;
+  /* Charte Mandarinette (docs/charte-graphique.html) */
+  --color-paper: #fbf5ec;
   --color-card: #ffffff;
-  --color-ink: #1f1b16;
-  --color-muted: #7a7166;
-  --color-line: #e8e1d6;
-  --color-accent: #c2352b;
-  --color-accent-soft: #fbe9e6;
-  --color-jade: #2f7d62;
-  --color-amber: #c27c12;
+  --color-ink: #23201c;
+  --color-muted: #7a6e62;
+  --color-line: #ede3d3;
+  --color-accent: #b9520b; /* orange profond : textes et boutons */
+  --color-accent-soft: #fdebd8;
+  --color-mandarine: #f28b24; /* illustrations, grandes surfaces */
+  --color-lune: #ffe3b3;
+  --color-vermillon: #c0392b;
+  --color-jade: #2e7d5b;
+  --color-jade-soft: #e3f1ea;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Fredoka', var(--font-sans);
   --font-han: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Source Han Sans SC', sans-serif;
 }
 
@@ -57,10 +62,10 @@ button {
 .mizige {
   background-color: #fff;
   background-image:
-    linear-gradient(to right, transparent calc(50% - 0.5px), #ead9d4 calc(50% - 0.5px), #ead9d4 calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    linear-gradient(to bottom, transparent calc(50% - 0.5px), #ead9d4 calc(50% - 0.5px), #ead9d4 calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    linear-gradient(45deg, transparent calc(50% - 0.5px), #f2e6e2 calc(50% - 0.5px), #f2e6e2 calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    linear-gradient(-45deg, transparent calc(50% - 0.5px), #f2e6e2 calc(50% - 0.5px), #f2e6e2 calc(50% + 0.5px), transparent calc(50% + 0.5px));
+    linear-gradient(to right, transparent calc(50% - 0.5px), #f3dcc4 calc(50% - 0.5px), #f3dcc4 calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), #f3dcc4 calc(50% - 0.5px), #f3dcc4 calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(45deg, transparent calc(50% - 0.5px), #f7ebdd calc(50% - 0.5px), #f7ebdd calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(-45deg, transparent calc(50% - 0.5px), #f7ebdd calc(50% - 0.5px), #f7ebdd calc(50% + 0.5px), transparent calc(50% + 0.5px));
   touch-action: none;
 }
 

@@ -9,17 +9,17 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'logo.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Hanzi FR — Apprendre le chinois',
-        short_name: 'Hanzi FR',
+        name: 'Mandarinette — le chinois, un quartier à la fois',
+        short_name: 'Mandarinette',
         description: 'Flashcards, écriture et dictionnaire HSK 1 à 9 pour apprendre le mandarin depuis le français.',
         lang: 'fr',
         start_url: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#faf7f2',
-        theme_color: '#c2352b',
+        background_color: '#fbf5ec',
+        theme_color: '#f28b24',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },

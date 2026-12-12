@@ -1,0 +1,235 @@
+import { ArrowLeft, Brush, Ear, Keyboard, Languages, Mic, PenLine, Shuffle, Sparkles, Trophy, X, type LucideIcon } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Exercise } from '../components/Exercise'
+import { levelLabel, levelOf, mainForm, type Word } from '../data/vocab'
+import { shuffle } from '../lib/exercise'
+import { listenSupported } from '../lib/listen'
+import { SKILLS, type ProgressData, type Skill } from '../lib/progress'
+import type { Settings } from '../lib/settings'
+import type { Deck } from '../lib/storage'
+import { WriteView } from './WriteView'
+
+interface Props {
+  words: Word[]
+  deck: Deck
+  settings: Settings
+  progress: ProgressData
+  onResult: (skill: Skill, correct: boolean) => void
+  /** Mot à tracer en arrivant (depuis le dictionnaire) */
+  writeText?: string
+}
+
+type Mode = Skill | 'mix'
+
+const MODES: { id: Mode; title: string; desc: string; icon: LucideIcon }[] = [
+  { id: 'meaning', title: 'QCM · Sens', desc: '汉字 → français', icon: Languages },
+  { id: 'hanzi', title: 'QCM · Caractères', desc: 'français → 汉字', icon: Sparkles },
+  { id: 'tone', title: 'QCM · Tons', desc: 'trouver le bon pinyin', icon: Ear },
+  { id: 'pinyin', title: 'Pinyin au clavier', desc: 'écrire la prononciation', icon: Keyboard },
+  { id: 'oral', title: 'Oral', desc: 'prononcer au micro', icon: Mic },
+  { id: 'writing', title: 'Écriture', desc: 'tracer de mémoire', icon: PenLine },
+  { id: 'mix', title: 'Mélange', desc: 'un peu de tout', icon: Shuffle },
+]
+
+const SESSION = 10
+const MIX: Skill[] = ['meaning', 'hanzi', 'tone', 'pinyin', 'writing', 'oral']
+
+interface Question {
+  word: Word
+  type: Skill
+}
+
+export function PracticeView({ words, deck, settings, progress, onResult, writeText }: Props) {
+  const [session, setSession] = useState<{ mode: Mode; questions: Question[] } | null>(null)
+  const [tracing, setTracing] = useState(!!writeText)
+
+  // Mots d'entraînement : ceux déjà étudiés, sinon les premiers des niveaux choisis
+  const { candidates, studied } = useMemo(() => {
+    const st = words.filter((w) => deck[w.id]).sort((a, b) => deck[a.id].due - deck[b.id].due)
+    if (st.length >= 8) return { candidates: st, studied: true }
+    const levels = new Set(settings.levels)
+    const fresh = words
+      .filter((w) => !deck[w.id] && levels.has(levelOf(w, settings.system) ?? 0))
+      .sort((a, b) => (levelOf(a, settings.system) ?? 0) - (levelOf(b, settings.system) ?? 0) || a.freq - b.freq)
+    return { candidates: [...st, ...fresh].slice(0, 40), studied: false }
+  }, [words, deck, settings])
+
+  function start(mode: Mode) {
+    // Priorité aux mots les plus fragiles (révision la plus proche), avec un peu de hasard
+    const picked = shuffle(candidates.slice(0, Math.max(SESSION * 3, 20))).slice(0, SESSION)
+    const types = mode === 'mix' ? MIX.filter((t) => t !== 'oral' || listenSupported) : [mode]
+    setSession({ mode, questions: picked.map((word, i) => ({ word, type: types[i % types.length] })) })
+  }
+
+  if (tracing) {
+    return (
+      <div className="flex h-full flex-col">
+        <button type="button" onClick={() => setTracing(false)} className="mx-auto flex w-full max-w-md items-center gap-1.5 px-4 pt-2 text-sm font-medium text-accent">
+          <ArrowLeft size={16} /> Exercices
+        </button>
+        <div className="min-h-0 flex-1">
+          <WriteView words={words} deck={deck} settings={settings} initialText={writeText} />
+        </div>
+      </div>
+    )
+  }
+
+  if (session) {
+    return <Session key={session.questions.map((q) => q.word.id).join()} {...session} words={words} settings={settings} onResult={onResult} onExit={() => setSession(null)} onRestart={() => start(session.mode)} />
+  }
+
+  const lvl = settings.levels.map((l) => levelLabel(settings.system, l)).join(', ')
+  return (
+    <div className="mx-auto h-full max-w-md overflow-y-auto px-4 pt-3 pb-6">
+      <p className="mb-3 text-sm text-muted">
+        {studied
+          ? `10 questions sur vos ${candidates.length.toLocaleString('fr-FR')} mots étudiés, en commençant par les plus fragiles.`
+          : `10 questions sur les premiers mots du HSK ${lvl}. Étudiez des cartes dans « Réviser » pour des exercices sur vos mots.`}
+      </p>
+      <div className="grid grid-cols-2 gap-2.5">
+        {MODES.map(({ id, title, desc, icon: Icon }) => {
+          const stat = id === 'mix' ? null : progress.skills[id]
+          const rate = stat && stat.total ? Math.round((stat.correct / stat.total) * 100) : null
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => start(id)}
+              className={`flex flex-col items-start gap-2 rounded-3xl border p-4 text-left transition active:scale-[0.98] ${
+                id === 'mix' ? 'border-accent bg-accent text-white' : 'border-line bg-card'
+              }`}
+            >
+              <span className={`flex h-10 w-10 items-center justify-center rounded-2xl ${id === 'mix' ? 'bg-white/20' : 'bg-accent-soft text-accent'}`}>
+                <Icon size={22} />
+              </span>
+              <span>
+                <span className="block font-display text-[17px] leading-tight font-semibold">{title}</span>
+                <span className={`block text-xs ${id === 'mix' ? 'text-white/85' : 'text-muted'}`}>{desc}</span>
+              </span>
+              {id === 'oral' && !listenSupported && <span className="text-[11px] text-muted">micro indisponible ici : auto-évaluation</span>}
+              {rate !== null && (
+                <span className="w-full">
+                  <span className="mb-1 flex justify-between text-[11px] text-muted">
+                    <span>réussite</span>
+                    <span>{rate} %</span>
+                  </span>
+                  <span className="block h-1.5 overflow-hidden rounded-full bg-line">
+                    <span className="block h-full rounded-full bg-jade" style={{ width: `${rate}%` }} />
+                  </span>
+                </span>
+              )}
+            </button>
+          )
+        })}
+        <button
+          type="button"
+          onClick={() => setTracing(true)}
+          className="flex flex-col items-start gap-2 rounded-3xl border border-line bg-card p-4 text-left transition active:scale-[0.98]"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-jade-soft text-jade">
+            <Brush size={22} />
+          </span>
+          <span>
+            <span className="block font-display text-[17px] leading-tight font-semibold">Tracé libre</span>
+            <span className="block text-xs text-muted">avec modèle et animation</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function Session({
+  mode,
+  questions,
+  words,
+  settings,
+  onResult,
+  onExit,
+  onRestart,
+}: {
+  mode: Mode
+  questions: Question[]
+  words: Word[]
+  settings: Settings
+  onResult: (skill: Skill, correct: boolean) => void
+  onExit: () => void
+  onRestart: () => void
+}) {
+  const [i, setI] = useState(0)
+  const [answers, setAnswers] = useState<boolean[]>([])
+  const q = questions[i]
+
+  if (!q) {
+    const score = answers.filter(Boolean).length
+    const missed = questions.filter((_, k) => !answers[k])
+    return (
+      <div className="mx-auto flex h-full max-w-md flex-col items-center overflow-y-auto px-4 pt-8 pb-6 text-center">
+        <div className="rounded-full bg-accent-soft p-5 text-accent">
+          <Trophy size={40} />
+        </div>
+        <h2 className="mt-3 font-display text-2xl font-semibold">
+          {score} / {questions.length}
+        </h2>
+        <p className="text-muted">
+          {score === questions.length ? 'Parfait, 太棒了 !' : score >= questions.length * 0.7 ? 'Très bien, continuez !' : 'Chaque erreur est un quartier de plus.'}
+        </p>
+        {missed.length > 0 && (
+          <div className="mt-5 w-full text-left">
+            <h3 className="mb-1.5 px-1 text-xs font-semibold tracking-wide text-muted uppercase">À revoir</h3>
+            <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
+              {missed.map(({ word }) => (
+                <li key={word.id} className="flex items-center gap-3 px-4 py-2.5">
+                  <span className="han text-xl">{mainForm(word, settings.script)}</span>
+                  <span className="font-medium text-accent">{word.pinyin}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm text-muted">{word.fr.slice(0, 2).join(', ')}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div className="mt-6 grid w-full grid-cols-2 gap-2">
+          <button type="button" onClick={onExit} className="rounded-2xl border border-line bg-card py-3.5 font-semibold">
+            Exercices
+          </button>
+          <button type="button" onClick={onRestart} className="rounded-2xl bg-ink py-3.5 font-semibold text-white">
+            Encore 10
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="mx-auto flex h-full max-w-md flex-col px-4 pt-3 pb-3">
+      <div className="mb-3 flex items-center gap-3">
+        <button type="button" onClick={onExit} aria-label="Quitter l'exercice" className="rounded-full p-1 text-muted">
+          <X size={22} />
+        </button>
+        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-line">
+          <div className="h-full rounded-full bg-mandarine transition-all" style={{ width: `${(i / questions.length) * 100}%` }} />
+        </div>
+        <span className="text-sm text-muted">
+          {i + 1}/{questions.length}
+        </span>
+      </div>
+      <div className="mb-2 text-xs font-medium text-muted">
+        {mode === 'mix' ? `Mélange · ${SKILLS[q.type].label}` : SKILLS[q.type].label}
+      </div>
+      <div className="min-h-0 flex-1">
+        <Exercise
+          key={i}
+          word={q.word}
+          type={q.type}
+          pool={words}
+          settings={settings}
+          onAnswer={(ok) => {
+            setAnswers((a) => [...a, ok])
+            onResult(q.type, ok)
+          }}
+          onNext={() => setI((n) => n + 1)}
+        />
+      </div>
+    </div>
+  )
+}

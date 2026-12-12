@@ -34,13 +34,15 @@ interface Props {
   char: string
   size: number
   onComplete?: (mistakes: number) => void
+  /** Mode exercice : sans modèle au départ et sans bouton « Animer » (qui donnerait la réponse) */
+  exercise?: boolean
 }
 
-export function CharWriter({ char, size, onComplete }: Props) {
+export function CharWriter({ char, size, onComplete, exercise = false }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const writer = useRef<HanziWriter | null>(null)
   const [status, setStatus] = useState<Status>('loading')
-  const [showOutline, setShowOutline] = useState(true)
+  const [showOutline, setShowOutline] = useState(!exercise)
   const [mistakes, setMistakes] = useState(0)
   const [strokes, setStrokes] = useState({ done: 0, total: 0 })
   const completeRef = useRef(onComplete)
@@ -77,9 +79,9 @@ export function CharWriter({ char, size, onComplete }: Props) {
       showCharacter: false,
       showOutline,
       strokeColor: '#1f1b16',
-      outlineColor: '#e4dcd2',
+      outlineColor: '#eadfd0',
       highlightColor: '#2f7d62',
-      drawingColor: '#c2352b',
+      drawingColor: '#b9520b',
       drawingWidth: Math.max(14, Math.round(size / 18)),
       strokeAnimationSpeed: 1.2,
       delayBetweenStrokes: 220,
@@ -151,8 +153,8 @@ export function CharWriter({ char, size, onComplete }: Props) {
         </span>
       </div>
 
-      <div className="grid w-full grid-cols-4 gap-2">
-        <ToolButton icon={<Play size={20} />} label="Animer" onClick={animate} />
+      <div className={`grid w-full gap-2 ${exercise ? 'grid-cols-3' : 'grid-cols-4'}`}>
+        {!exercise && <ToolButton icon={<Play size={20} />} label="Animer" onClick={animate} />}
         <ToolButton icon={<Lightbulb size={20} />} label="Indice" onClick={hint} />
         <ToolButton
           icon={showOutline ? <EyeOff size={20} /> : <Eye size={20} />}

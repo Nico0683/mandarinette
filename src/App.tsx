@@ -4,18 +4,22 @@ import { BottomNav, type Tab } from './components/BottomNav'
 import { SettingsSheet } from './components/SettingsSheet'
 import { levelLabel, loadVocab, SYSTEMS, type Word } from './data/vocab'
 import { buildQueue } from './lib/queue'
+import { loadProgress, recordActivity, saveProgress, type ProgressData, type Skill } from './lib/progress'
 import { loadSettings, saveSettings, type Settings } from './lib/settings'
+import type { Grade } from './lib/sm2'
 import { useDeck } from './lib/useDeck'
 import { ReviewView } from './views/ReviewView'
 
 // Chargés à la demande : pinyin-pro et hanzi-writer alourdissent le bundle
-const WriteView = lazy(() => import('./views/WriteView').then((m) => ({ default: m.WriteView })))
+const PracticeView = lazy(() => import('./views/PracticeView').then((m) => ({ default: m.PracticeView })))
+const ProgressView = lazy(() => import('./views/ProgressView').then((m) => ({ default: m.ProgressView })))
 const DictionaryView = lazy(() => import('./views/DictionaryView').then((m) => ({ default: m.DictionaryView })))
 
 const TITLES: Record<Tab, { zh: string; fr: string }> = {
   review: { zh: '复习', fr: 'Réviser' },
-  write: { zh: '写字', fr: 'Écrire' },
+  practice: { zh: '练习', fr: 'Pratiquer' },
   dict: { zh: '词典', fr: 'Dictionnaire' },
+  progress: { zh: '进步', fr: 'Progrès' },
 }
 
 /** « HSK 1 », « HSK 1–3 », « HSK 1, 4 » */
@@ -38,6 +42,22 @@ export default function App() {
   // Incrémenté pour relancer une session de révision (changement de réglages, remise à zéro)
   const [session, setSession] = useState(0)
   const { deck, stats, grade, reset } = useDeck()
+  const [progress, setProgress] = useState<ProgressData>(loadProgress)
+
+  const track = useCallback((skill?: Skill, correct?: boolean) => {
+    setProgress((p) => {
+      const n = recordActivity(p, skill, correct)
+      saveProgress(n)
+      return n
+    })
+  }, [])
+  const gradeCard = useCallback(
+    (id: string, g: Grade) => {
+      grade(id, g)
+      track()
+    },
+    [grade, track],
+  )
 
   const fetchVocab = useCallback(() => loadVocab().then(setWords, () => setError(true)), [])
   useEffect(() => {
@@ -65,7 +85,8 @@ export default function App() {
     <div className="flex h-dvh flex-col">
       <header className="pt-safe shrink-0 border-b border-line bg-card/95">
         <div className="mx-auto flex max-w-md items-center gap-2 px-4 py-2.5">
-          <h1 className="text-lg font-semibold">{TITLES[tab].fr}</h1>
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="Mandarinette" className="-ml-1 h-8 w-8" />
+          <h1 className="font-display text-xl font-semibold">{TITLES[tab].fr}</h1>
           <span className="han text-muted">{TITLES[tab].zh}</span>
           <button
             type="button"
@@ -107,13 +128,38 @@ export default function App() {
                 deck={deck}
                 stats={stats}
                 settings={settings}
-                onGrade={grade}
+                onGrade={gradeCard}
+                onSkill={(s, ok) => setProgress((p) => {
+                  // l'activité du jour est déjà comptée par gradeCard : on ne met à jour que la compétence
+                  const sk = p.skills[s] ?? { correct: 0, total: 0 }
+                  const n = { ...p, skills: { ...p.skills, [s]: { correct: sk.correct + (ok ? 1 : 0), total: sk.total + 1 } } }
+                  saveProgress(n)
+                  return n
+                })}
                 onOpenSettings={() => setSettingsOpen(true)}
               />
             </div>
             <Suspense fallback={<div className="p-8 text-center text-muted">Chargement…</div>}>
-              {tab === 'write' && (
-                <WriteView key={writeText} words={words} deck={deck} settings={settings} initialText={writeText} />
+              {tab === 'practice' && (
+                <PracticeView
+                  key={writeText}
+                  words={words}
+                  deck={deck}
+                  settings={settings}
+                  progress={progress}
+                  writeText={writeText}
+                  onResult={(s, ok) => track(s, ok)}
+                />
+              )}
+              {tab === 'progress' && (
+                <ProgressView
+                  words={words}
+                  deck={deck}
+                  stats={stats}
+                  settings={settings}
+                  progress={progress}
+                  onOpenSettings={() => setSettingsOpen(true)}
+                />
               )}
               {tab === 'dict' && (
                 <DictionaryView
@@ -123,7 +169,7 @@ export default function App() {
                   script={settings.script}
                   onWrite={(h) => {
                     setWriteText(h)
-                    setTab('write')
+                    setTab('practice')
                   }}
                 />
               )}
@@ -132,7 +178,15 @@ export default function App() {
         )}
       </main>
 
-      <BottomNav tab={tab} onChange={setTab} badge={dueCount} />
+      <BottomNav
+        tab={tab}
+        onChange={(t) => {
+          // Revenir sur « Pratiquer » par la barre affiche le menu des exercices
+          if (t === 'practice') setWriteText(undefined)
+          setTab(t)
+        }}
+        badge={dueCount}
+      />
 
       {settingsOpen && words && (
         <SettingsSheet
