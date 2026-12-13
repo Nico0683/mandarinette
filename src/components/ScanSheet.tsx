@@ -1,8 +1,9 @@
-import { Camera, Check, Copy, ImageIcon, Languages, LoaderCircle, ScanText, Volume2, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Camera, Check, Copy, ImageIcon, Languages, LoaderCircle, Pause, Play, ScanText, Video, Volume2, X } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { HskSystem, Script, Word } from '../data/vocab'
 import { wordLevelLabel } from '../data/vocab'
-import { loadPhoto, readText, type OcrLine } from '../lib/ocr'
+import { frToZh, type FrToken } from '../lib/frzh'
+import { grabFrame, loadPhoto, readText, type OcrLine } from '../lib/ocr'
 import { segment, type Token } from '../lib/segment'
 import { speak } from '../lib/speech'
 import type { Deck } from '../lib/storage'
@@ -18,30 +19,55 @@ interface Props {
   onClose: () => void
 }
 
-interface Line extends OcrLine {
-  tokens: Token[]
+type Line = (OcrLine & { lang: 'zh'; tokens: Token[] }) | (OcrLine & { lang: 'fr'; fr: FrToken[] })
+
+interface Result {
+  width: number
+  height: number
+  lines: Line[]
 }
 
-type State =
-  | { step: 'pick' }
-  | { step: 'reading'; url: string; progress: number | null }
-  | { step: 'done'; url: string; width: number; height: number; lines: Line[] }
-  | { step: 'error'; url?: string; message: string }
+const TRANSLATE = (from: string, to: string, text: string) =>
+  `https://translate.google.com/?sl=${from}&tl=${to}&op=translate&text=${encodeURIComponent(text)}`
 
-const TRANSLATE = 'https://translate.google.com/?sl=zh-CN&tl=fr&op=translate&text='
+const liveSupported = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/** Lignes lues → mots chinois (pinyin, sens) ou mots français (avec leur équivalent chinois) */
+const build = (found: OcrLine[], words: Word[]): Promise<Line[]> =>
+  Promise.all(
+    found.map(async (l): Promise<Line> => (l.lang === 'fr' ? { ...l, lang: 'fr', fr: frToZh(l.text, words) } : { ...l, lang: 'zh', tokens: await segment(l.text, words) })),
+  )
 
 /**
- * Scanner : photographier un texte chinois (menu, panneau, étiquette…) et obtenir
- * le pinyin et le sens de chaque mot. La lecture se fait sur l'appareil.
+ * Scanner : caméra en direct (ou photo) sur un texte chinois ou français.
+ * Chinois → pinyin et sens de chaque mot ; français → mot chinois de chaque mot.
+ * La lecture se fait sur l'appareil : rien n'est envoyé.
  */
 export function ScanSheet({ words, deck, system, script, onWrite, onClose }: Props) {
-  const [state, setState] = useState<State>({ step: 'pick' })
+  const [mode, setMode] = useState<'live' | 'photo'>(liveSupported ? 'live' : 'photo')
+  const [camError, setCamError] = useState<string | null>(null)
+  const [frozen, setFrozen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [result, setResult] = useState<Result | null>(null)
+  const [photo, setPhoto] = useState<string | null>(null)
+  const [videoSize, setVideoSize] = useState<[number, number] | null>(null)
   const [active, setActive] = useState<number | null>(null)
   const [open, setOpen] = useState<Word | null>(null)
+
+  const video = useRef<HTMLVideoElement>(null)
+  const still = useRef<HTMLCanvasElement>(null)
+  const lastFrame = useRef<ImageData | null>(null)
   const camera = useRef<HTMLInputElement>(null)
   const gallery = useRef<HTMLInputElement>(null)
   const lineRefs = useRef<(HTMLElement | null)[]>([])
-  const urlRef = useRef<string | null>(null)
+  const paused = useRef(false)
+  useEffect(() => {
+    paused.current = frozen || !!open
+  }, [frozen, open])
+
 
   // Bouton « retour » du téléphone : ferme le scanner
   const close = useRef(onClose)
@@ -54,67 +80,129 @@ export function ScanSheet({ words, deck, system, script, onWrite, onClose }: Pro
       if (!history.state?.scan && !history.state?.wordDetail) close.current()
     }
     window.addEventListener('popstate', onPop)
-    return () => {
-      window.removeEventListener('popstate', onPop)
-      if (urlRef.current) URL.revokeObjectURL(urlRef.current)
-    }
+    return () => window.removeEventListener('popstate', onPop)
   }, [])
+  useEffect(() => () => void (photo && URL.revokeObjectURL(photo)), [photo])
   const dismiss = () => (history.state?.scan ? history.back() : onClose())
+
+  // Caméra en direct : on lit une image dès que la précédente est traitée
+  useEffect(() => {
+    if (mode !== 'live') return
+    let stop = false
+    let stream: MediaStream | null = null
+    let empty = 0
+    const run = async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false,
+        })
+      } catch (e) {
+        const name = e instanceof DOMException ? e.name : ''
+        setCamError(
+          name === 'NotAllowedError' || name === 'SecurityError'
+            ? 'L’appareil photo est refusé. Autorisez-le dans les réglages du navigateur, ou utilisez une photo.'
+            : 'Impossible d’ouvrir l’appareil photo. Vous pouvez utiliser une photo.',
+        )
+        setMode('photo')
+        return
+      }
+      if (stop) return stream.getTracks().forEach((t) => t.stop())
+      const v = video.current
+      if (!v) return
+      v.srcObject = stream
+      await v.play().catch(() => {})
+      while (!stop) {
+        if (paused.current || document.hidden || !v.videoWidth) {
+          await sleep(250)
+          continue
+        }
+        setVideoSize((s) => (s && s[0] === v.videoWidth && s[1] === v.videoHeight ? s : [v.videoWidth, v.videoHeight]))
+        const img = grabFrame(v, 1280)
+        if (!img) {
+          await sleep(250)
+          continue
+        }
+        setBusy(true)
+        try {
+          const found = await readText(img, (p) => setProgress(p < 1 ? p : null), 736)
+          const lines = await build(found, words)
+          if (stop) break
+          setError(null)
+          // on garde l'affichage si une seule image ne donne rien (mouvement, flou)
+          if (lines.length || ++empty >= 3) {
+            if (lines.length) empty = 0
+            lastFrame.current = img
+            setResult({ width: img.width, height: img.height, lines })
+          }
+        } catch (e) {
+          console.error(e)
+          setError(navigator.onLine ? 'La lecture a échoué. Nouvel essai…' : 'Le lecteur doit être téléchargé une première fois : connectez-vous à Internet.')
+          await sleep(2000)
+        } finally {
+          setBusy(false)
+        }
+        await sleep(200)
+      }
+    }
+    void run()
+    return () => {
+      stop = true
+      stream?.getTracks().forEach((t) => t.stop())
+    }
+  }, [mode, words])
+
+  // Figer : on montre l'image exacte qui a été lue, pour que les cadres tombent juste
+  useEffect(() => {
+    const c = still.current
+    if (frozen && c && lastFrame.current) {
+      c.width = lastFrame.current.width
+      c.height = lastFrame.current.height
+      c.getContext('2d')?.putImageData(lastFrame.current, 0, 0)
+    }
+    if (frozen) video.current?.pause()
+    else void video.current?.play().catch(() => {})
+  }, [frozen])
 
   async function onFile(file: File | undefined) {
     if (!file) return
-    if (urlRef.current) URL.revokeObjectURL(urlRef.current)
+    setMode('photo')
+    setFrozen(false)
     setActive(null)
-    let url = ''
+    setResult(null)
+    setError(null)
     try {
-      const photo = await loadPhoto(file)
-      url = photo.url
-      urlRef.current = url
-      setState({ step: 'reading', url, progress: null })
-      const found = await readText(photo.image, (p) => setState((s) => (s.step === 'reading' ? { ...s, progress: p < 1 ? p : null } : s)))
-      const lines = await Promise.all(found.map(async (l) => ({ ...l, tokens: await segment(l.text, words) })))
-      setState({ step: 'done', url, width: photo.image.width, height: photo.image.height, lines })
+      const p = await loadPhoto(file)
+      setPhoto(p.url)
+      setBusy(true)
+      const found = await readText(p.image, (v) => setProgress(v < 1 ? v : null))
+      setResult({ width: p.image.width, height: p.image.height, lines: await build(found, words) })
     } catch (e) {
       console.error(e)
-      setState({
-        step: 'error',
-        url: url || undefined,
-        message: navigator.onLine
-          ? 'La lecture a échoué. Réessayez avec une autre photo.'
-          : 'Le lecteur n’a pas encore été téléchargé. Connectez-vous à Internet pour le premier scan.',
-      })
+      setError(navigator.onLine ? 'La lecture a échoué. Réessayez avec une autre photo.' : 'Le lecteur doit être téléchargé une première fois : connectez-vous à Internet.')
+    } finally {
+      setBusy(false)
+      setProgress(null)
     }
   }
 
-  const pickButtons = (compact: boolean) => (
-    <div className={`grid grid-cols-2 gap-2 ${compact ? '' : 'mt-5'}`}>
-      <button
-        type="button"
-        onClick={() => camera.current?.click()}
-        className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent py-3.5 font-semibold text-onfill"
-      >
-        <Camera size={20} /> {compact ? 'Nouvelle photo' : 'Prendre une photo'}
-      </button>
-      <button
-        type="button"
-        onClick={() => gallery.current?.click()}
-        className="inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-card py-3.5 font-semibold text-accent"
-      >
-        <ImageIcon size={20} /> Choisir une image
-      </button>
-    </div>
-  )
-
   const select = (i: number) => {
     setActive(i)
+    if (mode === 'live') setFrozen(true)
     lineRefs.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }
+
+  const live = mode === 'live'
+  const size: [number, number] | null = live ? videoSize : result ? [result.width, result.height] : null
+  const ratio = size ? size[0] / size[1] : 3 / 4
+  const lines = result?.lines ?? []
+  const showViewer = live || photo
 
   return (
     <div className="fixed inset-0 z-40 flex justify-center bg-black/50" onClick={dismiss}>
       <div
         role="dialog"
-        aria-label="Scanner du chinois"
+        aria-label="Scanner"
         onClick={(e) => e.stopPropagation()}
         className="animate-slide-up pt-safe flex h-full w-full max-w-md flex-col bg-paper"
       >
@@ -129,104 +217,142 @@ export function ScanSheet({ words, deck, system, script, onWrite, onClose }: Pro
         <input ref={gallery} type="file" accept="image/*" hidden onChange={(e) => void onFile(e.target.files?.[0]).finally(() => (e.target.value = ''))} />
 
         <div className="pb-safe flex-1 overflow-y-auto px-4 pb-6">
-          {state.step === 'pick' && (
+          {!showViewer && (
             <section className="mt-4 rounded-3xl border border-line bg-card p-5 text-center">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-accent">
                 <ScanText size={32} />
               </div>
-              <h3 className="mt-3 text-lg font-semibold">Traduire du chinois en photo</h3>
-              <p className="mt-1 text-sm text-muted">
-                Photographiez un menu, un panneau, une étiquette ou une page : chaque mot s’affiche avec son pinyin et son sens.
-              </p>
-              {pickButtons(false)}
-              <ul className="mt-4 space-y-1 text-left text-xs text-muted">
-                <li>• Texte bien éclairé, net et le plus droit possible.</li>
-                <li>• La photo est lue sur votre téléphone : elle n’est envoyée nulle part.</li>
-                <li>• Au premier scan, le lecteur se télécharge (environ 15 Mo), puis il marche hors connexion.</li>
-              </ul>
+              <h3 className="mt-3 text-lg font-semibold">Traduire en photo</h3>
+              <p className="mt-1 text-sm text-muted">Chinois → pinyin et sens de chaque mot. Français → mots en chinois.</p>
+              {camError && <p className="mt-3 rounded-2xl bg-vermillon/10 px-3 py-2 text-sm text-vermillon">{camError}</p>}
+              <div className="mt-5 grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => camera.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent py-3.5 font-semibold text-onfill">
+                  <Camera size={20} /> Prendre une photo
+                </button>
+                <button type="button" onClick={() => gallery.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-card py-3.5 font-semibold text-accent">
+                  <ImageIcon size={20} /> Choisir une image
+                </button>
+              </div>
             </section>
           )}
 
-          {(state.step === 'reading' || state.step === 'done' || (state.step === 'error' && state.url)) && (
-            <div className="relative mt-2 overflow-hidden rounded-2xl border border-line bg-card">
-              <img src={state.url} alt="Photo à lire" className="block w-full" />
-              {state.step === 'done' && (
-                <svg viewBox={`0 0 ${state.width} ${state.height}`} className="absolute inset-0 h-full w-full">
-                  {state.lines.map((l, i) => (
-                    <rect
-                      key={`w${i}`}
-                      x={l.box[0]}
-                      y={l.box[1]}
-                      width={l.box[2]}
-                      height={l.box[3]}
-                      rx={Math.min(l.box[2], l.box[3]) * 0.15}
-                      className="pointer-events-none fill-none stroke-white/90"
-                      strokeWidth={Math.max(4, state.width / 150)}
-                    />
-                  ))}
-                  {state.lines.map((l, i) => (
-                    <rect
-                      key={i}
-                      x={l.box[0]}
-                      y={l.box[1]}
-                      width={l.box[2]}
-                      height={l.box[3]}
-                      rx={Math.min(l.box[2], l.box[3]) * 0.15}
-                      onClick={() => select(i)}
-                      className={`cursor-pointer ${i === active ? 'fill-accent/25 stroke-accent' : 'fill-accent/5 stroke-accent/70'}`}
-                      strokeWidth={Math.max(2, state.width / 300)}
-                    />
+          {showViewer && (
+            <div
+              className="relative mx-auto mt-1 w-full overflow-hidden rounded-2xl border border-line bg-black"
+              style={{ aspectRatio: `${ratio}`, maxWidth: `calc(48vh * ${ratio})` }}
+            >
+              {live ? (
+                <>
+                  <video ref={video} playsInline muted autoPlay className="absolute inset-0 h-full w-full object-cover" />
+                  <canvas ref={still} className={`absolute inset-0 h-full w-full ${frozen ? '' : 'hidden'}`} />
+                </>
+              ) : (
+                photo && <img src={photo} alt="Photo à lire" className="absolute inset-0 h-full w-full object-contain" />
+              )}
+              {result && (
+                <svg viewBox={`0 0 ${result.width} ${result.height}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+                  {lines.map((l, i) => (
+                    <g key={i} onClick={() => select(i)} className="cursor-pointer">
+                      <rect
+                        x={l.box[0]}
+                        y={l.box[1]}
+                        width={l.box[2]}
+                        height={l.box[3]}
+                        rx={Math.min(l.box[2], l.box[3]) * 0.15}
+                        className="fill-none stroke-white/90"
+                        strokeWidth={Math.max(4, result.width / 150)}
+                      />
+                      <rect
+                        x={l.box[0]}
+                        y={l.box[1]}
+                        width={l.box[2]}
+                        height={l.box[3]}
+                        rx={Math.min(l.box[2], l.box[3]) * 0.15}
+                        className={i === active ? 'fill-accent/30 stroke-accent' : 'fill-accent/5 stroke-accent'}
+                        strokeWidth={Math.max(2, result.width / 300)}
+                      />
+                    </g>
                   ))}
                 </svg>
               )}
-              {state.step === 'reading' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/40 text-white">
+              {(progress != null || (busy && !live)) && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/45 text-white">
                   <LoaderCircle size={36} className="animate-spin" />
-                  <span className="text-sm font-medium">
-                    {state.progress != null ? `Téléchargement du lecteur… ${Math.round(state.progress * 100)} %` : 'Lecture du texte…'}
+                  <span className="px-4 text-center text-sm font-medium">
+                    {progress != null ? `Préparation du lecteur (une seule fois)… ${Math.round(progress * 100)} %` : 'Lecture du texte…'}
                   </span>
                 </div>
               )}
+              {live && busy && progress == null && !frozen && (
+                <span className="absolute top-2 right-2 rounded-full bg-black/50 p-1.5 text-white">
+                  <LoaderCircle size={16} className="animate-spin" />
+                </span>
+              )}
             </div>
           )}
 
-          {state.step === 'error' && (
-            <div className="mt-4">
-              <p className="mb-3 rounded-2xl bg-vermillon/10 px-4 py-3 text-sm text-vermillon">{state.message}</p>
-              {pickButtons(true)}
-            </div>
-          )}
-
-          {state.step === 'done' && (
-            <>
-              {state.lines.length ? (
-                <p className="mt-3 text-sm text-muted">
-                  {state.lines.length} ligne{state.lines.length > 1 ? 's' : ''} lue{state.lines.length > 1 ? 's' : ''}. Touchez un mot pour sa fiche.
-                </p>
+          {showViewer && (
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {live ? (
+                <button
+                  type="button"
+                  onClick={() => setFrozen((f) => !f)}
+                  className={`inline-flex items-center justify-center gap-2 rounded-2xl py-3 font-semibold ${frozen ? 'bg-accent text-onfill' : 'border border-line bg-card text-accent'}`}
+                >
+                  {frozen ? <Play size={18} /> : <Pause size={18} />} {frozen ? 'Reprendre' : 'Figer'}
+                </button>
+              ) : liveSupported ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResult(null)
+                    setPhoto(null)
+                    setActive(null)
+                    setCamError(null)
+                    setMode('live')
+                  }}
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent py-3 font-semibold text-onfill"
+                >
+                  <Video size={18} /> Caméra en direct
+                </button>
               ) : (
-                <p className="mt-4 rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent">
-                  Aucun texte chinois trouvé. Rapprochez-vous du texte, avec une bonne lumière, et tenez le téléphone bien droit.
-                </p>
+                <button type="button" onClick={() => camera.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent py-3 font-semibold text-onfill">
+                  <Camera size={18} /> Nouvelle photo
+                </button>
               )}
-              <div className="mt-2 space-y-3">
-                {state.lines.map((l, i) => (
-                  <LineCard
-                    key={i}
-                    line={l}
-                    active={i === active}
-                    refEl={(el) => (lineRefs.current[i] = el)}
-                    onFocus={() => setActive(i)}
-                    onWord={setOpen}
-                    system={system}
-                  />
-                ))}
-              </div>
-              <div className="mt-4">{pickButtons(true)}</div>
-              {state.lines.some((l) => l.tokens.some((t) => t.auto)) && (
-                <p className="mt-3 text-xs text-muted">* traduction automatique, à vérifier.</p>
-              )}
-            </>
+              <button type="button" onClick={() => gallery.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-card py-3 font-semibold text-accent">
+                <ImageIcon size={18} /> Une image
+              </button>
+            </div>
           )}
+
+          {error && <p className="mt-3 rounded-2xl bg-vermillon/10 px-4 py-3 text-sm text-vermillon">{error}</p>}
+
+          {showViewer && (
+            <p className="mt-3 text-sm text-muted">
+              {lines.length
+                ? live && !frozen
+                  ? 'Touchez « Figer » (ou un cadre) pour lire tranquillement.'
+                  : 'Touchez un mot pour sa fiche.'
+                : live
+                  ? 'Visez un texte chinois ou français, net et bien éclairé.'
+                  : result
+                    ? 'Aucun texte trouvé. Rapprochez-vous du texte, avec une bonne lumière, le téléphone bien droit.'
+                    : ''}
+            </p>
+          )}
+
+          <div className="mt-2 space-y-3">
+            {lines.map((l, i) =>
+              l.lang === 'zh' ? (
+                <ZhCard key={i} line={l} active={i === active} refEl={(el) => (lineRefs.current[i] = el)} onFocus={() => setActive(i)} onWord={setOpen} system={system} />
+              ) : (
+                <FrCard key={i} line={l} active={i === active} refEl={(el) => (lineRefs.current[i] = el)} onFocus={() => setActive(i)} onWord={setOpen} />
+              ),
+            )}
+          </div>
+          {lines.some((l) => l.lang === 'zh' && l.tokens.some((t) => t.auto)) && <p className="mt-3 text-xs text-muted">* traduction automatique, à vérifier.</p>}
+          <p className="mt-4 text-center text-[11px] text-muted">Lecture sur votre téléphone : l’image n’est envoyée nulle part.</p>
         </div>
       </div>
       {open && <WordDetail word={open} words={words} deck={deck} system={system} script={script} onWrite={onWrite} onClose={() => setOpen(null)} />}
@@ -234,25 +360,28 @@ export function ScanSheet({ words, deck, system, script, onWrite, onClose }: Pro
   )
 }
 
-function LineCard({
-  line,
-  active,
-  refEl,
-  onFocus,
-  onWord,
-  system,
-}: {
-  line: Line
+interface CardProps<L> {
+  line: L
   active: boolean
   refEl: (el: HTMLElement | null) => void
   onFocus: () => void
   onWord: (w: Word) => void
-  system: HskSystem
-}) {
+}
+
+function CardShell({ active, refEl, onFocus, children, actions }: Omit<CardProps<unknown>, 'line' | 'onWord'> & { children: ReactNode; actions: ReactNode }) {
+  return (
+    <section ref={refEl} onClick={onFocus} className={`rounded-3xl border bg-card p-3 transition ${active ? 'border-accent ring-2 ring-accent/30' : 'border-line'}`}>
+      <div className="flex flex-wrap gap-x-1 gap-y-2">{children}</div>
+      <div className="mt-2 flex gap-1 border-t border-line pt-2 text-xs">{actions}</div>
+    </section>
+  )
+}
+
+function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(line.text)
+      await navigator.clipboard.writeText(text)
       setCopied(true)
       setTimeout(() => setCopied(false), 1200)
     } catch {
@@ -260,55 +389,104 @@ function LineCard({
     }
   }
   return (
-    <section
-      ref={refEl}
-      onClick={onFocus}
-      className={`rounded-3xl border bg-card p-3 transition ${active ? 'border-accent ring-2 ring-accent/30' : 'border-line'}`}
+    <button type="button" onClick={() => void copy()} className="ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-muted active:bg-line">
+      {copied ? <Check size={15} /> : <Copy size={15} />} {copied ? 'Copié' : 'Copier'}
+    </button>
+  )
+}
+
+const actionClass = 'inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-accent active:bg-line'
+
+/** Ligne en chinois : pinyin et sens de chaque mot */
+function ZhCard({ line, onWord, system, ...rest }: CardProps<Extract<Line, { lang: 'zh' }>> & { system: HskSystem }) {
+  return (
+    <CardShell
+      {...rest}
+      actions={
+        <>
+          <button type="button" onClick={() => speak(line.text)} className={actionClass}>
+            <Volume2 size={15} /> Écouter
+          </button>
+          <a href={TRANSLATE('zh-CN', 'fr', line.text)} target="_blank" rel="noopener noreferrer" className={actionClass}>
+            <Languages size={15} /> Traduire la phrase
+          </a>
+          <CopyButton text={line.text} />
+        </>
+      }
     >
-      <div className="flex flex-wrap gap-x-1 gap-y-2">
-        {line.tokens.map((t, i) =>
-          t.han ? (
-            <button
-              key={i}
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                onFocus()
-                if (t.word) onWord(t.word)
-              }}
-              className="flex max-w-[11rem] min-w-[2.5rem] flex-col items-center rounded-xl px-1.5 py-1 text-center active:bg-line"
-            >
-              <Pinyin p={t.pinyin ?? ''} han={t.text} className="text-xs leading-tight" />
-              <Han text={t.text} p={t.pinyin ?? ''} className="han text-2xl leading-snug" />
-              <span className="line-clamp-2 text-[11px] leading-tight text-muted">
-                {t.fr?.[0] ?? '—'}
-                {t.auto && '*'}
-              </span>
-              {t.word && !t.extra && <span className="mt-0.5 text-[9px] font-semibold text-accent">{wordLevelLabel(t.word, system)}</span>}
-            </button>
-          ) : (
-            <span key={i} className="self-center px-0.5 text-lg text-muted">
-              {t.text}
+      {line.tokens.map((t, i) =>
+        t.han ? (
+          <button
+            key={i}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              rest.onFocus()
+              if (t.word) onWord(t.word)
+            }}
+            className="flex max-w-[11rem] min-w-[2.5rem] flex-col items-center rounded-xl px-1.5 py-1 text-center active:bg-line"
+          >
+            <Pinyin p={t.pinyin ?? ''} han={t.text} className="text-xs leading-tight" />
+            <Han text={t.text} p={t.pinyin ?? ''} className="han text-2xl leading-snug" />
+            <span className="line-clamp-2 text-[11px] leading-tight text-muted">
+              {t.fr?.[0] ?? '—'}
+              {t.auto && '*'}
             </span>
-          ),
-        )}
-      </div>
-      <div className="mt-2 flex gap-1 border-t border-line pt-2 text-xs">
-        <button type="button" onClick={() => speak(line.text)} className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-accent active:bg-line">
-          <Volume2 size={15} /> Écouter
-        </button>
-        <a
-          href={TRANSLATE + encodeURIComponent(line.text)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-accent active:bg-line"
-        >
-          <Languages size={15} /> Traduire la phrase
-        </a>
-        <button type="button" onClick={() => void copy()} className="ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-muted active:bg-line">
-          {copied ? <Check size={15} /> : <Copy size={15} />} {copied ? 'Copié' : 'Copier'}
-        </button>
-      </div>
-    </section>
+            {t.word && !t.extra && <span className="mt-0.5 text-[9px] font-semibold text-accent">{wordLevelLabel(t.word, system)}</span>}
+          </button>
+        ) : (
+          <span key={i} className="self-center px-0.5 text-lg text-muted">
+            {t.text}
+          </span>
+        ),
+      )}
+    </CardShell>
+  )
+}
+
+/** Ligne en français : mot chinois proposé pour chaque mot */
+function FrCard({ line, onWord, ...rest }: CardProps<Extract<Line, { lang: 'fr' }>>) {
+  const zh = line.fr.map((t) => t.word?.hanzi ?? '').join('')
+  return (
+    <CardShell
+      {...rest}
+      actions={
+        <>
+          {zh && (
+            <button type="button" onClick={() => speak(zh)} className={actionClass}>
+              <Volume2 size={15} /> Écouter
+            </button>
+          )}
+          <a href={TRANSLATE('fr', 'zh-CN', line.text)} target="_blank" rel="noopener noreferrer" className={actionClass}>
+            <Languages size={15} /> Traduire en chinois
+          </a>
+          <CopyButton text={zh || line.text} />
+        </>
+      }
+    >
+      {line.fr.map((t, i) =>
+        t.word ? (
+          <button
+            key={i}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              rest.onFocus()
+              onWord(t.word!)
+            }}
+            className="flex max-w-[11rem] min-w-[2.5rem] flex-col items-center rounded-xl px-1.5 py-1 text-center active:bg-line"
+          >
+            <span className="text-[13px] leading-tight font-medium">{t.text}</span>
+            <Han text={t.word.hanzi} p={t.word.pinyin} className="han text-2xl leading-snug" />
+            <Pinyin p={t.word.pinyin} han={t.word.hanzi} className="text-xs leading-tight" />
+          </button>
+        ) : (
+          <span key={i} className={`self-start px-1 pt-1 text-[13px] ${t.stop ? 'text-muted' : 'font-medium'}`}>
+            {t.text}
+            {!t.stop && <span className="block text-center text-[11px] text-muted">—</span>}
+          </span>
+        ),
+      )}
+    </CardShell>
   )
 }
