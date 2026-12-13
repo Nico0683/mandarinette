@@ -99,7 +99,7 @@ export function WordDetail({ word, words, deck, system, script, onWrite, onClose
           ) : (
             <span className="w-10" />
           )}
-          <span className="flex-1 text-center text-sm text-muted">{wordLevelLabel(w, system) || 'Hors programme'}</span>
+          <span className="flex-1 text-center text-sm text-muted">{w.id.startsWith('dict:') ? 'Hors HSK · dictionnaire' : wordLevelLabel(w, system)}</span>
           <button type="button" aria-label="Fermer" onClick={dismiss} className="rounded-full p-2 active:bg-line">
             <X size={22} />
           </button>
@@ -253,14 +253,14 @@ function Examples({ w, script }: { w: Word; script: Script }) {
   const [state, setState] = useState<{ id: string; list: Example[] | null; error?: boolean }>({ id: w.id, list: null })
   useEffect(() => {
     let live = true
-    loadExamples(w.id).then(
+    loadExamples(w.hanzi).then(
       (list) => live && setState({ id: w.id, list }),
       () => live && setState({ id: w.id, list: [], error: true }),
     )
     return () => {
       live = false
     }
-  }, [w.id])
+  }, [w.id, w.hanzi])
   const list = state.id === w.id ? state.list : null
 
   return (

@@ -40,6 +40,7 @@ Chaque mot a son enregistrement audio, y compris les différentes lectures des c
 • 11 470 mots : HSK 2.0 (niveaux 1 à 6) et HSK 3.0 (niveaux 1 à 9)
 • Caractères simplifiés et traditionnels, au choix ou les deux
 • Dictionnaire : cherchez en français, en pinyin ou en caractères
+• Scanner : photographiez un menu, un panneau ou une étiquette, chaque mot s'affiche avec son pinyin et sa traduction (lecture sur le téléphone, hors connexion)
 • Fiche de chaque mot : caractères en grand, décomposition et phrases d'exemple
 • 17 listes par thème : nourriture, transports, famille, nombres, métiers…
 • Convertisseur de pinyin : tapez « ni3 hao3 », obtenez « nǐ hǎo »
@@ -70,7 +71,7 @@ Mandarinette est une application indépendante, sans lien avec les organisateurs
 | Site web | https://nico0683.github.io/mandarinette/ |
 | Politique de confidentialité | https://nico0683.github.io/mandarinette/confidentialite.html |
 | Prix | Gratuit |
-| Autorisations | Micro (exercice Oral, demandé seulement au premier enregistrement) |
+| Autorisations | Micro (exercice Oral) et appareil photo (Scanner), demandés seulement à l'usage |
 
 ## Visuels (dans ce dossier)
 
@@ -84,7 +85,7 @@ Mandarinette est une application indépendante, sans lien avec les organisateurs
 
 **Sécurité des données**
 - L'application collecte-t-elle ou partage-t-elle des données utilisateur ? → **Non**
-- (Explication : la progression est stockée sur l'appareil uniquement. L'exercice « Oral » enregistre la voix, mais l'analyse est faite sur l'appareil et rien n'est envoyé : selon Google, des données traitées uniquement sur l'appareil ne sont pas « collectées ».)
+- (Explication : la progression est stockée sur l'appareil uniquement. L'exercice « Oral » enregistre la voix et le Scanner lit des photos, mais l'analyse est faite sur l'appareil et rien n'est envoyé : selon Google, des données traitées uniquement sur l'appareil ne sont pas « collectées ».)
 
 **Classification du contenu** (questionnaire IARC) → catégorie « Référence, actualités ou éducation » ; répondre **Non** à toutes les questions (violence, contenu sexuel, langage grossier, substances, jeux d'argent, interactions entre utilisateurs, partage de position, achats). Résultat attendu : PEGI 3 / Tout public.
 

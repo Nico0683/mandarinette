@@ -32,7 +32,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json}'],
         // ~3 000 fichiers de tracés : mis en cache à la demande plutôt que préchargés
-        globIgnores: ['hanzi-data/**', 'audio/**', 'examples/**', 'og.png'],
+        globIgnores: ['hanzi-data/**', 'audio/**', 'examples/**', 'dict/**', 'ocr/**', 'og.png'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
           {
@@ -50,6 +50,18 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.includes('/examples/'),
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'examples', cacheableResponse: { statuses: [200] } },
+          },
+          {
+            // Scanner : moteur de lecture et modèles (~28 Mo), téléchargés au premier scan
+            urlPattern: ({ url }) => url.pathname.includes('/ocr/') || url.pathname.endsWith('.wasm'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'ocr-v1', cacheableResponse: { statuses: [200] } },
+          },
+          {
+            // Dictionnaire étendu du scanner (64 morceaux), à la demande
+            urlPattern: ({ url }) => url.pathname.includes('/dict/'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'dict', cacheableResponse: { statuses: [200] } },
           },
           {
             urlPattern: ({ url }) => url.pathname.includes('/hanzi-data/'),

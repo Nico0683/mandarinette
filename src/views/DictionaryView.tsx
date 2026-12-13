@@ -1,9 +1,10 @@
-import { Check, ChevronRight, Copy, Search, X } from 'lucide-react'
+import { Check, ChevronRight, Copy, ScanText, Search, X } from 'lucide-react'
 import { pinyin } from 'pinyin-pro'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { AudioButton } from '../components/AudioButton'
 import { ThemeIcon } from '../components/ThemeIcon'
 import { WordDetail } from '../components/WordDetail'
+import { ScanSheet } from '../components/ScanSheet'
 import { Han, Pinyin } from '../components/Tones'
 import { getThemes, levelLabel, levelOf, mainForm, otherForm, SYSTEMS, wordLevelLabel, type HskSystem, type Script, type Theme, type Word } from '../data/vocab'
 import { HAN_RE, normalizeFr, numberedToAccented, stripTones } from '../lib/pinyin'
@@ -74,6 +75,7 @@ export function DictionaryView({ words, deck, system, script, onWrite, initialTh
   const themes = getThemes()
   const themeInfo = themes.find((t) => t.id === theme)
   const [open, setOpen] = useState<Word | null>(null)
+  const [scanning, setScanning] = useState(false)
   const [shown, setShown] = useState(PAGE)
   const [copied, setCopied] = useState(false)
   const [now] = useState(Date.now)
@@ -117,7 +119,8 @@ export function DictionaryView({ words, deck, system, script, onWrite, initialTh
   return (
     <div className="mx-auto flex h-full max-w-md flex-col">
       <div className="shrink-0 space-y-2 px-4 pt-3 pb-2">
-        <label className="flex items-center gap-2 rounded-2xl border border-line bg-card px-3 focus-within:border-accent">
+        <div className="flex gap-2">
+        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-line bg-card px-3 focus-within:border-accent">
           <Search size={20} className="shrink-0 text-muted" />
           <input
             value={query}
@@ -138,6 +141,16 @@ export function DictionaryView({ words, deck, system, script, onWrite, initialTh
             </button>
           )}
         </label>
+          <button
+            type="button"
+            onClick={() => setScanning(true)}
+            aria-label="Scanner un texte chinois avec l’appareil photo"
+            className="flex w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-accent text-onfill active:scale-95"
+          >
+            <ScanText size={22} />
+            <span className="text-[9px] leading-none font-semibold">Scanner</span>
+          </button>
+        </div>
 
         {conversion && (
           <div className="animate-pop flex items-center gap-2 rounded-2xl bg-accent-soft px-4 py-3">
@@ -268,6 +281,7 @@ export function DictionaryView({ words, deck, system, script, onWrite, initialTh
           <p className="mt-10 text-center text-muted">Aucun mot trouvé.</p>
         )}
       </div>
+      {scanning && <ScanSheet words={words} deck={deck} system={system} script={script} onWrite={onWrite} onClose={() => setScanning(false)} />}
       {open && (
         <WordDetail
           word={open}
