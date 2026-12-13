@@ -19,12 +19,14 @@ import { ReviewView } from './views/ReviewView'
 // Chargés à la demande : pinyin-pro et hanzi-writer alourdissent le bundle
 const PracticeView = lazy(() => import('./views/PracticeView').then((m) => ({ default: m.PracticeView })))
 const ProgressView = lazy(() => import('./views/ProgressView').then((m) => ({ default: m.ProgressView })))
+const GrammarView = lazy(() => import('./views/GrammarView').then((m) => ({ default: m.GrammarView })))
 const DictionaryView = lazy(() => import('./views/DictionaryView').then((m) => ({ default: m.DictionaryView })))
 
 const TITLES: Record<Tab, { zh: string; fr: string }> = {
   home: { zh: '首页', fr: 'Mandarinette' },
   review: { zh: '复习', fr: 'Réviser' },
   practice: { zh: '练习', fr: 'Pratiquer' },
+  grammar: { zh: '语法', fr: 'Grammaire' },
   dict: { zh: '词典', fr: 'Dictionnaire' },
   progress: { zh: '进步', fr: 'Progrès' },
 }
@@ -204,7 +206,6 @@ export default function App() {
                   setWriteText(h)
                   setTab('practice')
                 }}
-                onResult={(s, ok) => track(s, ok)}
               />
             )}
             <Suspense fallback={<div className="p-8 text-center text-muted">Chargement…</div>}>
@@ -219,6 +220,17 @@ export default function App() {
                   progress={progress}
                   writeText={writeText}
                   onResult={(s, ok) => track(s, ok)}
+                />
+              )}
+              {tab === 'grammar' && (
+                <GrammarView
+                  settings={settings}
+                  onResult={(s, ok) => track(s, ok)}
+                  onPractice={() => {
+                    setWriteText(undefined)
+                    setPracticeStart({ mode: 'grammar', n: Date.now() })
+                    setTab('practice')
+                  }}
                 />
               )}
               {tab === 'progress' && (

@@ -9,9 +9,10 @@ Chaque mot est disponible en caractères **simplifiés et traditionnels** (régl
 
 | Onglet | Contenu |
 | --- | --- |
-| **Accueil** | Objectif du jour, reprise de la révision, mot du jour, et pages à explorer : **Grammaire 语法** (37 points HSK 1 à 4 : fiche, exemples audio, exercices), **Mes listes** (favoris, difficiles, listes personnelles), **Thèmes**, **Radicaux 部首**, **Classificateurs 量词**. |
+| **Accueil** | Objectif du jour, reprise de la révision, mot du jour, et pages à explorer : **Mes listes** (favoris, difficiles, listes personnelles), **Thèmes**, **Radicaux 部首**, **Classificateurs 量词**. |
 | **Réviser** | Répétition espacée **SM-2** (`src/lib/sm2.ts`), en **cartes** ou en **QCM** (bonne réponse = « Bien », erreur = « À revoir »). Sens 汉→FR ou FR→汉, audio zh-CN, autres lectures des polyphones. Programme (HSK 3.0 ou 2.0), niveaux, nouvelles cartes par jour et écriture (simplifiée, traditionnelle, les deux) réglables. |
 | **Pratiquer** | Séries de 10 exercices sur vos mots étudiés (les plus fragiles d'abord) : QCM sens, QCM caractères, QCM tons, pinyin au clavier, **oral** (enregistrement et analyse des tons sur l'appareil), **phrases** à remettre dans l'ordre, **phrases à trous**, **classificateurs** (一本书), **grammaire**, **écriture** de mémoire (`hanzi-writer`), ou mélange. Plus le tracé libre avec modèle et animation. Possibilité de s'entraîner sur une de ses listes. |
+| **Grammaire** | 37 points du HSK 1 à 4 (了, 把, 比, 是…的…) : fiche en français, structure, piège courant, exemples audio, exercices par point et série mélangée. |
 | **Dictionnaire** | Un seul champ : convertit le pinyin numéroté (`wo3 ai4 ni3` → `wǒ ài nǐ`), donne le pinyin de caractères saisis, et cherche dans les 11 470 mots en français, pinyin ou caractères (simplifiés ou traditionnels). Filtre par niveau. Fiche de mot : radical et composants de chaque caractère, classificateur, exemples, favoris et listes. |
 | **Progrès** | Niveau estimé, série et record de jours, mots étudiés et maîtrisés, objectif du jour et calendrier d'activité, progression par niveau, taux de réussite par compétence. |
 

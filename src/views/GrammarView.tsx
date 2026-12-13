@@ -1,10 +1,9 @@
-import { Check, ChevronRight, Lightbulb, Play, Trophy, Volume2, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { ArrowLeft, Check, ChevronRight, Lightbulb, Play, Trophy, Volume2, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ClozeExercise } from '../components/ClozeExercise'
 import { OrderExercise } from '../components/OrderExercise'
-import { Page } from '../components/Page'
 import { Han, Pinyin } from '../components/Tones'
-import { goBack, pushBack } from '../lib/backstack'
+import { forgetBack, goBack, pushBack } from '../lib/backstack'
 import type { Example } from '../lib/examples'
 import { grammarReady, LEVEL_TITLES, loadGrammar, loadGrammarScores, pointQuiz, saveGrammarScore, type GrammarPoint, type GrammarQuestion } from '../lib/grammar'
 import type { Skill } from '../lib/progress'
@@ -16,11 +15,10 @@ interface Props {
   onResult: (skill: Skill, ok: boolean) => void
   /** Série mélangée dans « Pratiquer » */
   onPractice: () => void
-  onClose: () => void
 }
 
-/** Grammaire 语法 : fiches courtes en français, exemples et exercices par point. */
-export function GrammarPage({ settings, onResult, onPractice, onClose }: Props) {
+/** Onglet Grammaire 语法 : fiches courtes en français, exemples et exercices par point. */
+export function GrammarView({ settings, onResult, onPractice }: Props) {
   const [points, setPoints] = useState(grammarReady)
   const [error, setError] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -31,19 +29,35 @@ export function GrammarPage({ settings, onResult, onPractice, onClose }: Props) 
   }, [points])
 
   const point = points?.find((g) => g.id === openId)
+  // Bouton « retour » du téléphone : quitte le quiz, puis la fiche
+  const handlers = useRef<(() => void)[]>([])
+  const push = (h: () => void) => {
+    handlers.current.push(h)
+    pushBack(h)
+  }
+  useEffect(() => () => handlers.current.forEach(forgetBack), [])
+  const scroller = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    scroller.current?.scrollTo({ top: 0 })
+  }, [openId, quiz])
   const open = (id: string) => {
-    pushBack(() => setOpenId(null))
+    push(() => setOpenId(null))
     setOpenId(id)
   }
   const startQuiz = (g: GrammarPoint) => {
-    pushBack(() => setQuiz(null))
+    push(() => setQuiz(null))
     setQuiz(pointQuiz(g))
   }
   const levels = useMemo(() => [...new Set(points?.map((g) => g.level) ?? [])].sort(), [points])
   const done = points?.filter((g) => (scores[g.id] ?? 0) >= 0.8).length ?? 0
 
   return (
-    <Page title={point ? point.zh : 'Grammaire'} zh={point ? undefined : '语法'} onClose={onClose} onBack={point ? () => goBack() : undefined}>
+    <div ref={scroller} className={`mx-auto h-full max-w-md px-4 pt-3 ${quiz ? '' : 'overflow-y-auto pb-6'}`}>
+      {point && !quiz && (
+        <button type="button" onClick={() => goBack()} className="mb-2 flex items-center gap-1.5 text-sm font-medium text-accent">
+          <ArrowLeft size={16} /> Tous les points
+        </button>
+      )}
       {!points ? (
         <p className="py-8 text-center text-muted">{error ? 'Indisponible hors connexion pour le moment.' : 'Chargement…'}</p>
       ) : point && quiz ? (
@@ -108,7 +122,7 @@ export function GrammarPage({ settings, onResult, onPractice, onClose }: Props) 
           ))}
         </>
       )}
-    </Page>
+    </div>
   )
 }
 
@@ -216,7 +230,7 @@ export function Quiz({
     const score = answers.filter(Boolean).length
     const missed = questions.filter((_, k) => !answers[k])
     return (
-      <div className="flex flex-col items-center pt-6 pb-6 text-center">
+      <div className="flex h-full flex-col items-center overflow-y-auto pt-6 pb-6 text-center">
         <div className="rounded-full bg-accent-soft p-5 text-accent">
           <Trophy size={40} />
         </div>

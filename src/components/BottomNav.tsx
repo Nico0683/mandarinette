@@ -1,11 +1,12 @@
-import { BookOpen, ChartNoAxesColumn, House, Layers, Target, type LucideIcon } from 'lucide-react'
+import { Blocks, BookOpen, ChartNoAxesColumn, House, Layers, Target, type LucideIcon } from 'lucide-react'
 
-export type Tab = 'home' | 'review' | 'practice' | 'dict' | 'progress'
+export type Tab = 'home' | 'review' | 'practice' | 'grammar' | 'dict' | 'progress'
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'home', label: 'Accueil', icon: House },
   { id: 'review', label: 'Réviser', icon: Layers },
   { id: 'practice', label: 'Pratiquer', icon: Target },
+  { id: 'grammar', label: 'Grammaire', icon: Blocks },
   { id: 'dict', label: 'Dictionnaire', icon: BookOpen },
   { id: 'progress', label: 'Progrès', icon: ChartNoAxesColumn },
 ]
@@ -28,11 +29,11 @@ export function BottomNav({ tab, onChange, badge = 0 }: Props) {
                 type="button"
                 onClick={() => onChange(id)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex w-full flex-col items-center gap-0.5 pt-2.5 pb-1 text-[11px] font-medium transition ${
+                className={`relative flex w-full flex-col items-center gap-0.5 pt-2.5 pb-1 text-[10.5px] font-medium tracking-tight transition ${
                   active ? 'text-accent' : 'text-muted'
                 }`}
               >
-                <span className={`rounded-full px-3.5 py-1 transition ${active ? 'bg-accent-soft' : ''}`}>
+                <span className={`rounded-full px-3 py-1 transition ${active ? 'bg-accent-soft' : ''}`}>
                   <Icon size={22} strokeWidth={active ? 2.4 : 2} />
                 </span>
                 {label}

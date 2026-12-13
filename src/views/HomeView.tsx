@@ -7,14 +7,13 @@ import { Han, Pinyin } from '../components/Tones'
 import { WordDetail } from '../components/WordDetail'
 import { getThemes, levelOf, mainForm, otherForm, type Word } from '../data/vocab'
 import { useLists } from '../lib/lists'
-import { dayKey, streak, type ProgressData, type Skill } from '../lib/progress'
+import { dayKey, streak, type ProgressData } from '../lib/progress'
 import type { Settings } from '../lib/settings'
 import type { DailyStats, Deck } from '../lib/storage'
 import { ClassifiersPage } from './ClassifiersPage'
 import { ListsPage } from './ListsPage'
 import { RadicalsPage } from './RadicalsPage'
 import { ThemesPage } from './ThemesPage'
-import { GrammarPage } from './GrammarPage'
 
 interface Props {
   words: Word[]
@@ -27,10 +26,9 @@ interface Props {
   onPractice: (mode?: string, focus?: { name: string; ids: string[] }) => void
   onTheme: (id: string) => void
   onWrite: (hanzi: string) => void
-  onResult: (skill: Skill, ok: boolean) => void
 }
 
-type Annex = 'lists' | 'themes' | 'radicals' | 'classifiers' | 'grammar'
+type Annex = 'lists' | 'themes' | 'radicals' | 'classifiers'
 
 function greeting(h: number) {
   if (h < 5) return { fr: 'Bonsoir', zh: '晚上好' }
@@ -47,7 +45,7 @@ function hash(s: string) {
 }
 
 /** Accueil épuré : objectif du jour, reprise, mot du jour, et les pages à explorer. */
-export function HomeView({ words, deck, stats, settings, progress, dueCount, onReview, onPractice, onTheme, onWrite, onResult }: Props) {
+export function HomeView({ words, deck, stats, settings, progress, dueCount, onReview, onPractice, onTheme, onWrite }: Props) {
   const { system, script } = settings
   const [detail, setDetail] = useState<Word | null>(null)
   const [annex, setAnnex] = useState<Annex | null>(null)
@@ -129,7 +127,6 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
 
       <Section title="Explorer">
         <div className="grid grid-cols-2 gap-2">
-          <Tile wide icon={<span className="han text-xl leading-none">语</span>} title="Grammaire" text="了, 把, 比, 是…的 : 37 points expliqués" zh="语法" onClick={() => setAnnex('grammar')} />
           <Tile
             icon={<Star size={20} fill="currentColor" />}
             title="Mes listes"
@@ -153,7 +150,6 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
           onClose={() => setAnnex(null)}
         />
       )}
-      {annex === 'grammar' && <GrammarPage settings={settings} onResult={onResult} onPractice={() => onPractice('grammar')} onClose={() => setAnnex(null)} />}
       {annex === 'themes' && <ThemesPage deck={deck} current={settings.theme} onTheme={onTheme} onClose={() => setAnnex(null)} />}
       {annex === 'radicals' && <RadicalsPage words={words} deck={deck} system={system} script={script} onWrite={onWrite} onClose={() => setAnnex(null)} />}
       {annex === 'classifiers' && (
