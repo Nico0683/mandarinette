@@ -1,7 +1,9 @@
-import { CalendarCheck, Flame, GraduationCap, Sprout } from 'lucide-react'
+import { CalendarCheck, Flame, GraduationCap, Sprout, Trophy } from 'lucide-react'
+import { ActivityCalendar } from '../components/ActivityCalendar'
+import { GoalRing } from '../components/GoalRing'
 import { useMemo } from 'react'
 import { levelLabel, SYSTEMS, type Word } from '../data/vocab'
-import { estimateLevel, lastDays, levelsProgress, SKILLS, streak, type ProgressData, type Skill } from '../lib/progress'
+import { bestStreak, dayKey, estimateLevel, levelsProgress, SKILLS, streak, type ProgressData, type Skill } from '../lib/progress'
 import type { Settings } from '../lib/settings'
 import { earned, type Badge } from '../lib/badges'
 import { BadgeList } from '../components/BadgeList'
@@ -24,8 +26,9 @@ export function ProgressView({ words, deck, stats, settings, progress, onOpenSet
   const { system } = settings
   const levels = useMemo(() => levelsProgress(words, deck, system), [words, deck, system])
   const est = estimateLevel(levels)
-  const days = lastDays(progress.activity)
-  const maxDay = Math.max(1, ...days.map((d) => d.count))
+  const best = bestStreak(progress.activity)
+  const today = progress.activity[dayKey()] ?? 0
+  const goal = settings.dailyGoal
   const series = streak(progress.activity)
   const studied = Object.keys(deck).length
   const mastered = levels.reduce((n, l) => n + l.mastered, 0)
@@ -56,26 +59,31 @@ export function ProgressView({ words, deck, stats, settings, progress, onOpenSet
       </section>
 
       {/* Chiffres clés */}
-      <div className="mt-3 grid grid-cols-3 gap-2">
+      <div className="mt-3 grid grid-cols-4 gap-2">
         <Stat icon={<Flame size={18} />} value={series} label={series > 1 ? 'jours de suite' : 'jour de suite'} />
-        <Stat icon={<Sprout size={18} />} value={studied} label="mots étudiés" />
+        <Stat icon={<Trophy size={18} />} value={best} label="record" />
+        <Stat icon={<Sprout size={18} />} value={studied} label="étudiés" />
         <Stat icon={<GraduationCap size={18} />} value={mastered} label="maîtrisés" />
       </div>
 
-      {/* Activité */}
-      <Section title="Activité · 14 derniers jours" aside={`${stats.reviewed} cartes aujourd'hui`}>
-        <div className="flex h-28 items-end gap-1.5 rounded-2xl border border-line bg-card px-3 pt-3 pb-2">
-          {days.map((d, i) => (
-            <div key={d.key} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-              <div
-                className={`w-full rounded-md ${i === days.length - 1 ? 'bg-accent' : d.count ? 'bg-mandarine' : 'bg-line'}`}
-                style={{ height: `${d.count ? Math.max(8, (d.count / maxDay) * 100) : 4}%` }}
-                title={`${d.count} exercices`}
-              />
-              <span className="text-[10px] text-muted">{d.label}</span>
-            </div>
-          ))}
+      {/* Objectif du jour et calendrier */}
+      <Section title="Objectif du jour" aside={<button type="button" onClick={onOpenSettings} className="text-accent">modifier</button>}>
+        <div className="mb-2 flex items-center gap-4 rounded-2xl border border-line bg-card p-3">
+          <GoalRing done={today} goal={goal} size={60} />
+          <p className="text-sm">
+            {today >= goal ? (
+              <>
+                <b>Objectif atteint !</b> {today} cartes et exercices aujourd’hui. 加油 !
+              </>
+            ) : (
+              <>
+                Encore <b>{goal - today}</b> carte{goal - today > 1 ? 's' : ''} ou exercice{goal - today > 1 ? 's' : ''} pour atteindre votre objectif de {goal} aujourd’hui.
+              </>
+            )}
+            <span className="block text-xs text-muted">{stats.reviewed} carte{stats.reviewed > 1 ? 's' : ''} révisée{stats.reviewed > 1 ? 's' : ''} aujourd’hui</span>
+          </p>
         </div>
+        <ActivityCalendar activity={progress.activity} goal={goal} />
       </Section>
 
       {/* Niveaux */}
@@ -146,9 +154,9 @@ export function ProgressView({ words, deck, stats, settings, progress, onOpenSet
 
 function Stat({ icon, value, label }: { icon: React.ReactNode; value: number; label: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-card px-3 py-3">
+    <div className="rounded-2xl border border-line bg-card px-2.5 py-3">
       <div className="text-accent">{icon}</div>
-      <div className="font-display text-2xl font-semibold">{value.toLocaleString('fr-FR')}</div>
+      <div className="font-display text-xl font-semibold">{value.toLocaleString('fr-FR')}</div>
       <div className="text-xs leading-tight text-muted">{label}</div>
     </div>
   )

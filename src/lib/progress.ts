@@ -132,3 +132,25 @@ export function estimateLevel(levels: LevelProgress[]) {
   const ratio = current ? (current.learning * 0.5 + current.mastered) / (current.total || 1) : 1
   return { validated, current, ratio }
 }
+
+/** Meilleure série de jours consécutifs */
+export function bestStreak(activity: Record<string, number>): number {
+  const days = Object.keys(activity).filter((k) => activity[k] > 0).sort()
+  let best = 0
+  let run = 0
+  let prev: Date | null = null
+  for (const k of days) {
+    const [y, m, d] = k.split('-').map(Number)
+    const cur = new Date(y, m - 1, d)
+    const gap = prev ? Math.round((cur.getTime() - prev.getTime()) / 86_400_000) : 0
+    run = prev && gap === 1 ? run + 1 : 1
+    best = Math.max(best, run)
+    prev = cur
+  }
+  return best
+}
+
+/** Nombre de jours où l'objectif a été atteint */
+export function goalDays(activity: Record<string, number>, goal: number): number {
+  return Object.values(activity).filter((n) => n >= goal).length
+}

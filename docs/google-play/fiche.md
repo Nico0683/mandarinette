@@ -24,7 +24,7 @@ Mandarinette est l'application pour apprendre et réviser le chinois mandarin de
 ★ RÉVISER AU BON MOMENT
 Les cartes reviennent juste avant que vous les oubliiez, grâce à la répétition espacée (algorithme SM-2). Quelques minutes par jour suffisent : choisissez combien de nouveaux mots vous voulez apprendre.
 
-★ 7 FAÇONS DE PRATIQUER
+★ 9 FAÇONS DE PRATIQUER
 • QCM sens : retrouvez la traduction d'un mot chinois
 • QCM caractères : retrouvez le bon caractère
 • QCM tons : choisissez le bon pinyin
@@ -32,6 +32,8 @@ Les cartes reviennent juste avant que vous les oubliiez, grâce à la répétiti
 • Oral : prononcez le mot, l'application analyse la mélodie de votre voix et vous montre chaque ton
 • Écriture : tracez les caractères au doigt, trait par trait
 • Phrases : remettez les mots d'une vraie phrase dans l'ordre
+• Phrases à trous : retrouvez le mot manquant
+• Classificateurs : 一本书, 一只猫… choisissez le bon
 
 ★ ÉCOUTER CHAQUE MOT
 Chaque mot a son enregistrement audio, y compris les différentes lectures des caractères polyphones.
@@ -40,21 +42,24 @@ Chaque mot a son enregistrement audio, y compris les différentes lectures des c
 • 11 470 mots : HSK 2.0 (niveaux 1 à 6) et HSK 3.0 (niveaux 1 à 9)
 • Caractères simplifiés et traditionnels, au choix ou les deux
 • Dictionnaire : cherchez en français, en pinyin ou en caractères
-• Fiche de chaque mot : caractères en grand, décomposition et phrases d'exemple
+• Fiche de chaque mot : caractères en grand, radical et composants, classificateur et phrases d'exemple
+• Radicaux 部首 et classificateurs 量词 expliqués en français
+• Favoris et listes personnelles : mots difficiles, voyage, cours… et exercices sur une liste
 • 17 listes par thème : nourriture, transports, famille, nombres, métiers…
 • Convertisseur de pinyin : tapez « ni3 hao3 », obtenez « nǐ hǎo »
 
 ★ SUIVRE SES PROGRÈS
-Votre niveau estimé, votre série de jours, les mots étudiés et maîtrisés, la progression par niveau HSK, vos points forts par compétence et 50 badges à débloquer.
+Un objectif du jour, un calendrier d'activité, votre niveau estimé, votre série de jours, les mots étudiés et maîtrisés, la progression par niveau HSK, vos points forts par compétence et 50 badges à débloquer.
 
 ★ SIMPLE ET RESPECTUEUSE
 • Pensée pour une utilisation à une main, avec mode sombre
 • Fonctionne hors connexion
 • Sans compte, sans publicité, sans traceur : votre progression reste sur votre téléphone
+• Sauvegarde de la progression dans un fichier, pour la retrouver sur un autre appareil
 
 Pourquoi « Mandarinette » ? En Chine, on offre des mandarines au Nouvel An pour souhaiter la chance : le caractère 桔 (jú, mandarine) contient 吉 (jí, la chance). Bonne chance dans votre apprentissage, 加油 !
 
-Sources : listes HSK complete-hsk-vocabulary (MIT), traductions CFDICT (CC BY-SA), phrases Tatoeba (CC BY 2.0 FR), tracés Make Me a Hanzi, voix Kokoro (Apache 2.0). Détails dans les réglages de l'application.
+Sources : listes HSK complete-hsk-vocabulary (MIT), traductions CFDICT (CC BY-SA), phrases Tatoeba (CC BY 2.0 FR), tracés et décompositions Make Me a Hanzi, voix Kokoro (Apache 2.0). Détails dans les réglages de l'application.
 
 Mandarinette est une application indépendante, sans lien avec les organisateurs officiels de l'examen HSK.
 ```

@@ -184,9 +184,6 @@ export default function App() {
             </div>
             {tab === 'home' && (
               <HomeView
-                badges={badges}
-                badgeDates={badgeDates}
-                onBadges={() => setTab('progress')}
                 words={words}
                 deck={deck}
                 stats={stats}
@@ -199,10 +196,6 @@ export default function App() {
                   setPracticeStart(mode ? { mode, n: Date.now(), focus } : null)
                   setTab('practice')
                 }}
-                onDictionary={() => {
-                  setDictTheme(null)
-                  setTab('dict')
-                }}
                 onTheme={(id) => {
                   setDictTheme(id)
                   setTab('dict')
@@ -211,7 +204,6 @@ export default function App() {
                   setWriteText(h)
                   setTab('practice')
                 }}
-                onOpenSettings={() => setSettingsOpen(true)}
               />
             )}
             <Suspense fallback={<div className="p-8 text-center text-muted">Chargement…</div>}>

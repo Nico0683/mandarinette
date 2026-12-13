@@ -18,6 +18,7 @@ interface Props {
 }
 
 const NEW_PER_DAY = [5, 10, 20, 30]
+const GOALS = [10, 20, 30, 50]
 
 const APPEARANCES: { id: Appearance; label: string; icon: LucideIcon }[] = [
   { id: 'auto', label: 'Comme le téléphone', icon: SunMoon },
@@ -219,6 +220,21 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
                 className={`rounded-xl border py-2.5 font-semibold ${
                   settings.newPerDay === n ? 'border-accent bg-accent text-onfill' : 'border-line bg-card'
                 }`}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Objectif du jour" hint="Cartes révisées et exercices faits chaque jour. Suivez-le dans « Progrès ».">
+          <div className="grid grid-cols-4 gap-2">
+            {GOALS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                onClick={() => onChange({ ...settings, dailyGoal: n })}
+                className={`rounded-xl border py-2.5 font-semibold ${settings.dailyGoal === n ? 'border-accent bg-accent text-onfill' : 'border-line bg-card'}`}
               >
                 {n}
               </button>
