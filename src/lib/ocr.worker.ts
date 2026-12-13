@@ -11,11 +11,9 @@ export interface OcrLine {
   text: string
   /** Confiance moyenne (0-1) */
   conf: number
-  /** Chinois, ou texte en lettres latines (français) */
-  lang: 'zh' | 'fr'
 }
 
-export type OcrRequest = { id: number; base: string; data: Uint8ClampedArray; width: number; height: number; maxSide: number }
+export type OcrRequest = { id: number; base: string; data: Uint8ClampedArray; width: number; height: number }
 export type OcrMessage =
   | { id: number; type: 'progress'; value: number }
   | { id: number; type: 'done'; lines: OcrLine[] }
@@ -103,8 +101,8 @@ function sample(img: Img, x: number, y: number, c: number): number {
 }
 
 /** Détection des lignes de texte : carte de probabilité puis composantes connexes */
-async function detect(e: Engine, img: Img, maxSide: number): Promise<Box[]> {
-  const s = Math.min(1, maxSide / Math.max(img.width, img.height))
+async function detect(e: Engine, img: Img): Promise<Box[]> {
+  const s = Math.min(1, 960 / Math.max(img.width, img.height))
   const W = Math.max(32, Math.round((img.width * s) / 32) * 32)
   const H = Math.max(32, Math.round((img.height * s) / 32) * 32)
   const sx = img.width / W
@@ -270,18 +268,17 @@ function readingOrder(lines: OcrLine[]): OcrLine[] {
 }
 
 self.onmessage = async (ev: MessageEvent<OcrRequest>) => {
-  const { id, base, data, width, height, maxSide } = ev.data
+  const { id, base, data, width, height } = ev.data
   const post = (m: OcrMessage) => self.postMessage(m)
   try {
     const e = await load(base, (value) => post({ id, type: 'progress', value }))
     const img = { data, width, height }
-    const boxes = mergeColumns(await detect(e, img, maxSide))
+    const boxes = mergeColumns(await detect(e, img))
     const lines: OcrLine[] = []
     for (const { box, cells } of boxes) {
       const r = await recognize(e, img, box, cells)
-      // chinois ; ou texte en lettres (au moins un mot de 3 lettres), lu avec plus d'assurance
-      if (r.conf >= 0.5 && /[\u3400-\u9fff\uf900-\ufaff]/.test(r.text)) lines.push({ box, text: r.text, conf: r.conf, lang: 'zh' })
-      else if (r.conf >= 0.75 && /[A-Za-zÀ-ÿ]{3}/.test(r.text)) lines.push({ box, text: r.text, conf: r.conf, lang: 'fr' })
+      // on garde ce qui contient du chinois, avec une confiance suffisante
+      if (r.conf >= 0.5 && /[㐀-鿿豈-﫿]/.test(r.text)) lines.push({ box, text: r.text, conf: r.conf })
     }
     post({ id, type: 'done', lines: readingOrder(lines) })
   } catch (err) {

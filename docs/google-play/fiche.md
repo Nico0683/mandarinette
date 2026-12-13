@@ -40,7 +40,7 @@ Chaque mot a son enregistrement audio, y compris les différentes lectures des c
 • 11 470 mots : HSK 2.0 (niveaux 1 à 6) et HSK 3.0 (niveaux 1 à 9)
 • Caractères simplifiés et traditionnels, au choix ou les deux
 • Dictionnaire : cherchez en français, en pinyin ou en caractères
-• Scanner : visez un menu, un panneau ou une étiquette avec l'appareil photo, chaque mot chinois s'affiche en direct avec son pinyin et sa traduction ; un texte en français donne les mots en chinois (lecture sur le téléphone, hors connexion)
+• Scanner : photographiez un menu, un panneau ou une étiquette, chaque mot s'affiche avec son pinyin et sa traduction (lecture sur le téléphone, hors connexion)
 • Fiche de chaque mot : caractères en grand, décomposition et phrases d'exemple
 • 17 listes par thème : nourriture, transports, famille, nombres, métiers…
 • Convertisseur de pinyin : tapez « ni3 hao3 », obtenez « nǐ hǎo »
