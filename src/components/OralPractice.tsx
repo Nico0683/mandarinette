@@ -2,7 +2,7 @@ import { Check, Mic, Play, Square, Volume2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Word } from '../data/vocab'
 import { checkTones, melody, pitchTrack, SHAPE_LABEL, spokenTones, TONE_HINT, type ToneCheck } from '../lib/pitch'
-import { record, recordSupported, toWavUrl, trim, type RecorderHandle } from '../lib/record'
+import { audioContext, playFile, playRecording, record, recordSupported, trim, type Recording, type RecorderHandle } from '../lib/record'
 import { audioSupported, speak } from '../lib/speech'
 import { splitPinyin, TONE_CLASS, type Tone } from '../lib/tones'
 
@@ -31,18 +31,21 @@ export function OralPractice({ word, done, onAnswer }: Props) {
   const [level, setLevel] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [check, setCheck] = useState<ToneCheck | null>(null)
-  const [url, setUrl] = useState<string | null>(null)
+  const [voice, setVoice] = useState<Recording | null>(null)
   const handle = useRef<RecorderHandle | null>(null)
   const answered = useRef(false)
 
   useEffect(() => () => {
     handle.current?.stop()
   }, [])
-  useEffect(() => () => {
-    if (url) URL.revokeObjectURL(url)
-  }, [url])
+
+  async function playModel() {
+    const ok = await playFile(`${import.meta.env.BASE_URL}audio/${encodeURIComponent(word.hanzi)}.mp3`)
+    if (!ok) speak(word.hanzi)
+  }
 
   async function start() {
+    audioContext() // réveille l'audio pendant le toucher (iPhone)
     setError(null)
     setState('recording')
     handle.current = await record({
@@ -57,7 +60,7 @@ export function OralPractice({ word, done, onAnswer }: Props) {
           return
         }
         const r = trim(rec)
-        setUrl(toWavUrl(r))
+        setVoice(r)
         const m = melody(pitchTrack(r.samples, r.sampleRate), syl.length)
         if (!m || m.voiced < 0.08 * syl.length) {
           setError('Je n’ai pas bien entendu la voix. Réessayez, un peu plus fort et plus lentement.')
@@ -104,7 +107,7 @@ export function OralPractice({ word, done, onAnswer }: Props) {
         {audioSupported ? (
           <button
             type="button"
-            onClick={() => speak(word.hanzi)}
+            onClick={() => void playModel()}
             aria-label="Écouter le modèle"
             className="flex h-14 w-14 flex-col items-center justify-center rounded-full border border-line bg-card text-accent"
           >
@@ -127,10 +130,10 @@ export function OralPractice({ word, done, onAnswer }: Props) {
           )}
           <span className="relative">{state === 'recording' ? <Square size={28} /> : <Mic size={32} />}</span>
         </button>
-        {url ? (
+        {voice ? (
           <button
             type="button"
-            onClick={() => void new Audio(url).play()}
+            onClick={() => playRecording(voice)}
             aria-label="Réécouter ma voix"
             className="flex h-14 w-14 flex-col items-center justify-center rounded-full border border-line bg-card text-accent"
           >
