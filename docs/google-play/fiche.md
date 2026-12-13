@@ -24,13 +24,14 @@ Mandarinette est l'application pour apprendre et réviser le chinois mandarin de
 ★ RÉVISER AU BON MOMENT
 Les cartes reviennent juste avant que vous les oubliiez, grâce à la répétition espacée (algorithme SM-2). Quelques minutes par jour suffisent : choisissez combien de nouveaux mots vous voulez apprendre.
 
-★ 6 FAÇONS DE PRATIQUER
+★ 7 FAÇONS DE PRATIQUER
 • QCM sens : retrouvez la traduction d'un mot chinois
 • QCM caractères : retrouvez le bon caractère
 • QCM tons : choisissez le bon pinyin
 • Pinyin au clavier : écrivez la prononciation, tons compris
-• Oral : prononcez le mot au micro et vérifiez-vous
+• Oral : prononcez le mot, l'application analyse la mélodie de votre voix et vous montre chaque ton
 • Écriture : tracez les caractères au doigt, trait par trait
+• Phrases : remettez les mots d'une vraie phrase dans l'ordre
 
 ★ ÉCOUTER CHAQUE MOT
 Chaque mot a son enregistrement audio, y compris les différentes lectures des caractères polyphones.
@@ -39,19 +40,23 @@ Chaque mot a son enregistrement audio, y compris les différentes lectures des c
 • 11 470 mots : HSK 2.0 (niveaux 1 à 6) et HSK 3.0 (niveaux 1 à 9)
 • Caractères simplifiés et traditionnels, au choix ou les deux
 • Dictionnaire : cherchez en français, en pinyin ou en caractères
+• Fiche de chaque mot : caractères en grand, décomposition et phrases d'exemple
+• 17 listes par thème : nourriture, transports, famille, nombres, métiers…
 • Convertisseur de pinyin : tapez « ni3 hao3 », obtenez « nǐ hǎo »
 
 ★ SUIVRE SES PROGRÈS
-Votre niveau estimé, votre série de jours, les mots étudiés et maîtrisés, la progression par niveau HSK et vos points forts par compétence.
+Votre niveau estimé, votre série de jours, les mots étudiés et maîtrisés, la progression par niveau HSK, vos points forts par compétence et 50 badges à débloquer.
 
 ★ SIMPLE ET RESPECTUEUSE
-• Pensée pour une utilisation à une main
+• Pensée pour une utilisation à une main, avec mode sombre
 • Fonctionne hors connexion
 • Sans compte, sans publicité, sans traceur : votre progression reste sur votre téléphone
 
 Pourquoi « Mandarinette » ? En Chine, on offre des mandarines au Nouvel An pour souhaiter la chance : le caractère 桔 (jú, mandarine) contient 吉 (jí, la chance). Bonne chance dans votre apprentissage, 加油 !
 
-Sources : listes HSK complete-hsk-vocabulary (MIT), traductions CFDICT (CC BY-SA), tracés Make Me a Hanzi, voix Kokoro (Apache 2.0). Détails dans les réglages de l'application.
+Sources : listes HSK complete-hsk-vocabulary (MIT), traductions CFDICT (CC BY-SA), phrases Tatoeba (CC BY 2.0 FR), tracés Make Me a Hanzi, voix Kokoro (Apache 2.0). Détails dans les réglages de l'application.
+
+Mandarinette est une application indépendante, sans lien avec les organisateurs officiels de l'examen HSK.
 ```
 
 ## Autres champs
@@ -65,6 +70,7 @@ Sources : listes HSK complete-hsk-vocabulary (MIT), traductions CFDICT (CC BY-SA
 | Site web | https://nico0683.github.io/mandarinette/ |
 | Politique de confidentialité | https://nico0683.github.io/mandarinette/confidentialite.html |
 | Prix | Gratuit |
+| Autorisations | Micro (exercice Oral, demandé seulement au premier enregistrement) |
 
 ## Visuels (dans ce dossier)
 
@@ -78,7 +84,7 @@ Sources : listes HSK complete-hsk-vocabulary (MIT), traductions CFDICT (CC BY-SA
 
 **Sécurité des données**
 - L'application collecte-t-elle ou partage-t-elle des données utilisateur ? → **Non**
-- (Explication : la progression est stockée sur l'appareil uniquement ; la reconnaissance vocale de l'exercice « Oral » est fournie par le système Android / Google, pas par l'application.)
+- (Explication : la progression est stockée sur l'appareil uniquement. L'exercice « Oral » enregistre la voix, mais l'analyse est faite sur l'appareil et rien n'est envoyé : selon Google, des données traitées uniquement sur l'appareil ne sont pas « collectées ».)
 
 **Classification du contenu** (questionnaire IARC) → catégorie « Référence, actualités ou éducation » ; répondre **Non** à toutes les questions (violence, contenu sexuel, langage grossier, substances, jeux d'argent, interactions entre utilisateurs, partage de position, achats). Résultat attendu : PEGI 3 / Tout public.
 
