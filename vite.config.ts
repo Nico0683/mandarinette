@@ -40,7 +40,7 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.includes('/audio/'),
             handler: 'CacheFirst',
             options: {
-              cacheName: 'audio-v2', // v2 : mots d'une syllabe réenregistrés
+              cacheName: 'audio-v3', // v2 : mots d'une syllabe réenregistrés
               expiration: { maxEntries: 13000 },
               cacheableResponse: { statuses: [200] },
             },

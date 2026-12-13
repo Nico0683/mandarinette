@@ -97,15 +97,3 @@ export function checkPinyin(input: string, word: Word): PinyinVerdict {
   if (readings.some((r) => compact(stripTones(r)) === compact(stripTones(typed)))) return 'tones'
   return 'wrong'
 }
-
-/** Vérifie ce que la reconnaissance vocale a entendu. */
-export function checkSpeech(heard: string[], word: Word): { ok: boolean; best: string } {
-  const target = compact(stripTones(word.pinyin))
-  for (const h of heard) {
-    const clean = h.replace(/[\s，。,.!?！？、]/g, '')
-    if (clean.includes(word.hanzi) || clean.includes(word.trad)) return { ok: true, best: clean }
-    const py = compact(stripTones(toPinyin(clean, { toneType: 'none' })))
-    if (py === target || py.includes(target)) return { ok: true, best: clean }
-  }
-  return { ok: false, best: heard[0]?.replace(/[\s，。,.!?！？、]/g, '') ?? '' }
-}

@@ -1,14 +1,12 @@
-import { Check, Lightbulb, Mic, Square, Volume2, X } from 'lucide-react'
+import { Check, Lightbulb, X } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { mainForm, otherForm, type Script, type Word } from '../data/vocab'
-import { checkPinyin, checkSpeech, hanziChoices, meaningChoices, toneChoices, type Choice } from '../lib/exercise'
-import { listen, listenSupported, type ListenHandle } from '../lib/listen'
+import { checkPinyin, hanziChoices, meaningChoices, toneChoices, type Choice } from '../lib/exercise'
 import { numberedToAccented } from '../lib/pinyin'
 import type { Skill } from '../lib/progress'
 import type { Settings } from '../lib/settings'
-import { audioSupported, speak } from '../lib/speech'
-import { pinyin as toPinyin } from 'pinyin-pro'
 import { AudioButton } from './AudioButton'
+import { OralPractice } from './OralPractice'
 import { Han, Pinyin } from './Tones'
 import { CharWriter } from './CharWriter'
 
@@ -93,7 +91,7 @@ export function Exercise({ word, type, pool, settings, onAnswer, onNext }: Props
       <div className="mt-3 shrink-0">
         {choices.length > 0 && <Choices han={type === 'hanzi'} choices={choices} onPick={(c) => answer(c.correct)} done={result !== null} />}
         {type === 'pinyin' && result === null && <PinyinInput word={word} onAnswer={answer} />}
-        {type === 'oral' && <OralInput word={word} done={result !== null} onAnswer={answer} />}
+        {type === 'oral' && <OralPractice word={word} done={result !== null} onAnswer={answer} />}
         {type === 'writing' && result === null && <WritingInput text={main} onAnswer={answer} />}
       </div>
 
@@ -190,80 +188,6 @@ function PinyinInput({ word, onAnswer }: { word: Word; onAnswer: (ok: boolean, n
       </div>
       <p className="text-center text-xs text-muted">Tapez le chiffre du ton après chaque syllabe (ou utilisez les boutons).</p>
     </form>
-  )
-}
-
-function OralInput({ word, done, onAnswer }: { word: Word; done: boolean; onAnswer: (ok: boolean, note?: string) => void }) {
-  const [listening, setListening] = useState(false)
-  const [heard, setHeard] = useState<{ text: string; ok: boolean } | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const handle = useRef<ListenHandle | null>(null)
-
-  function start() {
-    setError(null)
-    setListening(true)
-    handle.current = listen(
-      (alts) => {
-        const r = checkSpeech(alts, word)
-        setHeard({ text: r.best, ok: r.ok })
-        onAnswer(r.ok, r.best ? `Entendu : ${r.best} (${toPinyin(r.best)})` : undefined)
-      },
-      setError,
-      () => setListening(false),
-    )
-  }
-
-  if (!listenSupported) {
-    // Repli : écouter, répéter, puis s'auto-évaluer
-    return (
-      <div className="space-y-2">
-        <p className="rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent">
-          La reconnaissance vocale n'est pas disponible ici (essayez Chrome sur Android ou Safari sur iPhone). Écoutez, répétez à voix
-          haute, puis évaluez-vous.
-        </p>
-        {!done && (
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => onAnswer(false)} className="rounded-2xl border border-line bg-card py-3.5 font-semibold">
-              À retravailler
-            </button>
-            <button type="button" onClick={() => onAnswer(true)} className="rounded-2xl bg-jade py-3.5 font-semibold text-onfill">
-              Je l'ai bien dit
-            </button>
-          </div>
-        )}
-      </div>
-    )
-  }
-
-  return (
-    <div className="flex flex-col items-center gap-2">
-      {error && <p className="text-center text-sm text-vermillon">{error}</p>}
-      {heard && !done && <p className="text-sm text-muted">Entendu : {heard.text}</p>}
-      <div className="flex items-center gap-4">
-        {audioSupported && (
-          <button
-            type="button"
-            onClick={() => speak(word.hanzi)}
-            aria-label="Écouter le modèle"
-            className="flex h-14 w-14 items-center justify-center rounded-full border border-line bg-card text-accent"
-          >
-            <Volume2 size={24} />
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => (listening ? handle.current?.stop() : start())}
-          aria-label={listening ? 'Arrêter' : 'Parler'}
-          className={`flex h-20 w-20 items-center justify-center rounded-full text-onfill shadow-lg transition active:scale-95 ${
-            listening ? 'animate-pulse bg-vermillon' : 'bg-accent'
-          }`}
-        >
-          {listening ? <Square size={28} /> : <Mic size={32} />}
-        </button>
-        <span className="w-14" />
-      </div>
-      <p className="text-xs text-muted">{listening ? 'Je vous écoute…' : done ? 'Vous pouvez réessayer pour vous entraîner.' : 'Touchez le micro puis parlez'}</p>
-    </div>
   )
 }
 

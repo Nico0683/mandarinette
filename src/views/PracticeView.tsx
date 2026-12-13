@@ -7,7 +7,7 @@ import { pickSentences } from '../lib/sentences'
 import type { Example } from '../lib/examples'
 import { getThemes, levelLabel, levelOf, mainForm, type Word } from '../data/vocab'
 import { shuffle } from '../lib/exercise'
-import { listenSupported } from '../lib/listen'
+import { recordSupported } from '../lib/record'
 import { SKILLS, type ProgressData, type Skill } from '../lib/progress'
 import { inScope } from '../lib/queue'
 import type { Settings } from '../lib/settings'
@@ -86,7 +86,7 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
     }
     // Priorité aux mots les plus fragiles (révision la plus proche), avec un peu de hasard
     const picked = shuffle(candidates.slice(0, Math.max(SESSION * 3, 20))).slice(0, SESSION)
-    const types = mode === 'mix' ? MIX.filter((t) => t !== 'oral' || listenSupported) : [mode]
+    const types = mode === 'mix' ? MIX.filter((t) => t !== 'oral' || recordSupported) : [mode]
     setSession({ mode, questions: picked.map((word, i) => ({ word, type: types[i % types.length] })) })
   }
 
@@ -142,7 +142,7 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
                 <span className="block font-display text-[17px] leading-tight font-semibold">{title}</span>
                 <span className={`block text-xs ${id === 'mix' ? 'text-onfill/85' : 'text-muted'}`}>{desc}</span>
               </span>
-              {id === 'oral' && !listenSupported && <span className="text-[11px] text-muted">micro indisponible ici : auto-évaluation</span>}
+              {id === 'oral' && !recordSupported && <span className="text-[11px] text-muted">micro indisponible ici : auto-évaluation</span>}
               {rate !== null && (
                 <span className="w-full">
                   <span className="mb-1 flex justify-between text-[11px] text-muted">
