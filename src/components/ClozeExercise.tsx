@@ -14,26 +14,30 @@ export function ClozeExercise({
   example,
   pool,
   settings,
+  grammar,
   onAnswer,
   onNext,
 }: {
-  word: Word
+  word?: Word
   example: Example
-  pool: Word[]
+  pool?: Word[]
   settings: Settings
+  /** Exercice de grammaire : mot masqué, choix et rappel de la règle fournis */
+  grammar?: { target: string; choices: Choice[]; note: string }
   onAnswer: (ok: boolean) => void
   onNext: () => void
 }) {
   const form = settings.script === 'trad' ? 'trad' : 'simp'
   const choices = useMemo(
-    () => clozeChoices(word, pool, settings.system, settings.script, example.simp),
+    () => grammar?.choices ?? clozeChoices(word!, pool ?? [], settings.system, settings.script, example.simp),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   )
   const [picked, setPicked] = useState<Choice | null>(null)
   const done = picked !== null
   const ok = picked?.correct ?? false
-  const blank = example.tokens.findIndex((t) => t.simp === word.hanzi)
+  const target = grammar?.target ?? word?.hanzi ?? ''
+  const blank = example.tokens.findIndex((t) => t.simp === target)
 
   function pick(c: Choice) {
     if (done) return
@@ -85,12 +89,15 @@ export function ClozeExercise({
                 .map((t, i) => (
                   <span key={i}>
                     {i > 0 && ' '}
-                    <Pinyin p={t.p} han={t.simp} className={t.simp === word.hanzi ? 'font-semibold' : undefined} />
+                    <Pinyin p={t.p} han={t.simp} className={t.simp === target ? 'font-semibold' : undefined} />
                   </span>
                 ))}
-              <span className="mt-1 block">
-                <b className="han text-base">{word.hanzi}</b> : {word.fr.slice(0, 3).join(', ')}
-              </span>
+              {word && (
+                <span className="mt-1 block">
+                  <b className="han text-base">{word.hanzi}</b> : {word.fr.slice(0, 3).join(', ')}
+                </span>
+              )}
+              {grammar && <span className="mt-1 block text-ink/80">{grammar.note}</span>}
             </p>
             {audioSupported && (
               <button

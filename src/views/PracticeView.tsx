@@ -1,4 +1,4 @@
-import { ArrowLeft, Brush, Loader2, Puzzle, Ear, Ruler, Keyboard, Languages, Mic, PenLine, Shuffle, Sparkles, TextCursorInput, Trophy, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, Brush, Loader2, Puzzle, Ear, Ruler, BookText, Keyboard, Languages, Mic, PenLine, Shuffle, Sparkles, TextCursorInput, Trophy, X, type LucideIcon } from 'lucide-react'
 import { Han, Pinyin } from '../components/Tones'
 import { useEffect, useMemo, useState } from 'react'
 import { Exercise } from '../components/Exercise'
@@ -6,6 +6,8 @@ import { OrderExercise } from '../components/OrderExercise'
 import { ClozeExercise } from '../components/ClozeExercise'
 import { MeasureExercise } from '../components/MeasureExercise'
 import { countableNouns, loadClassifiers } from '../lib/classifiers'
+import { loadGrammar, mixedQuiz, type GrammarQuestion } from '../lib/grammar'
+import { Quiz } from './GrammarPage'
 import { clozeable, pickSentences } from '../lib/sentences'
 import type { Example } from '../lib/examples'
 import { getThemes, levelLabel, levelOf, mainForm, type Word } from '../data/vocab'
@@ -44,6 +46,7 @@ const MODES: { id: Mode; title: string; desc: string; icon: LucideIcon }[] = [
   { id: 'order', title: 'Phrases en ordre', desc: 'remettre les mots', icon: Puzzle },
   { id: 'cloze', title: 'Phrases à trous', desc: 'trouver le mot manquant', icon: TextCursorInput },
   { id: 'measure', title: 'Classificateurs', desc: '一本书, 一只猫…', icon: Ruler },
+  { id: 'grammar', title: 'Grammaire', desc: '了, 把, 比, 是…的…', icon: BookText },
   { id: 'mix', title: 'Mélange', desc: 'un peu de tout', icon: Shuffle },
 ]
 
@@ -94,6 +97,20 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
     setSession({ mode: kind, questions: shuffle(found).map(({ word, example }) => ({ word, type: kind, example })) })
   }
 
+  const [grammarQuiz, setGrammarQuiz] = useState<GrammarQuestion[] | null>(null)
+  async function startGrammar() {
+    setLoading(true)
+    setNoSentences(false)
+    try {
+      const points = await loadGrammar()
+      const max = settings.theme ? 2 : Math.min(4, Math.max(...settings.levels))
+      setGrammarQuiz(mixedQuiz(points, max, SESSION))
+    } catch {
+      setNoSentences(true)
+    }
+    setLoading(false)
+  }
+
   async function startMeasures() {
     setLoading(true)
     setNoSentences(false)
@@ -118,6 +135,10 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
   }
 
   function start(mode: Mode) {
+    if (mode === 'grammar') {
+      void startGrammar()
+      return
+    }
     if (mode === 'measure') {
       void startMeasures()
       return
@@ -147,6 +168,21 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
         <div className="min-h-0 flex-1">
           <WriteView words={words} deck={deck} settings={settings} initialText={writeText} />
         </div>
+      </div>
+    )
+  }
+
+  if (grammarQuiz) {
+    return (
+      <div className="mx-auto h-full max-w-md px-4 pt-3">
+        <Quiz
+          key={grammarQuiz.map((q) => q.example.simp).join()}
+          questions={grammarQuiz}
+          settings={settings}
+          onResult={(ok) => onResult('grammar', ok)}
+          onRestart={() => void startGrammar()}
+          onExit={() => setGrammarQuiz(null)}
+        />
       </div>
     )
   }

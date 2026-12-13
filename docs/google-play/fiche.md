@@ -24,7 +24,7 @@ Mandarinette est l'application pour apprendre et réviser le chinois mandarin de
 ★ RÉVISER AU BON MOMENT
 Les cartes reviennent juste avant que vous les oubliiez, grâce à la répétition espacée (algorithme SM-2). Quelques minutes par jour suffisent : choisissez combien de nouveaux mots vous voulez apprendre.
 
-★ 9 FAÇONS DE PRATIQUER
+★ 10 FAÇONS DE PRATIQUER
 • QCM sens : retrouvez la traduction d'un mot chinois
 • QCM caractères : retrouvez le bon caractère
 • QCM tons : choisissez le bon pinyin
@@ -34,6 +34,7 @@ Les cartes reviennent juste avant que vous les oubliiez, grâce à la répétiti
 • Phrases : remettez les mots d'une vraie phrase dans l'ordre
 • Phrases à trous : retrouvez le mot manquant
 • Classificateurs : 一本书, 一只猫… choisissez le bon
+• Grammaire : complétez et remettez en ordre des phrases
 
 ★ ÉCOUTER CHAQUE MOT
 Chaque mot a son enregistrement audio, y compris les différentes lectures des caractères polyphones.
@@ -43,6 +44,7 @@ Chaque mot a son enregistrement audio, y compris les différentes lectures des c
 • Caractères simplifiés et traditionnels, au choix ou les deux
 • Dictionnaire : cherchez en français, en pinyin ou en caractères
 • Fiche de chaque mot : caractères en grand, radical et composants, classificateur et phrases d'exemple
+• Grammaire 语法 : 37 points du HSK 1 à 4 (了, 把, 比, 是…的…) expliqués en français, avec exemples audio
 • Radicaux 部首 et classificateurs 量词 expliqués en français
 • Favoris et listes personnelles : mots difficiles, voyage, cours… et exercices sur une liste
 • 17 listes par thème : nourriture, transports, famille, nombres, métiers…
