@@ -1,9 +1,10 @@
-import { ArrowLeft, Brush, Loader2, Puzzle, Ear, Keyboard, Languages, Mic, PenLine, Shuffle, Sparkles, Trophy, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, Brush, Loader2, Puzzle, Ear, Keyboard, Languages, Mic, PenLine, Shuffle, Sparkles, TextCursorInput, Trophy, X, type LucideIcon } from 'lucide-react'
 import { Han, Pinyin } from '../components/Tones'
 import { useMemo, useState } from 'react'
 import { Exercise } from '../components/Exercise'
 import { OrderExercise } from '../components/OrderExercise'
-import { pickSentences } from '../lib/sentences'
+import { ClozeExercise } from '../components/ClozeExercise'
+import { clozeable, pickSentences } from '../lib/sentences'
 import type { Example } from '../lib/examples'
 import { getThemes, levelLabel, levelOf, mainForm, type Word } from '../data/vocab'
 import { shuffle } from '../lib/exercise'
@@ -34,6 +35,7 @@ const MODES: { id: Mode; title: string; desc: string; icon: LucideIcon }[] = [
   { id: 'oral', title: 'Oral', desc: 'prononcer au micro', icon: Mic },
   { id: 'writing', title: 'Écriture', desc: 'tracer de mémoire', icon: PenLine },
   { id: 'order', title: 'Phrases en ordre', desc: 'remettre les mots', icon: Puzzle },
+  { id: 'cloze', title: 'Phrases à trous', desc: 'trouver le mot manquant', icon: TextCursorInput },
   { id: 'mix', title: 'Mélange', desc: 'un peu de tout', icon: Shuffle },
 ]
 
@@ -64,24 +66,24 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
   const [loading, setLoading] = useState(false)
   const [noSentences, setNoSentences] = useState(false)
 
-  async function startOrder() {
+  async function startSentences(kind: 'order' | 'cloze') {
     setLoading(true)
     setNoSentences(false)
     // Phrases autour des mots étudiés (les plus fragiles d'abord), puis des mots du programme
     const pool = [...shuffle(candidates.slice(0, 40)), ...candidates.slice(40, 120)]
     const extra = words.filter((w) => !deck[w.id] && inScope(w, settings)).slice(0, 60)
-    const found = await pickSentences([...pool, ...extra], SESSION)
+    const found = await pickSentences([...pool, ...extra], SESSION, kind === 'cloze' ? clozeable : undefined)
     setLoading(false)
     if (!found.length) {
       setNoSentences(true)
       return
     }
-    setSession({ mode: 'order', questions: found.map(({ word, example }) => ({ word, type: 'order', example })) })
+    setSession({ mode: kind, questions: shuffle(found).map(({ word, example }) => ({ word, type: kind, example })) })
   }
 
   function start(mode: Mode) {
-    if (mode === 'order') {
-      void startOrder()
+    if (mode === 'order' || mode === 'cloze') {
+      void startSentences(mode)
       return
     }
     // Priorité aux mots les plus fragiles (révision la plus proche), avec un peu de hasard
@@ -253,7 +255,20 @@ function Session({
         {mode === 'mix' ? `Mélange · ${SKILLS[q.type].label}` : SKILLS[q.type].label}
       </div>
       <div className="min-h-0 flex-1">
-        {q.type === 'order' && q.example ? (
+        {q.type === 'cloze' && q.example ? (
+          <ClozeExercise
+            key={i}
+            word={q.word}
+            example={q.example}
+            pool={words}
+            settings={settings}
+            onAnswer={(ok) => {
+              setAnswers((a) => [...a, ok])
+              onResult('cloze', ok)
+            }}
+            onNext={() => setI((n) => n + 1)}
+          />
+        ) : q.type === 'order' && q.example ? (
           <OrderExercise
             key={i}
             example={q.example}

@@ -44,6 +44,13 @@ export function hanziChoices(word: Word, pool: Word[], system: HskSystem, script
   return shuffle([word, ...wrong].map((w) => ({ id: w.id, label: mainForm(w, script), correct: w.id === word.id })))
 }
 
+/** Phrase à trous : le mot et 3 leurres de même longueur absents de la phrase. */
+export function clozeChoices(word: Word, pool: Word[], system: HskSystem, script: Script, sentence: string): Choice[] {
+  const fits = (w: Word) => [...w.hanzi].length === [...word.hanzi].length && !sentence.includes(w.hanzi) && !w.hanzi.includes(word.hanzi) && !word.hanzi.includes(w.hanzi) && stripTones(w.pinyin) !== stripTones(word.pinyin)
+  const wrong = neighbours(word, pool, system, 3, fits)
+  return shuffle([word, ...wrong].map((w) => ({ id: w.id, label: mainForm(w, script), correct: w.id === word.id })))
+}
+
 /** Syllabes numérotées du pinyin principal du mot, si on peut les retrouver de façon sûre. */
 function numberedSyllables(word: Word): string[] | null {
   const syl = toPinyin(word.hanzi, { toneType: 'num', type: 'array', v: true }) as string[]

@@ -29,6 +29,7 @@ const QUESTION: Record<Skill, string> = {
   oral: 'Prononcez ce mot',
   writing: 'Tracez les caractères de mémoire',
   order: 'Remettez les mots dans l’ordre',
+  cloze: 'Complétez la phrase',
 }
 
 function hanziClass(len: number) {
@@ -100,7 +101,7 @@ export function Exercise({ word, type, pool, settings, onAnswer, onNext }: Props
   )
 }
 
-function Choices({ choices, onPick, done, han }: { choices: Choice[]; onPick: (c: Choice) => void; done: boolean; han?: boolean }) {
+export function Choices({ choices, onPick, done, han }: { choices: Choice[]; onPick: (c: Choice) => void; done: boolean; han?: boolean }) {
   const [picked, setPicked] = useState<string | null>(null)
   return (
     <div className="grid grid-cols-2 gap-2">

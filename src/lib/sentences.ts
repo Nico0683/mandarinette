@@ -9,7 +9,7 @@ function usable(ex: Example) {
 }
 
 /** Choisit jusqu'à `count` phrases d'exemple pour ces mots (une par mot, sans doublon). */
-export async function pickSentences(words: Word[], count: number): Promise<{ word: Word; example: Example }[]> {
+export async function pickSentences(words: Word[], count: number, ok: (ex: Example, w: Word) => boolean = usable): Promise<{ word: Word; example: Example }[]> {
   const out: { word: Word; example: Example }[] = []
   const seen = new Set<string>()
   for (let i = 0; i < words.length && out.length < count; i += 6) {
@@ -17,7 +17,7 @@ export async function pickSentences(words: Word[], count: number): Promise<{ wor
     const lists = await Promise.all(batch.map((w) => loadExamples(w.id).catch(() => [] as Example[])))
     batch.forEach((w, k) => {
       if (out.length >= count) return
-      const ex = lists[k].find((e) => usable(e) && !seen.has(e.simp))
+      const ex = lists[k].find((e) => ok(e, w) && !seen.has(e.simp))
       if (ex) {
         seen.add(ex.simp)
         out.push({ word: w, example: ex })
@@ -25,4 +25,10 @@ export async function pickSentences(words: Word[], count: number): Promise<{ wor
     })
   }
   return out
+}
+
+/** Phrase à trous : le mot y figure tel quel, phrase courte. */
+export function clozeable(ex: Example, w: Word) {
+  const n = ex.tokens.filter((t) => t.p).length
+  return n >= 3 && ex.simp.length <= 22 && ex.tokens.filter((t) => t.simp === w.hanzi).length === 1
 }
