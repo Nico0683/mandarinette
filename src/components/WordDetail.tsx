@@ -3,6 +3,7 @@ import { pinyin as toPinyin } from 'pinyin-pro'
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { levelLabel, mainForm, otherForm, wordLevelLabel, type HskSystem, type Script, type Word } from '../data/vocab'
 import { forgetBack, dropBack, goBack, pushBack } from '../lib/backstack'
+import { classifiersOf, classifiersReady, loadClassifiers, measure } from '../lib/classifiers'
 import { charParts, charsReady, charsWith, loadChars, partName, variantOf } from '../lib/chars'
 import { loadExamples, TATOEBA_URL, type Example } from '../lib/examples'
 import { stripTones } from '../lib/pinyin'
@@ -36,7 +37,8 @@ export function WordDetail({ word, part, words, deck, system, script, onWrite, o
   const byId = useMemo(() => new Map(words.map((x) => [x.id, x])), [words])
   const [, setCharsLoaded] = useState(charsReady)
   useEffect(() => {
-    if (!charsReady()) loadChars().then(() => setCharsLoaded(true), () => {})
+    if (!charsReady()) loadChars().then(() => setCharsLoaded((n) => !n), () => {})
+    if (!classifiersReady()) loadClassifiers().then(() => setCharsLoaded((n) => !n), () => {})
   }, [])
 
   useEffect(() => {
@@ -125,6 +127,7 @@ export function WordDetail({ word, part, words, deck, system, script, onWrite, o
                 <p>{a.fr.join(', ')}</p>
               </div>
             ))}
+            <MeasureLine w={w} />
           </Block>
 
           {n > 1 && (
@@ -493,5 +496,31 @@ export function CharGrid({ chars, wordFor, onWord }: { chars: string[]; wordFor:
         )
       })}
     </ul>
+  )
+}
+
+/** « Se compte avec 本 : 一本书 » pour les noms */
+function MeasureLine({ w }: { w: Word }) {
+  const list = classifiersOf(w.id)
+  if (!list.length) return null
+  const m = measure(list[0])
+  return (
+    <div className="mt-3 border-t border-line pt-3 text-sm">
+      <span className="text-xs text-muted">Classificateur 量词</span>
+      <p className="mt-0.5">
+        <span className="han text-xl">一{list[0]}{w.hanzi}</span>
+        {m && (
+          <span className="text-muted">
+            {' '}
+            · {m.pinyin}, {m.usage}
+          </span>
+        )}
+      </p>
+      {list.length > 1 && (
+        <p className="text-muted">
+          Aussi : <span className="han text-ink">{list.slice(1).join('、')}</span>
+        </p>
+      )}
+    </div>
   )
 }

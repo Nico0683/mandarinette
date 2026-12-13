@@ -30,6 +30,7 @@ const QUESTION: Record<Skill, string> = {
   writing: 'Tracez les caractères de mémoire',
   order: 'Remettez les mots dans l’ordre',
   cloze: 'Complétez la phrase',
+  measure: 'Quel classificateur ?',
 }
 
 function hanziClass(len: number) {

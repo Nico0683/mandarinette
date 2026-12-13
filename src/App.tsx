@@ -44,6 +44,8 @@ function levelsBadge(s: Settings): string {
 export default function App() {
   const [tab, setTab] = useState<Tab>('home')
   const [writeText, setWriteText] = useState<string>()
+  // Exercice à lancer directement en arrivant sur « Pratiquer » (depuis une page annexe)
+  const [practiceStart, setPracticeStart] = useState<{ mode: string; n: number } | null>(null)
   const [dictTheme, setDictTheme] = useState<string | null>(null)
   const [words, setWords] = useState<Word[] | null>(null)
   const [error, setError] = useState(false)
@@ -192,8 +194,9 @@ export default function App() {
                 progress={progress}
                 dueCount={dueCount}
                 onReview={() => setTab('review')}
-                onPractice={() => {
+                onPractice={(mode?: string) => {
                   setWriteText(undefined)
+                  setPracticeStart(mode ? { mode, n: Date.now() } : null)
                   setTab('practice')
                 }}
                 onDictionary={() => {
@@ -214,7 +217,8 @@ export default function App() {
             <Suspense fallback={<div className="p-8 text-center text-muted">Chargement…</div>}>
               {tab === 'practice' && (
                 <PracticeView
-                  key={writeText}
+                  key={`${writeText}|${practiceStart?.n ?? ''}`}
+                  autoStart={practiceStart?.mode}
                   words={words}
                   deck={deck}
                   settings={settings}
@@ -272,7 +276,10 @@ export default function App() {
         tab={tab}
         onChange={(t) => {
           // Revenir sur « Pratiquer » par la barre affiche le menu des exercices
-          if (t === 'practice') setWriteText(undefined)
+          if (t === 'practice') {
+            setWriteText(undefined)
+            setPracticeStart(null)
+          }
           setTab(t)
         }}
         badge={dueCount}

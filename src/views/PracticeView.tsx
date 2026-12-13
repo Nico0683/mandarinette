@@ -1,9 +1,11 @@
-import { ArrowLeft, Brush, Loader2, Puzzle, Ear, Keyboard, Languages, Mic, PenLine, Shuffle, Sparkles, TextCursorInput, Trophy, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, Brush, Loader2, Puzzle, Ear, Ruler, Keyboard, Languages, Mic, PenLine, Shuffle, Sparkles, TextCursorInput, Trophy, X, type LucideIcon } from 'lucide-react'
 import { Han, Pinyin } from '../components/Tones'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Exercise } from '../components/Exercise'
 import { OrderExercise } from '../components/OrderExercise'
 import { ClozeExercise } from '../components/ClozeExercise'
+import { MeasureExercise } from '../components/MeasureExercise'
+import { countableNouns, loadClassifiers } from '../lib/classifiers'
 import { clozeable, pickSentences } from '../lib/sentences'
 import type { Example } from '../lib/examples'
 import { getThemes, levelLabel, levelOf, mainForm, type Word } from '../data/vocab'
@@ -23,6 +25,8 @@ interface Props {
   onResult: (skill: Skill, correct: boolean) => void
   /** Mot à tracer en arrivant (depuis le dictionnaire) */
   writeText?: string
+  /** Exercice à lancer en arrivant */
+  autoStart?: string
 }
 
 type Mode = Skill | 'mix'
@@ -36,6 +40,7 @@ const MODES: { id: Mode; title: string; desc: string; icon: LucideIcon }[] = [
   { id: 'writing', title: 'Écriture', desc: 'tracer de mémoire', icon: PenLine },
   { id: 'order', title: 'Phrases en ordre', desc: 'remettre les mots', icon: Puzzle },
   { id: 'cloze', title: 'Phrases à trous', desc: 'trouver le mot manquant', icon: TextCursorInput },
+  { id: 'measure', title: 'Classificateurs', desc: '一本书, 一只猫…', icon: Ruler },
   { id: 'mix', title: 'Mélange', desc: 'un peu de tout', icon: Shuffle },
 ]
 
@@ -49,7 +54,7 @@ interface Question {
   example?: Example
 }
 
-export function PracticeView({ words, deck, settings, progress, onResult, writeText }: Props) {
+export function PracticeView({ words, deck, settings, progress, onResult, writeText, autoStart }: Props) {
   const [session, setSession] = useState<{ mode: Mode; questions: Question[] } | null>(null)
   const [tracing, setTracing] = useState(!!writeText)
 
@@ -81,7 +86,30 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
     setSession({ mode: kind, questions: shuffle(found).map(({ word, example }) => ({ word, type: kind, example })) })
   }
 
+  async function startMeasures() {
+    setLoading(true)
+    setNoSentences(false)
+    try {
+      await loadClassifiers()
+    } catch {
+      setLoading(false)
+      setNoSentences(true)
+      return
+    }
+    setLoading(false)
+    // Noms étudiés d'abord, puis ceux du programme, puis les plus courants
+    const studiedNouns = countableNouns(candidates)
+    const more = countableNouns(words.filter((w) => !deck[w.id] && inScope(w, settings)).slice(0, 300))
+    const common = countableNouns([...words].sort((a, b) => a.freq - b.freq).slice(0, 1500))
+    const pool = [...new Set([...shuffle(studiedNouns.slice(0, 40)), ...shuffle(more.slice(0, 40)), ...shuffle(common)])]
+    setSession({ mode: 'measure', questions: pool.slice(0, SESSION).map((word) => ({ word, type: 'measure' })) })
+  }
+
   function start(mode: Mode) {
+    if (mode === 'measure') {
+      void startMeasures()
+      return
+    }
     if (mode === 'order' || mode === 'cloze') {
       void startSentences(mode)
       return
@@ -91,6 +119,12 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
     const types = mode === 'mix' ? MIX.filter((t) => t !== 'oral' || recordSupported) : [mode]
     setSession({ mode, questions: picked.map((word, i) => ({ word, type: types[i % types.length] })) })
   }
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- lancement demandé depuis une page annexe
+    if (autoStart && MODES.some((m) => m.id === autoStart)) start(autoStart as Mode)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   if (tracing) {
     return (
@@ -120,10 +154,10 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
       </p>
       {loading && (
         <p className="mb-3 flex items-center gap-2 rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent">
-          <Loader2 size={16} className="animate-spin" /> Préparation des phrases…
+          <Loader2 size={16} className="animate-spin" /> Préparation…
         </p>
       )}
-      {noSentences && <p className="mb-3 rounded-2xl bg-vermillon/10 px-4 py-3 text-sm">Phrases indisponibles pour le moment (connexion nécessaire la première fois).</p>}
+      {noSentences && <p className="mb-3 rounded-2xl bg-vermillon/10 px-4 py-3 text-sm">Exercice indisponible pour le moment (connexion nécessaire la première fois).</p>}
       <div className="grid grid-cols-2 gap-2.5">
         {MODES.map(({ id, title, desc, icon: Icon }) => {
           const stat = id === 'mix' ? null : progress.skills[id]
@@ -255,7 +289,18 @@ function Session({
         {mode === 'mix' ? `Mélange · ${SKILLS[q.type].label}` : SKILLS[q.type].label}
       </div>
       <div className="min-h-0 flex-1">
-        {q.type === 'cloze' && q.example ? (
+        {q.type === 'measure' ? (
+          <MeasureExercise
+            key={i}
+            word={q.word}
+            settings={settings}
+            onAnswer={(ok) => {
+              setAnswers((a) => [...a, ok])
+              onResult('measure', ok)
+            }}
+            onNext={() => setI((n) => n + 1)}
+          />
+        ) : q.type === 'cloze' && q.example ? (
           <ClozeExercise
             key={i}
             word={q.word}

@@ -52,7 +52,7 @@ export function ClozeExercise({
               <span
                 key={i}
                 className={`mx-0.5 inline-block min-w-[1.4em] rounded-lg border-b-4 px-1 text-center ${
-                  !done ? 'border-accent text-transparent' : ok ? 'border-jade bg-jade-soft text-jade' : 'border-vermillon bg-vermillon/10 text-vermillon'
+                  !done ? 'border-accent text-transparent' : 'border-jade bg-jade-soft text-jade'
                 }`}
                 style={{ minWidth: `${[...t[form]].length * 1.05 + 0.4}em` }}
               >
