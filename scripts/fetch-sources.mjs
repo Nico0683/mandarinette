@@ -22,6 +22,8 @@ const files = {
   'hsk-complete.json': raw(...HSK, 'complete.json'),
   'cfdict.u8': raw(...CXDICT, 'dictionaries/fr/data/cfdict.u8'),
   'cfdict-llm.json': raw(...CXDICT, 'dictionaries/fr/data/llm_generated.json'),
+  // Décomposition et radicaux des caractères (LGPL-3)
+  'mmah-dictionary.txt': raw('skishore/makemeahanzi', 'master', 'dictionary.txt'),
 }
 for (const [name, url] of Object.entries(files)) {
   writeFileSync(join(dir, name), await get(url))

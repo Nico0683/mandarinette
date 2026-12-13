@@ -2,6 +2,8 @@ import { ArrowLeft, ExternalLink, PenLine, Volume2, X } from 'lucide-react'
 import { pinyin as toPinyin } from 'pinyin-pro'
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { levelLabel, mainForm, otherForm, wordLevelLabel, type HskSystem, type Script, type Word } from '../data/vocab'
+import { forgetBack, dropBack, goBack, pushBack } from '../lib/backstack'
+import { charParts, charsReady, charsWith, loadChars, partName, variantOf } from '../lib/chars'
 import { loadExamples, TATOEBA_URL, type Example } from '../lib/examples'
 import { stripTones } from '../lib/pinyin'
 import { formatInterval } from '../lib/sm2'
@@ -13,7 +15,9 @@ import { AudioButton } from './AudioButton'
 import { Han, Pinyin } from './Tones'
 
 interface Props {
-  word: Word
+  /** Mot à afficher, ou composant (radical) si part est donné */
+  word?: Word
+  part?: string
   words: Word[]
   deck: Deck
   system: HskSystem
@@ -23,56 +27,54 @@ interface Props {
 }
 
 /** Fiche d'un mot en plein écran : caractères en grand, sens, décomposition, phrases d'exemple. */
-export function WordDetail({ word, words, deck, system, script, onWrite, onClose }: Props) {
-  // Pile de navigation : on peut ouvrir un caractère du mot, puis revenir
-  const [stack, setStack] = useState<Word[]>([word])
-  const w = stack[stack.length - 1]
+export function WordDetail({ word, part, words, deck, system, script, onWrite, onClose }: Props) {
+  // Pile de navigation : on peut ouvrir un caractère du mot, un composant, puis revenir
+  const [stack, setStack] = useState<Entry[]>(() => [part ? { part } : { word: word! }])
+  const top = stack[stack.length - 1]
   const scroller = useRef<HTMLDivElement>(null)
   const [now] = useState(Date.now)
   const byId = useMemo(() => new Map(words.map((x) => [x.id, x])), [words])
+  const [, setCharsLoaded] = useState(charsReady)
+  useEffect(() => {
+    if (!charsReady()) loadChars().then(() => setCharsLoaded(true), () => {})
+  }, [])
 
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 })
-  }, [w])
+  }, [top])
 
-  // Bouton « retour » du téléphone : revient au mot précédent, puis ferme la fiche
+  // Bouton « retour » du téléphone : revient à la page précédente, puis ferme la fiche
   const close = useRef(onClose)
-  const closing = useRef(false)
-  const depth = useRef(1)
   useEffect(() => {
     close.current = onClose
   })
   useEffect(() => {
-    history.pushState({ wordDetail: true }, '')
-    const onPop = () => {
-      if (closing.current || depth.current <= 1) {
-        close.current()
-        return
-      }
-      depth.current--
-      setStack((s) => s.slice(0, -1))
-    }
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
+    const h = () => close.current()
+    pushBack(h)
+    return () => forgetBack(h)
   }, [])
-  const dismiss = () => {
-    if (history.state?.wordDetail) {
-      closing.current = true
-      history.go(-depth.current)
-    } else onClose()
+  const dismiss = () => goBack(stack.length)
+  const open = (e: Entry) => {
+    pushBack(() => setStack((s) => s.slice(0, -1)))
+    setStack((s) => [...s, e])
   }
-  const openWord = (x: Word) => {
-    history.pushState({ wordDetail: true }, '')
-    depth.current++
-    setStack((s) => [...s, x])
-  }
-  const back = () => history.back()
+  const openWord = (x: Word) => open({ word: x })
+  const back = () => goBack()
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && dismiss()
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
+
+  if ('part' in top) {
+    return (
+      <Shell label={`${top.part} : composant`} title="Composant" canBack onBack={back} onDismiss={dismiss} scroller={scroller}>
+        <PartPage part={top.part} words={words} byId={byId} onWord={openWord} />
+      </Shell>
+    )
+  }
+  const w = top.word
 
   const main = mainForm(w, script)
   const other = otherForm(w, script) ?? (script === 'simp' && w.trad !== w.hanzi ? w.trad : null)
@@ -84,28 +86,7 @@ export function WordDetail({ word, words, deck, system, script, onWrite, onClose
   const status = !card ? 'pas encore étudié' : days <= 0 ? 'à réviser' : `prochaine révision dans ${formatInterval(days)}`
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-center bg-black/50" onClick={dismiss}>
-      <div
-        role="dialog"
-        aria-label={`${w.hanzi} : fiche du mot`}
-        onClick={(e) => e.stopPropagation()}
-        className="animate-slide-up pt-safe flex h-full w-full max-w-md flex-col bg-paper"
-      >
-        <header className="flex shrink-0 items-center gap-2 px-2 py-2">
-          {stack.length > 1 ? (
-            <button type="button" aria-label="Revenir au mot précédent" onClick={back} className="rounded-full p-2 active:bg-line">
-              <ArrowLeft size={22} />
-            </button>
-          ) : (
-            <span className="w-10" />
-          )}
-          <span className="flex-1 text-center text-sm text-muted">{wordLevelLabel(w, system) || 'Hors programme'}</span>
-          <button type="button" aria-label="Fermer" onClick={dismiss} className="rounded-full p-2 active:bg-line">
-            <X size={22} />
-          </button>
-        </header>
-
-        <div ref={scroller} className="pb-safe flex-1 overflow-y-auto px-4">
+    <Shell label={`${w.hanzi} : fiche du mot`} title={wordLevelLabel(w, system) || 'Hors programme'} canBack={stack.length > 1} onBack={back} onDismiss={dismiss} scroller={scroller}>
           {/* Caractères en grand, sur une grille de calligraphie */}
           <section className="flex flex-col items-center pt-2 pb-5 text-center">
             <button type="button" onClick={() => speak(w.hanzi)} aria-label={`Écouter ${w.hanzi}`} className="flex flex-wrap justify-center gap-1.5">
@@ -170,6 +151,8 @@ export function WordDetail({ word, words, deck, system, script, onWrite, onClose
             </Block>
           )}
 
+          <Composition w={w} onPart={(part) => open({ part })} />
+
           <Examples w={w} script={script} />
 
           <div className="mt-4 mb-6 flex items-center justify-between gap-2">
@@ -182,8 +165,7 @@ export function WordDetail({ word, words, deck, system, script, onWrite, onClose
               type="button"
               onClick={() => {
                 // on quitte la fiche sans repasser par l'historique
-                if (history.state?.wordDetail) history.replaceState(null, '')
-                closing.current = true
+                dropBack(stack.length)
                 onWrite(w.hanzi)
               }}
               className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 font-medium text-onfill"
@@ -191,6 +173,44 @@ export function WordDetail({ word, words, deck, system, script, onWrite, onClose
               <PenLine size={16} /> Écrire
             </button>
           </div>
+    </Shell>
+  )
+}
+
+type Entry = { word: Word } | { part: string }
+
+function Shell(props: {
+  label: string
+  title: string
+  canBack: boolean
+  onBack: () => void
+  onDismiss: () => void
+  scroller: React.RefObject<HTMLDivElement | null>
+  children: React.ReactNode
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex justify-center bg-black/50" onClick={props.onDismiss}>
+      <div
+        role="dialog"
+        aria-label={props.label}
+        onClick={(e) => e.stopPropagation()}
+        className="animate-slide-up pt-safe flex h-full w-full max-w-md flex-col bg-paper"
+      >
+        <header className="flex shrink-0 items-center gap-2 px-2 py-2">
+          {props.canBack ? (
+            <button type="button" aria-label="Revenir à la page précédente" onClick={props.onBack} className="rounded-full p-2 active:bg-line">
+              <ArrowLeft size={22} />
+            </button>
+          ) : (
+            <span className="w-10" />
+          )}
+          <span className="flex-1 text-center text-sm text-muted">{props.title}</span>
+          <button type="button" aria-label="Fermer" onClick={props.onDismiss} className="rounded-full p-2 active:bg-line">
+            <X size={22} />
+          </button>
+        </header>
+        <div ref={props.scroller} className="pb-safe flex-1 overflow-y-auto px-4">
+          {props.children}
         </div>
       </div>
     </div>
@@ -346,4 +366,132 @@ function ExampleRow({ ex, target, script }: { ex: Example; target: string; scrip
 
 function capital(p: string, yes: boolean) {
   return yes ? p.charAt(0).toUpperCase() + p.slice(1) : p
+}
+
+/** Radical et composants de chaque caractère du mot */
+function Composition({ w, onPart }: { w: Word; onPart: (part: string) => void }) {
+  const list = [...new Set(w.hanzi)].map(charParts).filter((x) => x !== null)
+  if (!list.length) return null
+  return (
+    <Block title="Composition" aside={<span className="text-[11px] font-normal text-muted">touchez un élément</span>}>
+      <ul className="-my-1 divide-y divide-line">
+        {list.map((c) => {
+          const parts = c.components.length > 1 ? c.components : []
+          return (
+            <li key={c.char} className="py-2.5">
+              <div className="flex items-start gap-3">
+                <span className="han w-12 shrink-0 text-center text-4xl leading-tight">{c.char}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {parts.length ? (
+                      parts.map((p, i) => (
+                        <span key={i} className="inline-flex items-center gap-1.5">
+                          {i > 0 && <span className="text-muted">+</span>}
+                          <PartChip part={p} radical={p === c.radical} onClick={() => onPart(p)} />
+                        </span>
+                      ))
+                    ) : (
+                      <PartChip part={c.radical} radical onClick={() => onPart(c.radical)} />
+                    )}
+                  </div>
+                  <p className="mt-1.5 text-sm leading-snug text-muted">{explain(c)}</p>
+                </div>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </Block>
+  )
+}
+
+function PartChip({ part, radical, onClick }: { part: string; radical?: boolean; onClick: () => void }) {
+  const n = partName(part)
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex items-center gap-1.5 rounded-xl border px-2 py-1 text-left active:scale-95 ${radical ? 'border-accent bg-accent-soft' : 'border-line bg-paper'}`}
+    >
+      <span className="han text-2xl leading-none">{part}</span>
+      <span className="text-xs leading-tight">
+        {n.fr && <span className="block max-w-28 truncate">{n.fr}</span>}
+        {radical && <span className="block text-[10px] font-semibold text-accent">radical</span>}
+      </span>
+    </button>
+  )
+}
+
+function explain(c: NonNullable<ReturnType<typeof charParts>>): string {
+  const name = (x: string) => {
+    const n = partName(x)
+    return n.fr ? `${x} (${n.fr})` : x
+  }
+  if (c.type === 's' && c.semantic && c.phonetic) {
+    const py = partName(c.phonetic).pinyin
+    return `${name(c.semantic)} donne le sens, ${c.phonetic}${py ? ` (${py})` : ''} donne le son.`
+  }
+  if (c.type === 'p') return 'Pictogramme : un dessin stylisé de ce qu’il représente.'
+  if (c.type === 'i' && c.components.length > 1) return 'Idéogramme : le sens naît de l’association de ses éléments.'
+  return `Radical : ${name(c.radical)}.`
+}
+
+/** Un composant : son nom et les caractères du vocabulaire qui le contiennent */
+export function PartPage({ part, words, byId, onWord }: { part: string; words: Word[]; byId: Map<string, Word>; onWord: (w: Word) => void }) {
+  const n = partName(part)
+  const full = variantOf(part)
+  const list = useMemo(() => charsWith(part), [part])
+  // mot à ouvrir pour un caractère : le caractère seul, sinon le mot le plus courant qui le contient
+  const wordFor = useMemo(() => {
+    const m = new Map<string, Word>()
+    for (const c of list) {
+      const own = byId.get(c)
+      if (own) m.set(c, own)
+    }
+    for (const x of [...words].sort((a, b) => a.freq - b.freq)) for (const c of x.hanzi) if (!m.has(c) && list.includes(c)) m.set(c, x)
+    return m
+  }, [list, words, byId])
+  return (
+    <>
+      <section className="flex flex-col items-center pt-2 pb-5 text-center">
+        <span className="mizige decor han flex h-32 w-32 items-center justify-center rounded-xl border border-line text-[5.5rem] leading-none shadow-sm">{part}</span>
+        {n.pinyin && <p className="mt-3 text-2xl font-medium">{n.pinyin}</p>}
+        {n.fr && <p className="text-lg">{n.fr}</p>}
+        {full && <p className="mt-1 text-sm text-muted">forme abrégée de <span className="han text-lg text-ink">{full}</span></p>}
+      </section>
+      <Block title={`Dans ${list.length} caractère${list.length > 1 ? 's' : ''} du HSK`}>
+        {list.length === 0 ? (
+          <p className="py-2 text-sm text-muted">Aucun autre caractère du vocabulaire.</p>
+        ) : (
+          <CharGrid chars={list} wordFor={wordFor} onWord={onWord} />
+        )}
+      </Block>
+    </>
+  )
+}
+
+/** Grille de caractères ; chacun ouvre le mot correspondant */
+export function CharGrid({ chars, wordFor, onWord }: { chars: string[]; wordFor: Map<string, Word>; onWord: (w: Word) => void }) {
+  const sorted = [...chars].sort((a, b) => (wordFor.get(a)?.freq ?? 1e9) - (wordFor.get(b)?.freq ?? 1e9))
+  return (
+    <ul className="grid grid-cols-4 gap-2 pb-1">
+      {sorted.map((c) => {
+        const x = wordFor.get(c)
+        const own = x?.hanzi === c
+        return (
+          <li key={c}>
+            <button
+              type="button"
+              disabled={!x}
+              onClick={() => x && onWord(x)}
+              className="flex w-full flex-col items-center rounded-xl border border-line bg-paper px-1 py-1.5 active:scale-95"
+            >
+              <span className="han text-3xl leading-tight">{c}</span>
+              <span className="w-full truncate text-center text-[11px] text-muted">{own ? x.fr[0] : x ? x.hanzi : ''}</span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
 }
