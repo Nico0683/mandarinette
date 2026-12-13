@@ -2,7 +2,7 @@ import { levelOf, SYSTEMS, type HskSystem, type Word } from '../data/vocab'
 import type { Deck } from './storage'
 
 /** Compétences entraînées */
-export type Skill = 'meaning' | 'hanzi' | 'tone' | 'pinyin' | 'oral' | 'writing' | 'order' | 'cloze' | 'measure' | 'grammar'
+export type Skill = 'meaning' | 'hanzi' | 'tone' | 'pinyin' | 'oral' | 'writing' | 'order' | 'cloze' | 'measure' | 'grammar' | 'culture'
 
 export const SKILLS: Record<Skill, { label: string; zh: string }> = {
   meaning: { label: 'Sens', zh: '意' },
@@ -15,6 +15,7 @@ export const SKILLS: Record<Skill, { label: string; zh: string }> = {
   cloze: { label: 'Phrases à trous', zh: '填' },
   measure: { label: 'Classificateurs', zh: '量' },
   grammar: { label: 'Grammaire', zh: '语' },
+  culture: { label: 'Culture', zh: '文' },
 }
 
 export interface SkillStat {

@@ -206,6 +206,7 @@ export default function App() {
                   setWriteText(h)
                   setTab('practice')
                 }}
+                onResult={(s, ok) => track(s, ok)}
               />
             )}
             <Suspense fallback={<div className="p-8 text-center text-muted">Chargement…</div>}>

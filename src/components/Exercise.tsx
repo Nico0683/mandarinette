@@ -32,6 +32,7 @@ const QUESTION: Record<Skill, string> = {
   cloze: 'Complétez la phrase',
   measure: 'Quel classificateur ?',
   grammar: 'Complétez la phrase',
+  culture: 'Quiz de culture',
 }
 
 function hanziClass(len: number) {

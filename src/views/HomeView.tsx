@@ -7,13 +7,14 @@ import { Han, Pinyin } from '../components/Tones'
 import { WordDetail } from '../components/WordDetail'
 import { getThemes, levelOf, mainForm, otherForm, type Word } from '../data/vocab'
 import { useLists } from '../lib/lists'
-import { dayKey, streak, type ProgressData } from '../lib/progress'
+import { dayKey, streak, type ProgressData, type Skill } from '../lib/progress'
 import type { Settings } from '../lib/settings'
 import type { DailyStats, Deck } from '../lib/storage'
 import { ClassifiersPage } from './ClassifiersPage'
 import { ListsPage } from './ListsPage'
 import { RadicalsPage } from './RadicalsPage'
 import { ThemesPage } from './ThemesPage'
+import { CulturePage } from './CulturePage'
 
 interface Props {
   words: Word[]
@@ -26,9 +27,10 @@ interface Props {
   onPractice: (mode?: string, focus?: { name: string; ids: string[] }) => void
   onTheme: (id: string) => void
   onWrite: (hanzi: string) => void
+  onResult: (skill: Skill, ok: boolean) => void
 }
 
-type Annex = 'lists' | 'themes' | 'radicals' | 'classifiers'
+type Annex = 'lists' | 'themes' | 'radicals' | 'classifiers' | 'culture'
 
 function greeting(h: number) {
   if (h < 5) return { fr: 'Bonsoir', zh: '晚上好' }
@@ -45,7 +47,7 @@ function hash(s: string) {
 }
 
 /** Accueil épuré : objectif du jour, reprise, mot du jour, et les pages à explorer. */
-export function HomeView({ words, deck, stats, settings, progress, dueCount, onReview, onPractice, onTheme, onWrite }: Props) {
+export function HomeView({ words, deck, stats, settings, progress, dueCount, onReview, onPractice, onTheme, onWrite, onResult }: Props) {
   const { system, script } = settings
   const [detail, setDetail] = useState<Word | null>(null)
   const [annex, setAnnex] = useState<Annex | null>(null)
@@ -126,6 +128,20 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
       )}
 
       <Section title="Explorer">
+        <button
+          type="button"
+          onClick={() => setAnnex('culture')}
+          className="mb-2 flex w-full items-stretch overflow-hidden rounded-2xl border border-line bg-card text-left transition active:scale-[0.98]"
+        >
+          <img src={`${import.meta.env.BASE_URL}culture/lanterne.svg`} alt="" className="w-28 shrink-0 object-cover" />
+          <span className="flex min-w-0 flex-1 flex-col justify-center px-3.5 py-3">
+            <span className="flex items-baseline justify-between">
+              <span className="font-display text-[17px] font-semibold">Culture</span>
+              <span className="han text-xs text-muted">文化</span>
+            </span>
+            <span className="text-xs text-muted">Fêtes, gastronomie, savoir-vivre, écriture… 21 leçons illustrées</span>
+          </span>
+        </button>
         <div className="grid grid-cols-2 gap-2">
           <Tile
             icon={<Star size={20} fill="currentColor" />}
@@ -149,6 +165,9 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
           onPractice={(name, ids) => onPractice('menu', { name, ids })}
           onClose={() => setAnnex(null)}
         />
+      )}
+      {annex === 'culture' && (
+        <CulturePage words={words} deck={deck} system={system} script={script} onWrite={onWrite} onResult={onResult} onClose={() => setAnnex(null)} />
       )}
       {annex === 'themes' && <ThemesPage deck={deck} current={settings.theme} onTheme={onTheme} onClose={() => setAnnex(null)} />}
       {annex === 'radicals' && <RadicalsPage words={words} deck={deck} system={system} script={script} onWrite={onWrite} onClose={() => setAnnex(null)} />}

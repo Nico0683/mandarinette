@@ -303,6 +303,7 @@ const CREDITS: [string, string, string][] = [
   ['Traditionnel ↔ simplifié', 'OpenCC (Apache 2.0)', 'https://github.com/BYVoid/OpenCC'],
   ['Tracés des caractères', 'Make Me a Hanzi / hanzi-writer-data (Arphic Public License)', 'https://github.com/skishore/makemeahanzi'],
   ['Radicaux et composants', 'Make Me a Hanzi, dictionary.txt (LGPL-3, modifié)', `${import.meta.env.BASE_URL}data/LICENSE-chars.txt`],
+  ['Illustrations culture', 'Mandarinette, dessins originaux (CC0)', `${import.meta.env.BASE_URL}culture/LICENCE.txt`],
   ['Voix', 'Kokoro-82M v1.1-zh, hexgrad (Apache 2.0), via sherpa-onnx', 'https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh'],
   ['Écriture au doigt', 'hanzi-writer, David Chanin (MIT)', 'https://github.com/chanind/hanzi-writer'],
   ['Pinyin', 'pinyin-pro (MIT)', 'https://github.com/zh-lx/pinyin-pro'],
