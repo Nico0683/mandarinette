@@ -1,5 +1,6 @@
-import { Moon, RotateCcw, Share2, Sun, SunMoon, X, type LucideIcon } from 'lucide-react'
+import { Download, Moon, RotateCcw, Share2, Upload, Sun, SunMoon, X, type LucideIcon } from 'lucide-react'
 import { shareApp } from '../lib/install'
+import { exportBackup, lastBackup, readBackup, restoreBackup, type BackupInfo } from '../lib/backup'
 import { TONE_CLASS, TONE_LEGEND } from '../lib/tones'
 import { useMemo, useState } from 'react'
 import { getThemes, levelLabel, levelOf, SYSTEMS, type HskSystem, type Script, type Word } from '../data/vocab'
@@ -225,6 +226,10 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
           </div>
         </Section>
 
+        <Section title="Sauvegarde" hint="Votre progression n’est que sur ce téléphone. Gardez-en une copie pour la retrouver sur un autre appareil ou après avoir vidé le navigateur.">
+          <BackupPanel />
+        </Section>
+
         <Section title="Progression">
           <button
             type="button"
@@ -314,5 +319,66 @@ function ShareButton() {
       </button>
       {msg && <p className="mt-2 text-center text-sm text-muted">{msg}</p>}
     </>
+  )
+}
+
+function BackupPanel() {
+  const [last, setLast] = useState(lastBackup)
+  const [pending, setPending] = useState<BackupInfo | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const fmt = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+
+  return (
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() =>
+            void exportBackup().then((r) => {
+              if (r !== 'cancelled') setLast(lastBackup())
+            })
+          }
+          className="inline-flex items-center justify-center gap-2 rounded-2xl border border-line bg-card py-3 font-medium text-accent"
+        >
+          <Download size={16} />
+          Sauvegarder
+        </button>
+        <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-line bg-card py-3 font-medium text-accent">
+          <Upload size={16} />
+          Restaurer
+          <input
+            type="file"
+            accept="application/json,.json"
+            className="sr-only"
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              e.target.value = ''
+              if (!f) return
+              setError(null)
+              readBackup(f).then(setPending, (err: Error) => setError(err.message))
+            }}
+          />
+        </label>
+      </div>
+      <p className="text-center text-xs text-muted">{last ? `Dernière sauvegarde : ${fmt(last)}` : 'Aucune sauvegarde pour l’instant.'}</p>
+      {error && <p className="rounded-2xl bg-accent-soft px-3 py-2 text-sm text-accent">{error}</p>}
+      {pending && (
+        <div className="rounded-2xl border border-accent bg-accent-soft p-3 text-sm">
+          <p>
+            Sauvegarde du <b>{fmt(pending.date)}</b> : {pending.words.toLocaleString('fr-FR')} mot{pending.words > 1 ? 's' : ''} étudié
+            {pending.words > 1 ? 's' : ''}, {pending.days} jour{pending.days > 1 ? 's' : ''} d’activité.
+          </p>
+          <p className="mt-1 text-xs text-muted">Elle remplacera toute la progression actuelle de ce téléphone.</p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setPending(null)} className="rounded-xl border border-line bg-card py-2.5 font-medium">
+              Annuler
+            </button>
+            <button type="button" onClick={() => restoreBackup(pending)} className="rounded-xl bg-accent py-2.5 font-semibold text-onfill">
+              Restaurer
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   )
 }
