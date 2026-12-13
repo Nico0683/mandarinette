@@ -3,7 +3,8 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { AudioButton } from '../components/AudioButton'
 import { WordDetail } from '../components/WordDetail'
 import { Han, Pinyin } from '../components/Tones'
-import { levelLabel, levelOf, mainForm, otherForm, SYSTEMS, type Script, type Word } from '../data/vocab'
+import { getThemes, levelLabel, levelOf, mainForm, otherForm, SYSTEMS, type Script, type Word } from '../data/vocab'
+import { ThemeIcon } from '../components/ThemeIcon'
 import { dayKey, estimateLevel, levelsProgress, streak, type ProgressData } from '../lib/progress'
 import type { Settings } from '../lib/settings'
 import type { DailyStats, Deck } from '../lib/storage'
@@ -18,6 +19,7 @@ interface Props {
   onReview: () => void
   onPractice: () => void
   onDictionary: () => void
+  onTheme: (id: string) => void
   onWrite: (hanzi: string) => void
   onOpenSettings: () => void
 }
@@ -38,7 +40,7 @@ function hash(s: string) {
   return h >>> 0
 }
 
-export function HomeView({ words, deck, stats, settings, progress, dueCount, onReview, onPractice, onDictionary, onWrite, onOpenSettings }: Props) {
+export function HomeView({ words, deck, stats, settings, progress, dueCount, onReview, onPractice, onDictionary, onTheme, onWrite, onOpenSettings }: Props) {
   const { system, script } = settings
   const [detail, setDetail] = useState<Word | null>(null)
   const levels = useMemo(() => levelsProgress(words, deck, system), [words, deck, system])
@@ -73,7 +75,9 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
   const hello = greeting(now.getHours())
   const dateLabel = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
   const newLeft = Math.max(0, settings.newPerDay - stats.newSeen)
-  const levelsText = settings.levels.map((l) => `HSK ${levelLabel(system, l)}`).join(', ')
+  const themes = getThemes()
+  const themeOn = settings.theme ? themes.find((t) => t.id === settings.theme) : undefined
+  const levelsText = themeOn ? `Thème ${themeOn.label.toLowerCase()}` : settings.levels.map((l) => `HSK ${levelLabel(system, l)}`).join(', ')
   const currentLabel = est.current ? `HSK ${levelLabel(system, est.current.level)}` : null
 
   return (
@@ -118,7 +122,7 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="font-display text-xl font-semibold">
-                {SYSTEMS[system].label} · {levelsText}
+                {themeOn ? levelsText : `${SYSTEMS[system].label} · ${levelsText}`}
               </p>
               <p className="mt-0.5 text-sm text-muted">
                 {settings.newPerDay} nouveaux mots par jour · écriture {SCRIPT_LABEL[script]}
@@ -167,6 +171,41 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
           </p>
         )}
       </Section>
+
+      {/* Listes par thème */}
+      {themes.length > 0 && (
+        <Section title="Listes par thème" aside="主题">
+          <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+            {themes.map((t) => {
+              const seen = t.words.filter((id) => deck[id]).length
+              const pct = (seen / Math.max(1, t.words.length)) * 100
+              return (
+                <li key={t.id} className="w-36 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => onTheme(t.id)}
+                    className={`flex h-full w-full flex-col rounded-2xl border p-3 text-left active:bg-paper ${settings.theme === t.id ? 'border-accent bg-accent-soft' : 'border-line bg-card'}`}
+                  >
+                    <span className="flex items-center justify-between">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-lune text-accent">
+                        <ThemeIcon name={t.icon} size={19} />
+                      </span>
+                      <span className="han text-sm text-muted">{t.zh}</span>
+                    </span>
+                    <span className="mt-2 text-sm leading-tight font-semibold">{t.label}</span>
+                    <span className="mt-auto pt-2 text-[11px] text-muted">
+                      {seen} / {t.words.length} mots
+                    </span>
+                    <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-line">
+                      <span className="block h-full rounded-full bg-jade" style={{ width: `${pct}%` }} />
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </Section>
+      )}
 
       {/* Mot du jour */}
       {wordOfDay && (

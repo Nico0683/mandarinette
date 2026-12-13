@@ -21,6 +21,22 @@ export interface Word {
   freq: number
   /** Autres lectures (polyphones) */
   alt?: Reading[]
+  /** Thèmes du mot (identifiants de THEMES) */
+  themes?: string[]
+}
+
+export interface Theme {
+  id: string
+  label: string
+  zh: string
+  icon: string
+  words: string[]
+}
+
+let themeList: Theme[] = []
+/** Listes par thème (disponibles une fois le vocabulaire chargé) */
+export function getThemes(): Theme[] {
+  return themeList
 }
 
 export type HskSystem = 'hsk3' | 'hsk2'
@@ -75,13 +91,17 @@ let cache: Promise<Word[]> | null = null
 
 /** Charge le vocabulaire HSK complet (≈ 11 500 mots, ~370 ko gzip). */
 export function loadVocab(): Promise<Word[]> {
-  cache ??= fetch(`${import.meta.env.BASE_URL}data/hsk.json`)
-    .then((r) => {
+  const json = <T,>(path: string) =>
+    fetch(`${import.meta.env.BASE_URL}${path}`).then((r) => {
       if (!r.ok) throw new Error(`HTTP ${r.status}`)
-      return r.json() as Promise<RawWord[]>
+      return r.json() as Promise<T>
     })
-    .then((raw) =>
-      raw.map((r) => ({
+  cache ??= Promise.all([json<RawWord[]>('data/hsk.json'), json<{ themes: Theme[] }>('data/themes.json').catch(() => ({ themes: [] }))])
+    .then(([raw, th]) => {
+      themeList = th.themes
+      const byWord = new Map<string, string[]>()
+      for (const t of th.themes) for (const id of t.words) byWord.set(id, [...(byWord.get(id) ?? []), t.id])
+      return raw.map((r) => ({
         id: r.h,
         hanzi: r.h,
         trad: r.t ?? r.h,
@@ -91,8 +111,9 @@ export function loadVocab(): Promise<Word[]> {
         hsk3: r.n,
         freq: r.q,
         alt: r.x?.map(([pinyin, fr, trad]) => ({ pinyin, fr, trad })),
-      })),
-    )
+        themes: byWord.get(r.h),
+      }))
+    })
     .catch((e) => {
       cache = null
       throw e

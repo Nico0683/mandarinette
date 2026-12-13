@@ -9,10 +9,12 @@ export interface Settings {
   script: Script
   /** Colorer pinyin et caractères selon les tons */
   toneColors: boolean
+  /** Thème à apprendre : les nouvelles cartes viennent de ce thème (tous niveaux) au lieu des niveaux */
+  theme: string | null
 }
 
 const KEY = 'hanzi-fr:settings:v1'
-export const DEFAULT_SETTINGS: Settings = { system: 'hsk3', levels: [1], newPerDay: 10, script: 'both', toneColors: true }
+export const DEFAULT_SETTINGS: Settings = { system: 'hsk3', levels: [1], newPerDay: 10, script: 'both', toneColors: true, theme: null }
 
 export function loadSettings(): Settings {
   try {

@@ -3,9 +3,10 @@ import { pinyin } from 'pinyin-pro'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AudioButton } from '../components/AudioButton'
 import { CharWriter } from '../components/CharWriter'
-import { levelOf, type Word } from '../data/vocab'
+import type { Word } from '../data/vocab'
 import { HAN_RE } from '../lib/pinyin'
 import { searchWords } from '../lib/search'
+import { inScope } from '../lib/queue'
 import type { Settings } from '../lib/settings'
 import type { Deck } from '../lib/storage'
 
@@ -23,9 +24,8 @@ export function WriteView({ words, deck, settings, initialText }: Props) {
       .filter((w) => deck[w.id])
       .sort((a, b) => (deck[b.id].lastReview ?? 0) - (deck[a.id].lastReview ?? 0))
       .slice(0, 40)
-    const levels = new Set(settings.levels)
     const fill = words
-      .filter((w) => !deck[w.id] && levels.has(levelOf(w, settings.system) ?? 0))
+      .filter((w) => !deck[w.id] && inScope(w, settings))
       .sort((a, b) => a.freq - b.freq)
       .slice(0, Math.max(0, 40 - recent.length))
     return [...recent, ...fill]

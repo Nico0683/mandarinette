@@ -2,7 +2,7 @@ import { Settings2 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { BottomNav, type Tab } from './components/BottomNav'
 import { SettingsSheet } from './components/SettingsSheet'
-import { levelLabel, loadVocab, SYSTEMS, type Word } from './data/vocab'
+import { getThemes, levelLabel, loadVocab, SYSTEMS, type Word } from './data/vocab'
 import { buildQueue } from './lib/queue'
 import { hideSplash } from './lib/splash'
 import { ToneColorsContext } from './lib/toneContext'
@@ -28,6 +28,8 @@ const TITLES: Record<Tab, { zh: string; fr: string }> = {
 
 /** « HSK 1 », « HSK 1–3 », « HSK 1, 4 » */
 function levelsBadge(s: Settings): string {
+  const th = s.theme && getThemes().find((t) => t.id === s.theme)
+  if (th) return th.label.split(' ')[0]
   const l = s.levels
   const contiguous = l.every((x, i) => i === 0 || x === l[i - 1] + 1)
   const fmt = (x: number) => levelLabel(s.system, x)
@@ -39,6 +41,7 @@ function levelsBadge(s: Settings): string {
 export default function App() {
   const [tab, setTab] = useState<Tab>('home')
   const [writeText, setWriteText] = useState<string>()
+  const [dictTheme, setDictTheme] = useState<string | null>(null)
   const [words, setWords] = useState<Word[] | null>(null)
   const [error, setError] = useState(false)
   const [settings, setSettings] = useState<Settings>(loadSettings)
@@ -83,7 +86,7 @@ export default function App() {
 
   function changeSettings(s: Settings) {
     // Changer seulement l'écriture affichée ne relance pas la session de révision
-    const onlyScript = s.system === settings.system && s.newPerDay === settings.newPerDay && s.levels.join() === settings.levels.join()
+    const onlyScript = s.system === settings.system && s.newPerDay === settings.newPerDay && s.levels.join() === settings.levels.join() && s.theme === settings.theme
     setSettings(s)
     saveSettings(s)
     if (!onlyScript) setSession((n) => n + 1)
@@ -161,7 +164,14 @@ export default function App() {
                   setWriteText(undefined)
                   setTab('practice')
                 }}
-                onDictionary={() => setTab('dict')}
+                onDictionary={() => {
+                  setDictTheme(null)
+                  setTab('dict')
+                }}
+                onTheme={(id) => {
+                  setDictTheme(id)
+                  setTab('dict')
+                }}
                 onWrite={(h) => {
                   setWriteText(h)
                   setTab('practice')
@@ -193,6 +203,10 @@ export default function App() {
               )}
               {tab === 'dict' && (
                 <DictionaryView
+                  key={dictTheme ?? ''}
+                  initialTheme={dictTheme}
+                  learningTheme={settings.theme}
+                  onLearnTheme={(id) => changeSettings({ ...settings, theme: id })}
                   words={words}
                   deck={deck}
                   system={settings.system}

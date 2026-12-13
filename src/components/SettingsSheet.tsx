@@ -1,7 +1,8 @@
 import { RotateCcw, X } from 'lucide-react'
 import { TONE_CLASS, TONE_LEGEND } from '../lib/tones'
 import { useMemo, useState } from 'react'
-import { levelLabel, levelOf, SYSTEMS, type HskSystem, type Script, type Word } from '../data/vocab'
+import { getThemes, levelLabel, levelOf, SYSTEMS, type HskSystem, type Script, type Word } from '../data/vocab'
+import { ThemeIcon } from './ThemeIcon'
 import type { Settings } from '../lib/settings'
 import type { Deck } from '../lib/storage'
 
@@ -25,6 +26,7 @@ const SCRIPTS: { id: Script; zh: string; label: string }[] = [
 export function SettingsSheet({ words, deck, settings, onChange, onReset, onClose }: Props) {
   const [confirmReset, setConfirmReset] = useState(false)
   const { system } = settings
+  const themeOn = settings.theme ? getThemes().find((t) => t.id === settings.theme) : undefined
 
   const perLevel = useMemo(() => {
     const m = new Map<number, { total: number; seen: number }>()
@@ -40,6 +42,11 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
   }, [words, deck, system])
 
   function toggleLevel(l: number) {
+    if (settings.theme) {
+      // Choisir un niveau quitte le thème en cours
+      onChange({ ...settings, theme: null, levels: [l] })
+      return
+    }
     const has = settings.levels.includes(l)
     const levels = has ? settings.levels.filter((x) => x !== l) : [...settings.levels, l].sort((a, b) => a - b)
     if (levels.length) onChange({ ...settings, levels })
@@ -125,10 +132,22 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
         </Section>
 
         <Section title="Niveaux à apprendre" hint="Les nouvelles cartes viennent de ces niveaux. Les mots déjà vus restent en révision.">
+          {themeOn && (
+            <div className="mb-2 flex items-center gap-3 rounded-2xl border border-accent bg-accent-soft px-3 py-2.5">
+              <ThemeIcon name={themeOn.icon} size={20} className="text-accent" />
+              <span className="min-w-0 flex-1 text-sm">
+                Thème en cours : <b>{themeOn.label}</b>
+                <span className="block text-xs text-muted">Choisissez un niveau pour revenir au programme HSK.</span>
+              </span>
+              <button type="button" onClick={() => onChange({ ...settings, theme: null })} className="rounded-full bg-card px-3 py-1.5 text-xs font-semibold text-accent">
+                Arrêter
+              </button>
+            </div>
+          )}
           <div className="space-y-2">
             {SYSTEMS[system].levels.map((l) => {
               const e = perLevel.get(l) ?? { total: 0, seen: 0 }
-              const on = settings.levels.includes(l)
+              const on = !settings.theme && settings.levels.includes(l)
               return (
                 <button
                   key={l}

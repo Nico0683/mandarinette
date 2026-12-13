@@ -2,9 +2,10 @@ import { Check, ChevronRight, Copy, Search, X } from 'lucide-react'
 import { pinyin } from 'pinyin-pro'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { AudioButton } from '../components/AudioButton'
+import { ThemeIcon } from '../components/ThemeIcon'
 import { WordDetail } from '../components/WordDetail'
 import { Han, Pinyin } from '../components/Tones'
-import { levelLabel, levelOf, mainForm, otherForm, SYSTEMS, wordLevelLabel, type HskSystem, type Script, type Word } from '../data/vocab'
+import { getThemes, levelLabel, levelOf, mainForm, otherForm, SYSTEMS, wordLevelLabel, type HskSystem, type Script, type Theme, type Word } from '../data/vocab'
 import { HAN_RE, normalizeFr, numberedToAccented, stripTones } from '../lib/pinyin'
 import { splitPinyin } from '../lib/tones'
 import { searchWords } from '../lib/search'
@@ -16,6 +17,11 @@ interface Props {
   system: HskSystem
   script: Script
   onWrite: (hanzi: string) => void
+  /** Thème présélectionné (depuis l'accueil) */
+  initialTheme?: string | null
+  /** Thème en cours d'apprentissage */
+  learningTheme: string | null
+  onLearnTheme: (id: string | null) => void
 }
 
 const PAGE = 60
@@ -61,9 +67,12 @@ function initial(w: Word, sort: Sort): string {
   return /[a-z]/.test(c) ? c.toUpperCase() : '#'
 }
 
-export function DictionaryView({ words, deck, system, script, onWrite }: Props) {
+export function DictionaryView({ words, deck, system, script, onWrite, initialTheme = null, learningTheme, onLearnTheme }: Props) {
   const [query, setQuery] = useState('')
   const [level, setLevel] = useState<number | null>(null)
+  const [theme, setTheme] = useState<string | null>(initialTheme)
+  const themes = getThemes()
+  const themeInfo = themes.find((t) => t.id === theme)
   const [open, setOpen] = useState<Word | null>(null)
   const [shown, setShown] = useState(PAGE)
   const [copied, setCopied] = useState(false)
@@ -75,7 +84,7 @@ export function DictionaryView({ words, deck, system, script, onWrite }: Props) 
   const keys = useMemo(() => new Map(words.map((w) => [w.id, { py: pinyinKey(w), fr: frKey(w) }])), [words])
 
   const pool = useMemo(() => {
-    const list = level === null ? words : words.filter((w) => levelOf(w, system) === level)
+    const list = words.filter((w) => (level === null || levelOf(w, system) === level) && (!theme || w.themes?.includes(theme)))
     const byLevel = (a: Word, b: Word) => (levelOf(a, system) ?? 99) - (levelOf(b, system) ?? 99) || a.freq - b.freq
     if (sort === 'level') return [...list].sort(byLevel)
     if (sort === 'fr') return [...list].sort((a, b) => collator.compare(keys.get(a.id)!.fr, keys.get(b.id)!.fr) || a.freq - b.freq)
@@ -84,7 +93,7 @@ export function DictionaryView({ words, deck, system, script, onWrite }: Props) 
       const kb = keys.get(b.id)!.py
       return ka[0] < kb[0] ? -1 : ka[0] > kb[0] ? 1 : ka[1] < kb[1] ? -1 : ka[1] > kb[1] ? 1 : a.freq - b.freq
     })
-  }, [words, level, system, sort, keys])
+  }, [words, level, theme, system, sort, keys])
   const searching = deferred.trim() !== ''
   const sections = !searching && sort !== 'level'
 
@@ -169,6 +178,29 @@ export function DictionaryView({ words, deck, system, script, onWrite }: Props) 
           ))}
         </div>
 
+        {/* Listes par thème */}
+        {themes.length > 0 && (
+          <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
+            {themes.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                aria-pressed={theme === t.id}
+                onClick={() => {
+                  setTheme(theme === t.id ? null : t.id)
+                  setShown(PAGE)
+                }}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium ${
+                  theme === t.id ? 'border-accent bg-accent text-white' : 'border-line bg-card text-muted'
+                }`}
+              >
+                <ThemeIcon name={t.icon} size={15} />
+                {t.label}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* Tri */}
         <div className="flex items-center gap-1.5 text-sm">
           <span className="text-xs text-muted">Trier :</span>
@@ -195,6 +227,9 @@ export function DictionaryView({ words, deck, system, script, onWrite }: Props) 
       </div>
 
       <div className="flex-1 overflow-y-auto px-4 pb-4">
+        {themeInfo && !searching && (
+          <ThemeBanner theme={themeInfo} words={words} deck={deck} learning={learningTheme === themeInfo.id} onLearn={onLearnTheme} />
+        )}
         {results.length ? (
           <>
             <p className="mb-1.5 px-1 text-xs text-muted">
@@ -202,6 +237,7 @@ export function DictionaryView({ words, deck, system, script, onWrite }: Props) 
                 ? `${results.length >= 200 ? '200+' : results.length} résultat${results.length > 1 ? 's' : ''}`
                 : `${results.length.toLocaleString('fr-FR')} mots`}
               {level !== null && ` · HSK ${levelLabel(system, level)}`}
+              {themeInfo && ` · ${themeInfo.label}`}
               {searching && ' · par pertinence'}
             </p>
             <ul className="divide-y divide-line rounded-2xl border border-line bg-card">
@@ -297,5 +333,46 @@ function WordRow({
         <ChevronRight size={18} className={`shrink-0 ${due ? 'text-accent' : 'text-muted'}`} />
       </div>
     </li>
+  )
+}
+
+function ThemeBanner({ theme, words, deck, learning, onLearn }: { theme: Theme; words: Word[]; deck: Deck; learning: boolean; onLearn: (id: string | null) => void }) {
+  const total = theme.words.length
+  const seen = theme.words.filter((id) => deck[id]).length
+  const sample = useMemo(() => {
+    const byId = new Map(words.map((w) => [w.id, w]))
+    return theme.words.slice(0, 6).map((id) => byId.get(id)?.hanzi).filter(Boolean).join(' ')
+  }, [theme, words])
+  return (
+    <div className="animate-pop mb-3 rounded-2xl bg-lune p-4">
+      <div className="flex items-center gap-3">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-card text-accent">
+          <ThemeIcon name={theme.icon} size={22} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-lg leading-tight font-semibold">
+            {theme.label} <span className="han text-sm font-normal text-muted">{theme.zh}</span>
+          </p>
+          <p className="han truncate text-sm text-muted">{sample}…</p>
+        </div>
+      </div>
+      <div className="mt-3 flex items-center justify-between text-xs text-muted">
+        <span>
+          {seen} / {total} mots étudiés
+        </span>
+        <span>{Math.round((seen / Math.max(1, total)) * 100)} %</span>
+      </div>
+      <div className="mt-1 h-2 overflow-hidden rounded-full bg-card">
+        <div className="h-full rounded-full bg-jade" style={{ width: `${(seen / Math.max(1, total)) * 100}%` }} />
+      </div>
+      <button
+        type="button"
+        onClick={() => onLearn(learning ? null : theme.id)}
+        className={`mt-3 w-full rounded-2xl py-3 font-semibold ${learning ? 'border border-ink/15 bg-card text-ink' : 'bg-ink text-white'}`}
+      >
+        {learning ? '✓ Thème en cours · revenir aux niveaux HSK' : 'Apprendre ce thème'}
+      </button>
+      {!learning && <p className="mt-1.5 text-center text-xs text-muted">Les nouvelles cartes de « Réviser » viendront de ce thème, des plus simples aux plus difficiles.</p>}
+    </div>
   )
 }

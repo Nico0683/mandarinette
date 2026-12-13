@@ -1,11 +1,15 @@
-import { ArrowLeft, Brush, Ear, Keyboard, Languages, Mic, PenLine, Shuffle, Sparkles, Trophy, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, Brush, Loader2, Puzzle, Ear, Keyboard, Languages, Mic, PenLine, Shuffle, Sparkles, Trophy, X, type LucideIcon } from 'lucide-react'
 import { Han, Pinyin } from '../components/Tones'
 import { useMemo, useState } from 'react'
 import { Exercise } from '../components/Exercise'
-import { levelLabel, levelOf, mainForm, type Word } from '../data/vocab'
+import { OrderExercise } from '../components/OrderExercise'
+import { pickSentences } from '../lib/sentences'
+import type { Example } from '../lib/examples'
+import { getThemes, levelLabel, levelOf, mainForm, type Word } from '../data/vocab'
 import { shuffle } from '../lib/exercise'
 import { listenSupported } from '../lib/listen'
 import { SKILLS, type ProgressData, type Skill } from '../lib/progress'
+import { inScope } from '../lib/queue'
 import type { Settings } from '../lib/settings'
 import type { Deck } from '../lib/storage'
 import { WriteView } from './WriteView'
@@ -29,6 +33,7 @@ const MODES: { id: Mode; title: string; desc: string; icon: LucideIcon }[] = [
   { id: 'pinyin', title: 'Pinyin au clavier', desc: 'écrire la prononciation', icon: Keyboard },
   { id: 'oral', title: 'Oral', desc: 'prononcer au micro', icon: Mic },
   { id: 'writing', title: 'Écriture', desc: 'tracer de mémoire', icon: PenLine },
+  { id: 'order', title: 'Phrases en ordre', desc: 'remettre les mots', icon: Puzzle },
   { id: 'mix', title: 'Mélange', desc: 'un peu de tout', icon: Shuffle },
 ]
 
@@ -38,6 +43,8 @@ const MIX: Skill[] = ['meaning', 'hanzi', 'tone', 'pinyin', 'writing', 'oral']
 interface Question {
   word: Word
   type: Skill
+  /** Phrase à remettre en ordre (exercice « Phrases ») */
+  example?: Example
 }
 
 export function PracticeView({ words, deck, settings, progress, onResult, writeText }: Props) {
@@ -48,14 +55,35 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
   const { candidates, studied } = useMemo(() => {
     const st = words.filter((w) => deck[w.id]).sort((a, b) => deck[a.id].due - deck[b.id].due)
     if (st.length >= 8) return { candidates: st, studied: true }
-    const levels = new Set(settings.levels)
     const fresh = words
-      .filter((w) => !deck[w.id] && levels.has(levelOf(w, settings.system) ?? 0))
+      .filter((w) => !deck[w.id] && inScope(w, settings))
       .sort((a, b) => (levelOf(a, settings.system) ?? 0) - (levelOf(b, settings.system) ?? 0) || a.freq - b.freq)
     return { candidates: [...st, ...fresh].slice(0, 40), studied: false }
   }, [words, deck, settings])
 
+  const [loading, setLoading] = useState(false)
+  const [noSentences, setNoSentences] = useState(false)
+
+  async function startOrder() {
+    setLoading(true)
+    setNoSentences(false)
+    // Phrases autour des mots étudiés (les plus fragiles d'abord), puis des mots du programme
+    const pool = [...shuffle(candidates.slice(0, 40)), ...candidates.slice(40, 120)]
+    const extra = words.filter((w) => !deck[w.id] && inScope(w, settings)).slice(0, 60)
+    const found = await pickSentences([...pool, ...extra], SESSION)
+    setLoading(false)
+    if (!found.length) {
+      setNoSentences(true)
+      return
+    }
+    setSession({ mode: 'order', questions: found.map(({ word, example }) => ({ word, type: 'order', example })) })
+  }
+
   function start(mode: Mode) {
+    if (mode === 'order') {
+      void startOrder()
+      return
+    }
     // Priorité aux mots les plus fragiles (révision la plus proche), avec un peu de hasard
     const picked = shuffle(candidates.slice(0, Math.max(SESSION * 3, 20))).slice(0, SESSION)
     const types = mode === 'mix' ? MIX.filter((t) => t !== 'oral' || listenSupported) : [mode]
@@ -79,14 +107,21 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
     return <Session key={session.questions.map((q) => q.word.id).join()} {...session} words={words} settings={settings} onResult={onResult} onExit={() => setSession(null)} onRestart={() => start(session.mode)} />
   }
 
-  const lvl = settings.levels.map((l) => levelLabel(settings.system, l)).join(', ')
+  const themeOn = settings.theme ? getThemes().find((t) => t.id === settings.theme) : undefined
+  const lvl = themeOn ? `thème ${themeOn.label.toLowerCase()}` : `HSK ${settings.levels.map((l) => levelLabel(settings.system, l)).join(', ')}`
   return (
     <div className="mx-auto h-full max-w-md overflow-y-auto px-4 pt-3 pb-6">
       <p className="mb-3 text-sm text-muted">
         {studied
           ? `10 questions sur vos ${candidates.length.toLocaleString('fr-FR')} mots étudiés, en commençant par les plus fragiles.`
-          : `10 questions sur les premiers mots du HSK ${lvl}. Étudiez des cartes dans « Réviser » pour des exercices sur vos mots.`}
+          : `10 questions sur les premiers mots du ${lvl}. Étudiez des cartes dans « Réviser » pour des exercices sur vos mots.`}
       </p>
+      {loading && (
+        <p className="mb-3 flex items-center gap-2 rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent">
+          <Loader2 size={16} className="animate-spin" /> Préparation des phrases…
+        </p>
+      )}
+      {noSentences && <p className="mb-3 rounded-2xl bg-vermillon/10 px-4 py-3 text-sm">Phrases indisponibles pour le moment (connexion nécessaire la première fois).</p>}
       <div className="grid grid-cols-2 gap-2.5">
         {MODES.map(({ id, title, desc, icon: Icon }) => {
           const stat = id === 'mix' ? null : progress.skills[id]
@@ -218,6 +253,18 @@ function Session({
         {mode === 'mix' ? `Mélange · ${SKILLS[q.type].label}` : SKILLS[q.type].label}
       </div>
       <div className="min-h-0 flex-1">
+        {q.type === 'order' && q.example ? (
+          <OrderExercise
+            key={i}
+            example={q.example}
+            script={settings.script}
+            onAnswer={(ok) => {
+              setAnswers((a) => [...a, ok])
+              onResult('order', ok)
+            }}
+            onNext={() => setI((n) => n + 1)}
+          />
+        ) : (
         <Exercise
           key={i}
           word={q.word}
@@ -230,6 +277,7 @@ function Session({
           }}
           onNext={() => setI((n) => n + 1)}
         />
+        )}
       </div>
     </div>
   )

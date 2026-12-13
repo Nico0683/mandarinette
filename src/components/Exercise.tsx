@@ -30,6 +30,7 @@ const QUESTION: Record<Skill, string> = {
   pinyin: 'Écrivez le pinyin',
   oral: 'Prononcez ce mot',
   writing: 'Tracez les caractères de mémoire',
+  order: 'Remettez les mots dans l’ordre',
 }
 
 function hanziClass(len: number) {
