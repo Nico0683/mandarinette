@@ -1,4 +1,5 @@
-import { Moon, RotateCcw, Sun, SunMoon, X, type LucideIcon } from 'lucide-react'
+import { Moon, RotateCcw, Share2, Sun, SunMoon, X, type LucideIcon } from 'lucide-react'
+import { shareApp } from '../lib/install'
 import { TONE_CLASS, TONE_LEGEND } from '../lib/tones'
 import { useMemo, useState } from 'react'
 import { getThemes, levelLabel, levelOf, SYSTEMS, type HskSystem, type Script, type Word } from '../data/vocab'
@@ -242,6 +243,10 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
           </button>
         </Section>
 
+        <Section title="Faire découvrir">
+          <ShareButton />
+        </Section>
+
         <Section title="Sources et licences">
           <ul className="space-y-1.5 pb-4 text-xs leading-relaxed text-muted">
             {CREDITS.map(([what, text, url]) => (
@@ -290,5 +295,24 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
       {hint && <p className="mb-2 text-xs text-muted">{hint}</p>}
       {children}
     </section>
+  )
+}
+
+function ShareButton() {
+  const [msg, setMsg] = useState<string | null>(null)
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() =>
+          void shareApp().then((r) => setMsg(r === 'copied' ? 'Lien copié : collez-le où vous voulez.' : r === 'failed' ? 'nico0683.github.io/mandarinette' : null))
+        }
+        className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-line bg-card py-3 font-medium text-accent"
+      >
+        <Share2 size={16} />
+        Partager Mandarinette
+      </button>
+      {msg && <p className="mt-2 text-center text-sm text-muted">{msg}</p>}
+    </>
   )
 }

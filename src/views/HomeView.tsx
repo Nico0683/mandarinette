@@ -2,6 +2,7 @@ import { BookOpen, ChevronRight, Flame, GraduationCap, PenLine, Play, Settings2,
 import { useMemo, useState, type ReactNode } from 'react'
 import { AudioButton } from '../components/AudioButton'
 import { WordDetail } from '../components/WordDetail'
+import { InstallCard } from '../components/InstallCard'
 import { Han, Pinyin } from '../components/Tones'
 import { getThemes, levelLabel, levelOf, mainForm, otherForm, SYSTEMS, type Script, type Word } from '../data/vocab'
 import { ThemeIcon } from '../components/ThemeIcon'
@@ -109,6 +110,7 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
           {dueCount > 0 ? (studied ? 'Reprendre la révision' : 'Commencer à apprendre') : 'Faire un exercice'}
         </button>
       </section>
+      <InstallCard />
 
       {/* Chiffres clés */}
       <div className="mt-3 grid grid-cols-3 gap-2">

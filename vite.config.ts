@@ -32,7 +32,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json}'],
         // ~3 000 fichiers de tracés : mis en cache à la demande plutôt que préchargés
-        globIgnores: ['hanzi-data/**', 'audio/**', 'examples/**'],
+        globIgnores: ['hanzi-data/**', 'audio/**', 'examples/**', 'og.png'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
           {
