@@ -34,7 +34,7 @@ export function MeasureExercise({ word, settings, onAnswer, onNext }: { word: Wo
           <Han text={mainForm(word, settings.script)} p={word.pinyin} />
         </p>
         <p className="text-lg">
-          {yi} {done && m ? <Pinyin p={m.pinyin} han={answer} className="font-semibold" /> : '___'} <Pinyin p={word.pinyin} han={word.hanzi} />
+          {done ? yi : 'yī'} {done && m ? <Pinyin p={m.pinyin} han={answer} className="font-semibold" /> : '___'} <Pinyin p={word.pinyin} han={word.hanzi} />
         </p>
         <p className="text-muted">{word.fr.slice(0, 2).join(', ')}</p>
       </div>

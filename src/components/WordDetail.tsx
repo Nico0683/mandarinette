@@ -1,4 +1,6 @@
-import { ArrowLeft, ExternalLink, PenLine, Volume2, X } from 'lucide-react'
+import { ArrowLeft, ExternalLink, ListPlus, PenLine, Star, Volume2, X } from 'lucide-react'
+import { FAVORITES, toggleWord, useLists } from '../lib/lists'
+import { ListPicker } from './ListPicker'
 import { pinyin as toPinyin } from 'pinyin-pro'
 import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { levelLabel, mainForm, otherForm, wordLevelLabel, type HskSystem, type Script, type Word } from '../data/vocab'
@@ -69,6 +71,9 @@ export function WordDetail({ word, part, words, deck, system, script, onWrite, o
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  const lists = useLists()
+  const [picker, setPicker] = useState(false)
+
   if ('part' in top) {
     return (
       <Shell label={`${top.part} : composant`} title="Composant" canBack onBack={back} onDismiss={dismiss} scroller={scroller}>
@@ -77,6 +82,8 @@ export function WordDetail({ word, part, words, deck, system, script, onWrite, o
     )
   }
   const w = top.word
+  const fav = lists.some((l) => l.id === FAVORITES && l.words.includes(w.id))
+  const inLists = lists.filter((l) => l.id !== FAVORITES && l.words.includes(w.id)).length
 
   const main = mainForm(w, script)
   const other = otherForm(w, script) ?? (script === 'simp' && w.trad !== w.hanzi ? w.trad : null)
@@ -88,7 +95,26 @@ export function WordDetail({ word, part, words, deck, system, script, onWrite, o
   const status = !card ? 'pas encore étudié' : days <= 0 ? 'à réviser' : `prochaine révision dans ${formatInterval(days)}`
 
   return (
-    <Shell label={`${w.hanzi} : fiche du mot`} title={wordLevelLabel(w, system) || 'Hors programme'} canBack={stack.length > 1} onBack={back} onDismiss={dismiss} scroller={scroller}>
+    <Shell label={`${w.hanzi} : fiche du mot`} title={wordLevelLabel(w, system) || 'Hors programme'} canBack={stack.length > 1} onBack={back} onDismiss={dismiss} scroller={scroller}
+      actions={
+        <>
+          <button
+            type="button"
+            aria-label={fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+            aria-pressed={fav}
+            onClick={() => toggleWord(FAVORITES, w.id)}
+            className={`rounded-full p-2 active:bg-line ${fav ? 'text-accent' : ''}`}
+          >
+            <Star size={22} fill={fav ? 'currentColor' : 'none'} />
+          </button>
+          <button type="button" aria-label="Ajouter à une liste" onClick={() => setPicker(true)} className="relative rounded-full p-2 active:bg-line">
+            <ListPlus size={22} />
+            {inLists > 0 && <span className="absolute top-1 right-0.5 h-2.5 w-2.5 rounded-full bg-accent" />}
+          </button>
+        </>
+      }
+    >
+      {picker && <ListPicker wordId={w.id} label={w.hanzi} onClose={() => setPicker(false)} />}
           {/* Caractères en grand, sur une grille de calligraphie */}
           <section className="flex flex-col items-center pt-2 pb-5 text-center">
             <button type="button" onClick={() => speak(w.hanzi)} aria-label={`Écouter ${w.hanzi}`} className="flex flex-wrap justify-center gap-1.5">
@@ -189,6 +215,7 @@ function Shell(props: {
   onBack: () => void
   onDismiss: () => void
   scroller: React.RefObject<HTMLDivElement | null>
+  actions?: React.ReactNode
   children: React.ReactNode
 }) {
   return (
@@ -208,6 +235,7 @@ function Shell(props: {
             <span className="w-10" />
           )}
           <span className="flex-1 text-center text-sm text-muted">{props.title}</span>
+          {props.actions}
           <button type="button" aria-label="Fermer" onClick={props.onDismiss} className="rounded-full p-2 active:bg-line">
             <X size={22} />
           </button>

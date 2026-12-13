@@ -45,7 +45,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('home')
   const [writeText, setWriteText] = useState<string>()
   // Exercice à lancer directement en arrivant sur « Pratiquer » (depuis une page annexe)
-  const [practiceStart, setPracticeStart] = useState<{ mode: string; n: number } | null>(null)
+  const [practiceStart, setPracticeStart] = useState<{ mode: string; n: number; focus?: { name: string; ids: string[] } } | null>(null)
   const [dictTheme, setDictTheme] = useState<string | null>(null)
   const [words, setWords] = useState<Word[] | null>(null)
   const [error, setError] = useState(false)
@@ -194,9 +194,9 @@ export default function App() {
                 progress={progress}
                 dueCount={dueCount}
                 onReview={() => setTab('review')}
-                onPractice={(mode?: string) => {
+                onPractice={(mode?: string, focus?: { name: string; ids: string[] }) => {
                   setWriteText(undefined)
-                  setPracticeStart(mode ? { mode, n: Date.now() } : null)
+                  setPracticeStart(mode ? { mode, n: Date.now(), focus } : null)
                   setTab('practice')
                 }}
                 onDictionary={() => {
@@ -219,6 +219,7 @@ export default function App() {
                 <PracticeView
                   key={`${writeText}|${practiceStart?.n ?? ''}`}
                   autoStart={practiceStart?.mode}
+                  focus={practiceStart?.focus}
                   words={words}
                   deck={deck}
                   settings={settings}

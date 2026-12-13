@@ -5,6 +5,7 @@ import { WordDetail } from '../components/WordDetail'
 import { InstallCard } from '../components/InstallCard'
 import { RadicalsPage } from './RadicalsPage'
 import { ClassifiersPage } from './ClassifiersPage'
+import { ListsPage } from './ListsPage'
 import { Han, Pinyin } from '../components/Tones'
 import { getThemes, levelLabel, levelOf, mainForm, otherForm, SYSTEMS, type Script, type Word } from '../data/vocab'
 import { ThemeIcon } from '../components/ThemeIcon'
@@ -22,7 +23,7 @@ interface Props {
   progress: ProgressData
   dueCount: number
   onReview: () => void
-  onPractice: (mode?: string) => void
+  onPractice: (mode?: string, focus?: { name: string; ids: string[] }) => void
   onDictionary: () => void
   onTheme: (id: string) => void
   onWrite: (hanzi: string) => void
@@ -51,7 +52,7 @@ function hash(s: string) {
 export function HomeView({ words, deck, stats, settings, progress, dueCount, onReview, onPractice, onDictionary, onTheme, onWrite, onOpenSettings, badges, badgeDates, onBadges }: Props) {
   const { system, script } = settings
   const [detail, setDetail] = useState<Word | null>(null)
-  const [annex, setAnnex] = useState<'radicals' | 'classifiers' | null>(null)
+  const [annex, setAnnex] = useState<'radicals' | 'classifiers' | 'lists' | null>(null)
   const levels = useMemo(() => levelsProgress(words, deck, system), [words, deck, system])
   const est = estimateLevel(levels)
   const studied = Object.keys(deck).length
@@ -284,12 +285,24 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
         <div className="space-y-2">
           <Shortcut icon={<Target size={20} />} title="Pratiquer" text="QCM, tons, pinyin, oral et écriture" onClick={() => onPractice()} />
           <Shortcut icon={<BookOpen size={20} />} title="Dictionnaire" text="11 470 mots à chercher" onClick={onDictionary} />
+          <Shortcut icon={<span className="han text-xl">单</span>} title="Mes listes" text="Favoris, difficiles, voyage, cours…" onClick={() => setAnnex('lists')} />
           <Shortcut icon={<span className="han text-xl">部</span>} title="Radicaux" text="Les clés des caractères 部首" onClick={() => setAnnex('radicals')} />
           <Shortcut icon={<span className="han text-xl">量</span>} title="Classificateurs" text="一本书, 一只猫 : compter les choses" onClick={() => setAnnex('classifiers')} />
         </div>
       </Section>
       {annex === 'radicals' && (
         <RadicalsPage words={words} deck={deck} system={system} script={script} onWrite={onWrite} onClose={() => setAnnex(null)} />
+      )}
+      {annex === 'lists' && (
+        <ListsPage
+          words={words}
+          deck={deck}
+          system={system}
+          script={script}
+          onWrite={onWrite}
+          onPractice={(name, ids) => onPractice('menu', { name, ids })}
+          onClose={() => setAnnex(null)}
+        />
       )}
       {annex === 'classifiers' && (
         <ClassifiersPage

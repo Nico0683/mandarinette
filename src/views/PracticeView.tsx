@@ -16,6 +16,7 @@ import { inScope } from '../lib/queue'
 import type { Settings } from '../lib/settings'
 import type { Deck } from '../lib/storage'
 import { WriteView } from './WriteView'
+import { addWords, HARD, useLists } from '../lib/lists'
 
 interface Props {
   words: Word[]
@@ -27,6 +28,8 @@ interface Props {
   writeText?: string
   /** Exercice à lancer en arrivant */
   autoStart?: string
+  /** Liste de mots sur laquelle s'entraîner (Mes listes) */
+  focus?: { name: string; ids: string[] }
 }
 
 type Mode = Skill | 'mix'
@@ -54,19 +57,24 @@ interface Question {
   example?: Example
 }
 
-export function PracticeView({ words, deck, settings, progress, onResult, writeText, autoStart }: Props) {
+export function PracticeView({ words, deck, settings, progress, onResult, writeText, autoStart, focus: focusIn }: Props) {
+  const [focus, setFocus] = useState(focusIn)
   const [session, setSession] = useState<{ mode: Mode; questions: Question[] } | null>(null)
   const [tracing, setTracing] = useState(!!writeText)
 
   // Mots d'entraînement : ceux déjà étudiés, sinon les premiers des niveaux choisis
   const { candidates, studied } = useMemo(() => {
+    if (focus) {
+      const byId = new Map(words.map((w) => [w.id, w]))
+      return { candidates: focus.ids.map((id) => byId.get(id)).filter((w): w is Word => !!w), studied: true }
+    }
     const st = words.filter((w) => deck[w.id]).sort((a, b) => deck[a.id].due - deck[b.id].due)
     if (st.length >= 8) return { candidates: st, studied: true }
     const fresh = words
       .filter((w) => !deck[w.id] && inScope(w, settings))
       .sort((a, b) => (levelOf(a, settings.system) ?? 0) - (levelOf(b, settings.system) ?? 0) || a.freq - b.freq)
     return { candidates: [...st, ...fresh].slice(0, 40), studied: false }
-  }, [words, deck, settings])
+  }, [words, deck, settings, focus])
 
   const [loading, setLoading] = useState(false)
   const [noSentences, setNoSentences] = useState(false)
@@ -76,7 +84,7 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
     setNoSentences(false)
     // Phrases autour des mots étudiés (les plus fragiles d'abord), puis des mots du programme
     const pool = [...shuffle(candidates.slice(0, 40)), ...candidates.slice(40, 120)]
-    const extra = words.filter((w) => !deck[w.id] && inScope(w, settings)).slice(0, 60)
+    const extra = focus ? [] : words.filter((w) => !deck[w.id] && inScope(w, settings)).slice(0, 60)
     const found = await pickSentences([...pool, ...extra], SESSION, kind === 'cloze' ? clozeable : undefined)
     setLoading(false)
     if (!found.length) {
@@ -101,7 +109,11 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
     const studiedNouns = countableNouns(candidates)
     const more = countableNouns(words.filter((w) => !deck[w.id] && inScope(w, settings)).slice(0, 300))
     const common = countableNouns([...words].sort((a, b) => a.freq - b.freq).slice(0, 1500))
-    const pool = [...new Set([...shuffle(studiedNouns.slice(0, 40)), ...shuffle(more.slice(0, 40)), ...shuffle(common)])]
+    const pool = focus ? shuffle(studiedNouns) : [...new Set([...shuffle(studiedNouns.slice(0, 40)), ...shuffle(more.slice(0, 40)), ...shuffle(common)])]
+    if (!pool.length) {
+      setNoSentences(true)
+      return
+    }
     setSession({ mode: 'measure', questions: pool.slice(0, SESSION).map((word) => ({ word, type: 'measure' })) })
   }
 
@@ -148,10 +160,22 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
   return (
     <div className="mx-auto h-full max-w-md overflow-y-auto px-4 pt-3 pb-6">
       <p className="mb-3 text-sm text-muted">
-        {studied
+        {focus
+          ? `Questions sur les ${candidates.length} mots de la liste.`
+          : studied
           ? `10 questions sur vos ${candidates.length.toLocaleString('fr-FR')} mots étudiés, en commençant par les plus fragiles.`
           : `10 questions sur les premiers mots du ${lvl}. Étudiez des cartes dans « Réviser » pour des exercices sur vos mots.`}
       </p>
+      {focus && (
+        <div className="mb-3 flex items-center gap-2 rounded-2xl border border-accent bg-accent-soft px-3 py-2.5 text-sm">
+          <span className="min-w-0 flex-1 truncate">
+            Liste <b>{focus.name}</b>
+          </span>
+          <button type="button" onClick={() => setFocus(undefined)} className="rounded-full bg-card px-3 py-1 text-xs font-semibold text-accent">
+            Tous les mots
+          </button>
+        </div>
+      )}
       {loading && (
         <p className="mb-3 flex items-center gap-2 rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent">
           <Loader2 size={16} className="animate-spin" /> Préparation…
@@ -258,6 +282,7 @@ function Session({
                 </li>
               ))}
             </ul>
+            <AddToHard ids={missed.map((q) => q.word.id)} />
           </div>
         )}
         <div className="mt-6 grid w-full grid-cols-2 gap-2">
@@ -340,5 +365,22 @@ function Session({
         )}
       </div>
     </div>
+  )
+}
+
+/** Ajoute les mots ratés à la liste « Difficiles » */
+function AddToHard({ ids }: { ids: string[] }) {
+  const lists = useLists()
+  const hard = lists.find((l) => l.id === HARD)
+  const done = ids.every((id) => hard?.words.includes(id))
+  return (
+    <button
+      type="button"
+      disabled={done}
+      onClick={() => addWords(HARD, ids)}
+      className="mt-2 w-full rounded-2xl border border-line bg-card py-2.5 text-sm font-medium text-accent disabled:text-muted"
+    >
+      {done ? '✓ Dans la liste « Difficiles »' : 'Ajouter à la liste « Difficiles »'}
+    </button>
   )
 }
