@@ -14,6 +14,10 @@
   --color-vermillon: #c0392b;
   --color-jade: #2e7d5b;
   --color-jade-soft: #e3f1ea;
+  /* Texte posé sur une couleur pleine (boutons encre, orange, jade) */
+  --color-onfill: #ffffff;
+  --color-grid: #f3dcc4;
+  --color-grid-soft: #f7ebdd;
   /* Couleurs des tons (lisibles sur papier et blanc, contraste ≥ 4,5:1) */
   --color-tone1: #8a6100; /* 1er ton : ambre, haut et stable comme la lune */
   --color-tone2: #087474; /* 2e ton : céladon profond, la porcelaine */
@@ -23,6 +27,31 @@
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Fredoka', var(--font-sans);
   --font-han: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Source Han Sans SC', sans-serif;
+}
+
+/* Mode sombre : mêmes rôles, teintes de nuit (encre chaude, papier sombre) */
+html.dark {
+  color-scheme: dark;
+  --color-paper: #1b1916;
+  --color-card: #26231f;
+  --color-ink: #f4ece0;
+  --color-muted: #b3a796;
+  --color-line: #3a352e;
+  --color-accent: #ffa75a;
+  --color-accent-soft: #3d2a17;
+  --color-mandarine: #e07a1a;
+  --color-lune: #3a2f1c;
+  --color-vermillon: #ff8a7a;
+  --color-jade: #5cc79a;
+  --color-jade-soft: #1d3329;
+  --color-onfill: #1b1916;
+  --color-grid: #4a3a2a;
+  --color-grid-soft: #352c22;
+  --color-tone1: #d9a62e;
+  --color-tone2: #3fbcbc;
+  --color-tone3: #b48cf0;
+  --color-tone4: #f2728f;
+  --color-tone5: #a89c8f;
 }
 
 html,
@@ -66,12 +95,12 @@ button {
 
 /* Grille 米字格 derrière la zone d'écriture */
 .mizige {
-  background-color: #fff;
+  background-color: var(--color-card);
   background-image:
-    linear-gradient(to right, transparent calc(50% - 0.5px), #f3dcc4 calc(50% - 0.5px), #f3dcc4 calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    linear-gradient(to bottom, transparent calc(50% - 0.5px), #f3dcc4 calc(50% - 0.5px), #f3dcc4 calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    linear-gradient(45deg, transparent calc(50% - 0.5px), #f7ebdd calc(50% - 0.5px), #f7ebdd calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    linear-gradient(-45deg, transparent calc(50% - 0.5px), #f7ebdd calc(50% - 0.5px), #f7ebdd calc(50% + 0.5px), transparent calc(50% + 0.5px));
+    linear-gradient(to right, transparent calc(50% - 0.5px), var(--color-grid) calc(50% - 0.5px), var(--color-grid) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), var(--color-grid) calc(50% - 0.5px), var(--color-grid) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(45deg, transparent calc(50% - 0.5px), var(--color-grid-soft) calc(50% - 0.5px), var(--color-grid-soft) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(-45deg, transparent calc(50% - 0.5px), var(--color-grid-soft) calc(50% - 0.5px), var(--color-grid-soft) calc(50% + 0.5px), transparent calc(50% + 0.5px));
   touch-action: none;
 }
 
@@ -106,4 +135,32 @@ button {
 }
 .animate-slide-up {
   animation: slide-up 220ms ease-out;
+}
+
+/* Halo tournant derrière un badge fraîchement obtenu */
+@keyframes badge-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.badge-burst {
+  position: relative;
+}
+.badge-burst::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 9999px;
+  background: repeating-conic-gradient(var(--color-lune) 0 12deg, transparent 12deg 24deg);
+  animation: badge-spin 9s linear infinite;
+  z-index: -1;
+  mask: radial-gradient(circle, #000 55%, transparent 72%);
+}
+.badge-burst {
+  isolation: isolate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-burst::before {
+    animation: none;
+  }
 }

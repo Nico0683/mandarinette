@@ -9,6 +9,16 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Mandarinette" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Mode sombre appliqué avant le premier affichage (réglage « Apparence », sinon celui du téléphone)
+      try {
+        var a = (JSON.parse(localStorage.getItem('hanzi-fr:settings:v1') || '{}') || {}).appearance || 'auto'
+        if (a === 'dark' || (a === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark')
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1b1916')
+        }
+      } catch (e) {}
+    </script>
     <title>Mandarinette — le chinois, un quartier à la fois</title>
     <style>
       /* Écran d'ouverture : affiché avant le chargement de l'application, retiré par src/lib/splash.ts */
@@ -24,6 +34,10 @@
         background: radial-gradient(circle at 50% 42%, #ffe3b3 0, #fbf5ec 62%);
         transition: opacity 0.45s ease, transform 0.45s ease;
       }
+      html.dark, html.dark body { background: #1b1916; }
+      html.dark #splash { background: radial-gradient(circle at 50% 42%, #3a2f1c 0, #1b1916 62%); }
+      html.dark #splash .name { filter: brightness(0) invert(0.92) sepia(0.15); }
+      html.dark #splash .tag { color: #b3a796; }
       #splash.hide {
         opacity: 0;
         transform: scale(1.04);

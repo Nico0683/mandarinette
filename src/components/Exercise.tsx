@@ -184,7 +184,7 @@ function PinyinInput({ word, onAnswer }: { word: Word; onAnswer: (ok: boolean, n
             {['ā', 'á', 'ǎ', 'à'][i]}
           </button>
         ))}
-        <button type="submit" className="rounded-xl bg-ink py-2.5 font-semibold text-white">
+        <button type="submit" className="rounded-xl bg-ink py-2.5 font-semibold text-onfill">
           OK
         </button>
       </div>
@@ -226,7 +226,7 @@ function OralInput({ word, done, onAnswer }: { word: Word; done: boolean; onAnsw
             <button type="button" onClick={() => onAnswer(false)} className="rounded-2xl border border-line bg-card py-3.5 font-semibold">
               À retravailler
             </button>
-            <button type="button" onClick={() => onAnswer(true)} className="rounded-2xl bg-jade py-3.5 font-semibold text-white">
+            <button type="button" onClick={() => onAnswer(true)} className="rounded-2xl bg-jade py-3.5 font-semibold text-onfill">
               Je l'ai bien dit
             </button>
           </div>
@@ -254,7 +254,7 @@ function OralInput({ word, done, onAnswer }: { word: Word; done: boolean; onAnsw
           type="button"
           onClick={() => (listening ? handle.current?.stop() : start())}
           aria-label={listening ? 'Arrêter' : 'Parler'}
-          className={`flex h-20 w-20 items-center justify-center rounded-full text-white shadow-lg transition active:scale-95 ${
+          className={`flex h-20 w-20 items-center justify-center rounded-full text-onfill shadow-lg transition active:scale-95 ${
             listening ? 'animate-pulse bg-vermillon' : 'bg-accent'
           }`}
         >
@@ -328,13 +328,13 @@ function Feedback({ word, script, correct, note, onNext }: { word: Word; script:
           <Pinyin p={word.pinyin} han={word.hanzi} className="block font-medium" />
           <div className="truncate text-sm">{word.fr.slice(0, 3).join(', ')}</div>
         </div>
-        <AudioButton text={word.hanzi} size="sm" className="bg-white" />
+        <AudioButton text={word.hanzi} size="sm" className="bg-card" />
       </div>
       <button
         type="button"
         autoFocus
         onClick={onNext}
-        className={`mt-3 w-full rounded-2xl py-3.5 font-semibold text-white ${correct ? 'bg-jade' : 'bg-ink'}`}
+        className={`mt-3 w-full rounded-2xl py-3.5 font-semibold text-onfill ${correct ? 'bg-jade' : 'bg-ink'}`}
       >
         Continuer
       </button>

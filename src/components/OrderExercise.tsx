@@ -79,7 +79,7 @@ export function OrderExercise({
                 setPicked((p) => p.filter((x) => x.key !== c.key))
                 setBank((b) => [...b, c])
               }}
-              className={`${chipCls} border-line bg-white`}
+              className={`${chipCls} border-line bg-card`}
             >
               <Han text={c.text} p={c.p} className="han text-2xl leading-tight" />
               <Pinyin p={c.p} han={c.simp} className="text-xs" />
@@ -146,7 +146,7 @@ export function OrderExercise({
                 type="button"
                 aria-label="Écouter la phrase"
                 onClick={() => speak(example.simp, 0.75)}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-accent active:scale-90"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-card text-accent active:scale-90"
               >
                 <Volume2 size={19} />
               </button>
@@ -156,7 +156,7 @@ export function OrderExercise({
             type="button"
             autoFocus
             onClick={onNext}
-            className={`mt-3 w-full rounded-2xl py-3.5 font-semibold text-white ${result ? 'bg-jade' : 'bg-ink'}`}
+            className={`mt-3 w-full rounded-2xl py-3.5 font-semibold text-onfill ${result ? 'bg-jade' : 'bg-ink'}`}
           >
             Continuer
           </button>

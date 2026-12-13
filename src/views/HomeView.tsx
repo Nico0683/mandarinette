@@ -5,6 +5,8 @@ import { WordDetail } from '../components/WordDetail'
 import { Han, Pinyin } from '../components/Tones'
 import { getThemes, levelLabel, levelOf, mainForm, otherForm, SYSTEMS, type Script, type Word } from '../data/vocab'
 import { ThemeIcon } from '../components/ThemeIcon'
+import { BadgeMedal } from '../components/BadgeMedal'
+import { earned, type Badge } from '../lib/badges'
 import { dayKey, estimateLevel, levelsProgress, streak, type ProgressData } from '../lib/progress'
 import type { Settings } from '../lib/settings'
 import type { DailyStats, Deck } from '../lib/storage'
@@ -22,6 +24,9 @@ interface Props {
   onTheme: (id: string) => void
   onWrite: (hanzi: string) => void
   onOpenSettings: () => void
+  badges: Badge[]
+  badgeDates: Record<string, number>
+  onBadges: () => void
 }
 
 const SCRIPT_LABEL: Record<Script, string> = { simp: 'simplifiée 简', trad: 'traditionnelle 繁', both: 'simplifiée et traditionnelle 简繁' }
@@ -40,7 +45,7 @@ function hash(s: string) {
   return h >>> 0
 }
 
-export function HomeView({ words, deck, stats, settings, progress, dueCount, onReview, onPractice, onDictionary, onTheme, onWrite, onOpenSettings }: Props) {
+export function HomeView({ words, deck, stats, settings, progress, dueCount, onReview, onPractice, onDictionary, onTheme, onWrite, onOpenSettings, badges, badgeDates, onBadges }: Props) {
   const { system, script } = settings
   const [detail, setDetail] = useState<Word | null>(null)
   const levels = useMemo(() => levelsProgress(words, deck, system), [words, deck, system])
@@ -98,7 +103,7 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
         <button
           type="button"
           onClick={dueCount > 0 ? onReview : onPractice}
-          className="relative mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-ink py-3.5 font-semibold text-white transition active:scale-[0.98]"
+          className="relative mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-ink py-3.5 font-semibold text-onfill transition active:scale-[0.98]"
         >
           <Play size={18} fill="currentColor" />
           {dueCount > 0 ? (studied ? 'Reprendre la révision' : 'Commencer à apprendre') : 'Faire un exercice'}
@@ -149,6 +154,38 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
           )}
         </button>
       </Section>
+
+      {/* Badges */}
+      {badges.length > 0 && (
+        <Section title="Mes badges" aside={<span>{badges.filter(earned).length} / {badges.length}</span>}>
+          <button type="button" onClick={onBadges} className="flex w-full items-center gap-3 rounded-2xl border border-line bg-card p-3 text-left active:bg-paper">
+            {(() => {
+              const got = badges.filter(earned).sort((a, b) => (badgeDates[b.id] ?? 0) - (badgeDates[a.id] ?? 0) || b.tier - a.tier)
+              const next = badges
+                .filter((b) => !earned(b) && b.group !== 'Thèmes')
+                .sort((a, b) => b.value / b.target - a.value / a.target)[0]
+              return (
+                <>
+                  <span className="flex -space-x-3">
+                    {got.length
+                      ? got.slice(0, 3).map((b) => <BadgeMedal key={b.id} badge={b} earned size={44} />)
+                      : next && <BadgeMedal badge={next} earned={false} size={44} />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">{got.length ? `Dernier : ${got[0].title}` : 'Aucun badge pour l’instant'}</span>
+                    {next && (
+                      <span className="block truncate text-xs text-muted">
+                        Prochain : {next.title} · {next.group === 'Niveaux HSK' ? `${next.value} %` : `${next.value.toLocaleString('fr-FR')} / ${next.target.toLocaleString('fr-FR')}`}
+                      </span>
+                    )}
+                  </span>
+                  <ChevronRight size={18} className="shrink-0 text-muted" />
+                </>
+              )
+            })()}
+          </button>
+        </Section>
+      )}
 
       {/* Derniers mots */}
       <Section title="Derniers mots appris" aside={recent.length ? <span>{studied} au total</span> : undefined}>

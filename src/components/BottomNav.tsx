@@ -37,7 +37,7 @@ export function BottomNav({ tab, onChange, badge = 0 }: Props) {
                 </span>
                 {label}
                 {id === 'review' && badge > 0 && (
-                  <span className="absolute top-1.5 left-1/2 ml-3 min-w-5 rounded-full bg-accent px-1.5 text-[11px] leading-5 font-semibold text-white">
+                  <span className="absolute top-1.5 left-1/2 ml-3 min-w-5 rounded-full bg-accent px-1.5 text-[11px] leading-5 font-semibold text-onfill">
                     {badge}
                   </span>
                 )}

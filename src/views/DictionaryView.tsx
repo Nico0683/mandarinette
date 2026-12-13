@@ -147,12 +147,12 @@ export function DictionaryView({ words, deck, system, script, onWrite, initialTh
               </div>
               <div className="text-xl font-medium break-words text-accent">{conversion}</div>
             </div>
-            {hasHan && <AudioButton text={query} size="sm" className="bg-white" />}
+            {hasHan && <AudioButton text={query} size="sm" className="bg-card" />}
             <button
               type="button"
               onClick={copy}
               aria-label="Copier"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-accent"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-card text-accent"
             >
               {copied ? <Check size={18} /> : <Copy size={18} />}
             </button>
@@ -170,7 +170,7 @@ export function DictionaryView({ words, deck, system, script, onWrite, initialTh
                 setShown(PAGE)
               }}
               className={`shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium ${
-                level === l ? 'border-ink bg-ink text-white' : 'border-line bg-card text-muted'
+                level === l ? 'border-ink bg-ink text-onfill' : 'border-line bg-card text-muted'
               }`}
             >
               {l === null ? 'Tous' : `HSK ${levelLabel(system, l)}`}
@@ -191,7 +191,7 @@ export function DictionaryView({ words, deck, system, script, onWrite, initialTh
                   setShown(PAGE)
                 }}
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium ${
-                  theme === t.id ? 'border-accent bg-accent text-white' : 'border-line bg-card text-muted'
+                  theme === t.id ? 'border-accent bg-accent text-onfill' : 'border-line bg-card text-muted'
                 }`}
               >
                 <ThemeIcon name={t.icon} size={15} />
@@ -368,7 +368,7 @@ function ThemeBanner({ theme, words, deck, learning, onLearn }: { theme: Theme; 
       <button
         type="button"
         onClick={() => onLearn(learning ? null : theme.id)}
-        className={`mt-3 w-full rounded-2xl py-3 font-semibold ${learning ? 'border border-ink/15 bg-card text-ink' : 'bg-ink text-white'}`}
+        className={`mt-3 w-full rounded-2xl py-3 font-semibold ${learning ? 'border border-ink/15 bg-card text-ink' : 'bg-ink text-onfill'}`}
       >
         {learning ? '✓ Thème en cours · revenir aux niveaux HSK' : 'Apprendre ce thème'}
       </button>

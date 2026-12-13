@@ -1,9 +1,9 @@
-import { RotateCcw, X } from 'lucide-react'
+import { Moon, RotateCcw, Sun, SunMoon, X, type LucideIcon } from 'lucide-react'
 import { TONE_CLASS, TONE_LEGEND } from '../lib/tones'
 import { useMemo, useState } from 'react'
 import { getThemes, levelLabel, levelOf, SYSTEMS, type HskSystem, type Script, type Word } from '../data/vocab'
 import { ThemeIcon } from './ThemeIcon'
-import type { Settings } from '../lib/settings'
+import type { Appearance, Settings } from '../lib/settings'
 import type { Deck } from '../lib/storage'
 
 interface Props {
@@ -16,6 +16,12 @@ interface Props {
 }
 
 const NEW_PER_DAY = [5, 10, 20, 30]
+
+const APPEARANCES: { id: Appearance; label: string; icon: LucideIcon }[] = [
+  { id: 'auto', label: 'Comme le téléphone', icon: SunMoon },
+  { id: 'light', label: 'Clair', icon: Sun },
+  { id: 'dark', label: 'Sombre', icon: Moon },
+]
 
 const SCRIPTS: { id: Script; zh: string; label: string }[] = [
   { id: 'simp', zh: '简', label: 'Simplifié' },
@@ -57,7 +63,7 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end bg-ink/40" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex flex-col justify-end bg-black/50" onClick={onClose}>
       <div
         role="dialog"
         aria-label="Réglages"
@@ -108,6 +114,25 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
           </div>
         </Section>
 
+        <Section title="Apparence">
+          <div className="grid grid-cols-3 gap-2">
+            {APPEARANCES.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={settings.appearance === id}
+                onClick={() => onChange({ ...settings, appearance: id })}
+                className={`flex flex-col items-center gap-1 rounded-2xl border px-2 py-2.5 text-xs transition ${
+                  settings.appearance === id ? 'border-accent bg-accent-soft text-accent' : 'border-line bg-card'
+                }`}
+              >
+                <Icon size={20} />
+                {label}
+              </button>
+            ))}
+          </div>
+        </Section>
+
         <Section title="Couleurs des tons" hint="Pinyin et caractères prennent la couleur de leur ton. Masquées pendant les exercices sur les tons.">
           <button
             type="button"
@@ -126,7 +151,7 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
               ))}
             </span>
             <span className={`relative h-7 w-12 shrink-0 rounded-full transition ${settings.toneColors ? 'bg-jade' : 'bg-line'}`}>
-              <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${settings.toneColors ? 'left-6' : 'left-1'}`} />
+              <span className={`absolute top-1 h-5 w-5 rounded-full bg-card shadow transition-all ${settings.toneColors ? 'left-6' : 'left-1'}`} />
             </span>
           </button>
         </Section>
@@ -160,7 +185,7 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
                 >
                   <span
                     className={`flex h-10 w-14 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${
-                      on ? 'bg-accent text-white' : 'bg-paper text-muted'
+                      on ? 'bg-accent text-onfill' : 'bg-paper text-muted'
                     }`}
                   >
                     {levelLabel(system, l)}
@@ -190,7 +215,7 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
                 type="button"
                 onClick={() => onChange({ ...settings, newPerDay: n })}
                 className={`rounded-xl border py-2.5 font-semibold ${
-                  settings.newPerDay === n ? 'border-accent bg-accent text-white' : 'border-line bg-card'
+                  settings.newPerDay === n ? 'border-accent bg-accent text-onfill' : 'border-line bg-card'
                 }`}
               >
                 {n}
@@ -209,7 +234,7 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
               } else setConfirmReset(true)
             }}
             className={`inline-flex w-full items-center justify-center gap-2 rounded-2xl border py-3 font-medium ${
-              confirmReset ? 'border-accent bg-accent text-white' : 'border-line bg-card text-accent'
+              confirmReset ? 'border-accent bg-accent text-onfill' : 'border-line bg-card text-accent'
             }`}
           >
             <RotateCcw size={16} />

@@ -72,16 +72,19 @@ export function CharWriter({ char, size, onComplete, exercise = false }: Props) 
     el.current.innerHTML = ''
     setStatus('loading')
     setStrokes({ done: 0, total: 0 })
+    // Couleurs de la charte, en clair comme en sombre
+    const css = getComputedStyle(document.documentElement)
+    const v = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback
     const w = HanziWriter.create(el.current, char, {
       width: size,
       height: size,
       padding: Math.round(size * 0.06),
       showCharacter: false,
       showOutline,
-      strokeColor: '#1f1b16',
-      outlineColor: '#eadfd0',
-      highlightColor: '#2f7d62',
-      drawingColor: '#b9520b',
+      strokeColor: v('--color-ink', '#1f1b16'),
+      outlineColor: v('--color-grid', '#eadfd0'),
+      highlightColor: v('--color-jade', '#2f7d62'),
+      drawingColor: v('--color-accent', '#b9520b'),
       drawingWidth: Math.max(14, Math.round(size / 18)),
       strokeAnimationSpeed: 1.2,
       delayBetweenStrokes: 220,
@@ -138,7 +141,7 @@ export function CharWriter({ char, size, onComplete, exercise = false }: Props) 
           </div>
         )}
         {status === 'done' && (
-          <div className="animate-pop absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-jade px-4 py-1.5 text-sm font-semibold text-white shadow">
+          <div className="animate-pop absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-jade px-4 py-1.5 text-sm font-semibold text-onfill shadow">
             {mistakes === 0 ? 'Parfait ! 完美' : `Terminé · ${mistakes} erreur${mistakes > 1 ? 's' : ''}`}
           </div>
         )}
@@ -183,7 +186,7 @@ function ToolButton({
       type="button"
       onClick={onClick}
       className={`flex flex-col items-center gap-1 rounded-2xl py-2.5 text-xs font-medium transition active:scale-95 ${
-        primary ? 'bg-ink text-white' : 'border border-line bg-card text-ink'
+        primary ? 'bg-ink text-onfill' : 'border border-line bg-card text-ink'
       }`}
     >
       {icon}

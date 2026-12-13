@@ -11,10 +11,14 @@ export interface Settings {
   toneColors: boolean
   /** Thème à apprendre : les nouvelles cartes viennent de ce thème (tous niveaux) au lieu des niveaux */
   theme: string | null
+  /** Apparence : suit le téléphone, ou forcée en clair / sombre */
+  appearance: Appearance
 }
 
+export type Appearance = 'auto' | 'light' | 'dark'
+
 const KEY = 'hanzi-fr:settings:v1'
-export const DEFAULT_SETTINGS: Settings = { system: 'hsk3', levels: [1], newPerDay: 10, script: 'both', toneColors: true, theme: null }
+export const DEFAULT_SETTINGS: Settings = { system: 'hsk3', levels: [1], newPerDay: 10, script: 'both', toneColors: true, theme: null, appearance: 'auto' }
 
 export function loadSettings(): Settings {
   try {

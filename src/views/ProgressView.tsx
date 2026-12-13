@@ -3,6 +3,8 @@ import { useMemo } from 'react'
 import { levelLabel, SYSTEMS, type Word } from '../data/vocab'
 import { estimateLevel, lastDays, levelsProgress, SKILLS, streak, type ProgressData, type Skill } from '../lib/progress'
 import type { Settings } from '../lib/settings'
+import { earned, type Badge } from '../lib/badges'
+import { BadgeList } from '../components/BadgeList'
 import type { Deck, DailyStats } from '../lib/storage'
 
 interface Props {
@@ -12,11 +14,13 @@ interface Props {
   settings: Settings
   progress: ProgressData
   onOpenSettings: () => void
+  badges: Badge[]
+  badgeDates: Record<string, number>
 }
 
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
 
-export function ProgressView({ words, deck, stats, settings, progress, onOpenSettings }: Props) {
+export function ProgressView({ words, deck, stats, settings, progress, onOpenSettings, badges, badgeDates }: Props) {
   const { system } = settings
   const levels = useMemo(() => levelsProgress(words, deck, system), [words, deck, system])
   const est = estimateLevel(levels)
@@ -42,7 +46,7 @@ export function ProgressView({ words, deck, stats, settings, progress, onOpenSet
             <p className="mt-1 max-w-[70%] text-sm">
               En route vers le {currentLabel} : {Math.round(est.ratio * 100)} %
             </p>
-            <div className="mt-2 h-3 max-w-[70%] overflow-hidden rounded-full bg-white/50">
+            <div className="mt-2 h-3 max-w-[70%] overflow-hidden rounded-full bg-card/60">
               <div className="h-full rounded-full bg-ink" style={{ width: `${Math.max(2, est.ratio * 100)}%` }} />
             </div>
           </>
@@ -126,6 +130,11 @@ export function ProgressView({ words, deck, stats, settings, progress, onOpenSet
             )
           })}
         </div>
+      </Section>
+
+      {/* Badges */}
+      <Section title="Badges" aside={`${badges.filter(earned).length} / ${badges.length} obtenus`}>
+        <BadgeList badges={badges} dates={badgeDates} />
       </Section>
 
       <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-xs text-muted">

@@ -132,15 +132,15 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
               type="button"
               onClick={() => start(id)}
               className={`flex flex-col items-start gap-2 rounded-3xl border p-4 text-left transition active:scale-[0.98] ${
-                id === 'mix' ? 'border-accent bg-accent text-white' : 'border-line bg-card'
+                id === 'mix' ? 'border-accent bg-accent text-onfill' : 'border-line bg-card'
               }`}
             >
-              <span className={`flex h-10 w-10 items-center justify-center rounded-2xl ${id === 'mix' ? 'bg-white/20' : 'bg-accent-soft text-accent'}`}>
+              <span className={`flex h-10 w-10 items-center justify-center rounded-2xl ${id === 'mix' ? 'bg-onfill/20' : 'bg-accent-soft text-accent'}`}>
                 <Icon size={22} />
               </span>
               <span>
                 <span className="block font-display text-[17px] leading-tight font-semibold">{title}</span>
-                <span className={`block text-xs ${id === 'mix' ? 'text-white/85' : 'text-muted'}`}>{desc}</span>
+                <span className={`block text-xs ${id === 'mix' ? 'text-onfill/85' : 'text-muted'}`}>{desc}</span>
               </span>
               {id === 'oral' && !listenSupported && <span className="text-[11px] text-muted">micro indisponible ici : auto-évaluation</span>}
               {rate !== null && (
@@ -228,7 +228,7 @@ function Session({
           <button type="button" onClick={onExit} className="rounded-2xl border border-line bg-card py-3.5 font-semibold">
             Exercices
           </button>
-          <button type="button" onClick={onRestart} className="rounded-2xl bg-ink py-3.5 font-semibold text-white">
+          <button type="button" onClick={onRestart} className="rounded-2xl bg-ink py-3.5 font-semibold text-onfill">
             Encore 10
           </button>
         </div>

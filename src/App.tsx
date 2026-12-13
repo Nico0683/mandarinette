@@ -5,6 +5,9 @@ import { SettingsSheet } from './components/SettingsSheet'
 import { getThemes, levelLabel, loadVocab, SYSTEMS, type Word } from './data/vocab'
 import { buildQueue } from './lib/queue'
 import { hideSplash } from './lib/splash'
+import { watchAppearance } from './lib/appearance'
+import { computeBadges, earned, loadEarned, saveEarned, type Badge } from './lib/badges'
+import { BadgeCelebration } from './components/BadgeCelebration'
 import { ToneColorsContext } from './lib/toneContext'
 import { loadProgress, recordActivity, saveProgress, type ProgressData, type Skill } from './lib/progress'
 import { loadSettings, saveSettings, type Settings } from './lib/settings'
@@ -66,6 +69,32 @@ export default function App() {
     [grade, track],
   )
 
+  useEffect(() => watchAppearance(settings.appearance), [settings.appearance])
+
+  // Badges : on note la date d'obtention et on fête les nouveaux
+  const badges = useMemo(() => (words ? computeBadges(words, deck, progress, settings.system) : []), [words, deck, progress, settings.system])
+  const [badgeDates, setBadgeDates] = useState<Record<string, number>>(loadEarned)
+  const [celebrate, setCelebrate] = useState<{ badge: Badge; more: number } | null>(null)
+  useEffect(() => {
+    if (!badges.length) return
+    const fresh = badges.filter((b) => earned(b) && !badgeDates[b.id])
+    if (!fresh.length) return
+    const first = Object.keys(badgeDates).length === 0 && !localStorage.getItem('hanzi-fr:badges:init')
+    const now = Date.now()
+    const next = { ...badgeDates }
+    for (const b of fresh) next[b.id] = now
+    saveEarned(next)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- mémorise les badges qui viennent d'être obtenus
+    setBadgeDates(next)
+    try {
+      localStorage.setItem('hanzi-fr:badges:init', '1')
+    } catch {
+      /* stockage indisponible */
+    }
+    // Pas de fête pour les badges déjà acquis avant l'arrivée des badges
+    if (!first) setCelebrate({ badge: [...fresh].sort((a, b) => b.tier - a.tier)[0], more: fresh.length - 1 })
+  }, [badges, badgeDates])
+
   const fetchVocab = useCallback(() => loadVocab().then(setWords, () => setError(true)), [])
   useEffect(() => {
     void fetchVocab()
@@ -119,7 +148,7 @@ export default function App() {
             {error ? (
               <>
                 <p>Impossible de charger le vocabulaire.</p>
-                <button type="button" onClick={load} className="rounded-full bg-ink px-5 py-2.5 font-medium text-white">
+                <button type="button" onClick={load} className="rounded-full bg-ink px-5 py-2.5 font-medium text-onfill">
                   Réessayer
                 </button>
               </>
@@ -153,6 +182,9 @@ export default function App() {
             </div>
             {tab === 'home' && (
               <HomeView
+                badges={badges}
+                badgeDates={badgeDates}
+                onBadges={() => setTab('progress')}
                 words={words}
                 deck={deck}
                 stats={stats}
@@ -193,6 +225,8 @@ export default function App() {
               )}
               {tab === 'progress' && (
                 <ProgressView
+                  badges={badges}
+                  badgeDates={badgeDates}
                   words={words}
                   deck={deck}
                   stats={stats}
@@ -221,6 +255,18 @@ export default function App() {
           </>
         )}
       </main>
+
+      {celebrate && (
+        <BadgeCelebration
+          badge={celebrate.badge}
+          more={celebrate.more}
+          onClose={() => setCelebrate(null)}
+          onSee={() => {
+            setCelebrate(null)
+            setTab('progress')
+          }}
+        />
+      )}
 
       <BottomNav
         tab={tab}

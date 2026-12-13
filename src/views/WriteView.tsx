@@ -108,7 +108,7 @@ export function WriteView({ words, deck, settings, initialText }: Props) {
             enterKeyHint="go"
             className="han h-11 min-w-0 flex-1 rounded-full border border-line bg-card px-4 outline-none focus:border-accent"
           />
-          <button type="submit" className="h-11 rounded-full bg-ink px-4 font-medium text-white">
+          <button type="submit" className="h-11 rounded-full bg-ink px-4 font-medium text-onfill">
             Tracer
           </button>
           <button
@@ -140,7 +140,7 @@ export function WriteView({ words, deck, settings, initialText }: Props) {
                 onClick={() => select(h)}
                 aria-label={h}
                 className={`han h-11 shrink-0 rounded-full border px-3.5 text-lg transition ${
-                  active ? 'border-accent bg-accent text-white' : 'border-line bg-card'
+                  active ? 'border-accent bg-accent text-onfill' : 'border-line bg-card'
                 }`}
               >
                 {settings.script === 'trad' ? (byHanzi.get(h)?.trad ?? h) : h}
@@ -169,7 +169,7 @@ export function WriteView({ words, deck, settings, initialText }: Props) {
                     setForm(f)
                     setCharIdx(0)
                   }}
-                  className={`han h-10 w-9 text-base ${form === f ? 'bg-ink text-white' : 'bg-card text-muted'}`}
+                  className={`han h-10 w-9 text-base ${form === f ? 'bg-ink text-onfill' : 'bg-card text-muted'}`}
                 >
                   {f === 'simp' ? '简' : '繁'}
                 </button>

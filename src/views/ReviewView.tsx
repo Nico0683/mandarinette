@@ -27,10 +27,10 @@ const DIR_KEY = 'hanzi-fr:direction'
 const MODE_KEY = 'hanzi-fr:review-mode'
 
 const GRADES: { grade: Grade; label: string; cls: string }[] = [
-  { grade: 1, label: 'À revoir', cls: 'bg-vermillon text-white' },
-  { grade: 3, label: 'Difficile', cls: 'bg-accent text-white' },
-  { grade: 4, label: 'Bien', cls: 'bg-jade text-white' },
-  { grade: 5, label: 'Facile', cls: 'bg-ink text-white' },
+  { grade: 1, label: 'À revoir', cls: 'bg-vermillon text-onfill' },
+  { grade: 3, label: 'Difficile', cls: 'bg-accent text-onfill' },
+  { grade: 4, label: 'Bien', cls: 'bg-jade text-onfill' },
+  { grade: 5, label: 'Facile', cls: 'bg-ink text-onfill' },
 ]
 
 /** Taille des caractères selon la longueur du mot (les chengyu ont 4 caractères ou plus). */
@@ -127,7 +127,7 @@ export function ReviewView({ words, deck, stats, settings, onGrade, onSkill, onO
         <button
           type="button"
           onClick={() => setQueue(aheadQueue(words, deck, settings))}
-          className="w-full max-w-xs rounded-2xl bg-ink py-4 font-semibold text-white active:scale-[0.98]"
+          className="w-full max-w-xs rounded-2xl bg-ink py-4 font-semibold text-onfill active:scale-[0.98]"
         >
           Continuer (10 cartes de plus)
         </button>
@@ -166,7 +166,7 @@ export function ReviewView({ words, deck, stats, settings, onGrade, onSkill, onO
                   setMode(m)
                   setRevealed(false)
                 }}
-                className={`px-3 py-2 ${mode === m ? 'bg-ink text-white' : 'text-muted'}`}
+                className={`px-3 py-2 ${mode === m ? 'bg-ink text-onfill' : 'text-muted'}`}
               >
                 {m === 'cards' ? 'Cartes' : 'QCM'}
               </button>
@@ -224,7 +224,7 @@ export function ReviewView({ words, deck, stats, settings, onGrade, onSkill, onO
             className="animate-pop relative mt-4 flex min-h-0 flex-1 flex-col items-center justify-center gap-4 overflow-y-auto rounded-3xl border border-line bg-card px-5 py-14 text-center shadow-sm"
           >
             <span className="absolute top-4 left-4 flex gap-1.5 text-xs">
-              {isNew && <span className="rounded-full bg-accent px-2.5 py-0.5 font-semibold text-white">Nouveau</span>}
+              {isNew && <span className="rounded-full bg-accent px-2.5 py-0.5 font-semibold text-onfill">Nouveau</span>}
               <span className="rounded-full bg-paper px-2.5 py-0.5 text-muted">{wordLevelLabel(current, settings.system)}</span>
             </span>
             {direction === 'zh-fr' && <AudioButton text={current.hanzi} size="md" className="absolute top-3 right-3" />}
@@ -281,7 +281,7 @@ export function ReviewView({ words, deck, stats, settings, onGrade, onSkill, onO
               <button
                 type="button"
                 onClick={reveal}
-                className="h-full w-full rounded-2xl bg-ink text-lg font-semibold text-white transition active:scale-[0.98]"
+                className="h-full w-full rounded-2xl bg-ink text-lg font-semibold text-onfill transition active:scale-[0.98]"
               >
                 Afficher la réponse
               </button>

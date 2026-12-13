@@ -84,7 +84,7 @@ export function WordDetail({ word, words, deck, system, script, onWrite, onClose
   const status = !card ? 'pas encore étudié' : days <= 0 ? 'à réviser' : `prochaine révision dans ${formatInterval(days)}`
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-center bg-ink/40" onClick={dismiss}>
+    <div className="fixed inset-0 z-50 flex justify-center bg-black/50" onClick={dismiss}>
       <div
         role="dialog"
         aria-label={`${w.hanzi} : fiche du mot`}
@@ -186,7 +186,7 @@ export function WordDetail({ word, words, deck, system, script, onWrite, onClose
                 closing.current = true
                 onWrite(w.hanzi)
               }}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 font-medium text-white"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 font-medium text-onfill"
             >
               <PenLine size={16} /> Écrire
             </button>
