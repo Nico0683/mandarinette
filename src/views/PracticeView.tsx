@@ -1,4 +1,4 @@
-import { ArrowLeft, Brush, Loader2, Puzzle, Ear, Ruler, BookText, Keyboard, Languages, Mic, PenLine, Shuffle, Sparkles, TextCursorInput, Trophy, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, Brush, Loader2, Shuffle, Trophy, X, type LucideIcon } from 'lucide-react'
 import { Han, Pinyin } from '../components/Tones'
 import { useEffect, useMemo, useState } from 'react'
 import { Exercise } from '../components/Exercise'
@@ -10,14 +10,15 @@ import { loadGrammar, mixedQuiz, type GrammarQuestion } from '../lib/grammar'
 import { Quiz } from './GrammarView'
 import { clozeable, pickSentences } from '../lib/sentences'
 import type { Example } from '../lib/examples'
-import { getThemes, levelLabel, levelOf, mainForm, type Word } from '../data/vocab'
-import { shuffle } from '../lib/exercise'
+import { getThemes, levelLabel, mainForm, type Word } from '../data/vocab'
+import { shuffle } from '../lib/shuffle'
 import { recordSupported } from '../lib/record'
 import { SKILLS, type ProgressData, type Skill } from '../lib/progress'
 import { inScope } from '../lib/queue'
 import type { Settings } from '../lib/settings'
 import type { Deck } from '../lib/storage'
 import { WriteView } from './WriteView'
+import { FAMILIES, MODES, practiceWords, type Mode } from '../lib/modes'
 import { addWords, HARD, useLists } from '../lib/lists'
 
 interface Props {
@@ -34,26 +35,11 @@ interface Props {
   focus?: { name: string; ids: string[] }
 }
 
-type Mode = Skill | 'mix'
-
-const MODES: { id: Mode; title: string; desc: string; icon: LucideIcon }[] = [
-  { id: 'meaning', title: 'QCM · Sens', desc: '汉字 → français', icon: Languages },
-  { id: 'hanzi', title: 'QCM · Caractères', desc: 'français → 汉字', icon: Sparkles },
-  { id: 'tone', title: 'QCM · Tons', desc: 'trouver le bon pinyin', icon: Ear },
-  { id: 'pinyin', title: 'Pinyin au clavier', desc: 'écrire la prononciation', icon: Keyboard },
-  { id: 'oral', title: 'Oral', desc: 'prononcer au micro', icon: Mic },
-  { id: 'writing', title: 'Écriture', desc: 'tracer de mémoire', icon: PenLine },
-  { id: 'order', title: 'Phrases en ordre', desc: 'remettre les mots', icon: Puzzle },
-  { id: 'cloze', title: 'Phrases à trous', desc: 'trouver le mot manquant', icon: TextCursorInput },
-  { id: 'measure', title: 'Classificateurs', desc: '一本书, 一只猫…', icon: Ruler },
-  { id: 'grammar', title: 'Grammaire', desc: '了, 把, 比, 是…的…', icon: BookText },
-  { id: 'mix', title: 'Mélange', desc: 'un peu de tout', icon: Shuffle },
-]
 
 const SESSION = 10
 const MIX: Skill[] = ['meaning', 'hanzi', 'tone', 'pinyin', 'writing', 'oral']
 
-interface Question {
+export interface Question {
   word: Word
   type: Skill
   /** Phrase à remettre en ordre (exercice « Phrases ») */
@@ -66,18 +52,7 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
   const [tracing, setTracing] = useState(!!writeText)
 
   // Mots d'entraînement : ceux déjà étudiés, sinon les premiers des niveaux choisis
-  const { candidates, studied } = useMemo(() => {
-    if (focus) {
-      const byId = new Map(words.map((w) => [w.id, w]))
-      return { candidates: focus.ids.map((id) => byId.get(id)).filter((w): w is Word => !!w), studied: true }
-    }
-    const st = words.filter((w) => deck[w.id]).sort((a, b) => deck[a.id].due - deck[b.id].due)
-    if (st.length >= 8) return { candidates: st, studied: true }
-    const fresh = words
-      .filter((w) => !deck[w.id] && inScope(w, settings))
-      .sort((a, b) => (levelOf(a, settings.system) ?? 0) - (levelOf(b, settings.system) ?? 0) || a.freq - b.freq)
-    return { candidates: [...st, ...fresh].slice(0, 40), studied: false }
-  }, [words, deck, settings, focus])
+  const { candidates, studied } = useMemo(() => practiceWords(words, deck, settings, focus?.ids), [words, deck, settings, focus])
 
   const [loading, setLoading] = useState(false)
   const [noSentences, setNoSentences] = useState(false)
@@ -218,60 +193,66 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
         </p>
       )}
       {noSentences && <p className="mb-3 rounded-2xl bg-vermillon/10 px-4 py-3 text-sm">Exercice indisponible pour le moment (connexion nécessaire la première fois).</p>}
-      <div className="grid grid-cols-2 gap-2.5">
-        {MODES.map(({ id, title, desc, icon: Icon }) => {
-          const stat = id === 'mix' ? null : progress.skills[id]
-          const rate = stat && stat.total ? Math.round((stat.correct / stat.total) * 100) : null
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => start(id)}
-              className={`flex flex-col items-start gap-2 rounded-3xl border p-4 text-left transition active:scale-[0.98] ${
-                id === 'mix' ? 'border-accent bg-accent text-onfill' : 'border-line bg-card'
-              }`}
-            >
-              <span className={`flex h-10 w-10 items-center justify-center rounded-2xl ${id === 'mix' ? 'bg-onfill/20' : 'bg-accent-soft text-accent'}`}>
-                <Icon size={22} />
-              </span>
-              <span>
-                <span className="block font-display text-[17px] leading-tight font-semibold">{title}</span>
-                <span className={`block text-xs ${id === 'mix' ? 'text-onfill/85' : 'text-muted'}`}>{desc}</span>
-              </span>
-              {id === 'oral' && !recordSupported && <span className="text-[11px] text-muted">micro indisponible ici : auto-évaluation</span>}
-              {rate !== null && (
-                <span className="w-full">
-                  <span className="mb-1 flex justify-between text-[11px] text-muted">
-                    <span>réussite</span>
-                    <span>{rate} %</span>
-                  </span>
-                  <span className="block h-1.5 overflow-hidden rounded-full bg-line">
-                    <span className="block h-full rounded-full bg-jade" style={{ width: `${rate}%` }} />
-                  </span>
-                </span>
-              )}
-            </button>
-          )
-        })}
-        <button
-          type="button"
-          onClick={() => setTracing(true)}
-          className="flex flex-col items-start gap-2 rounded-3xl border border-line bg-card p-4 text-left transition active:scale-[0.98]"
-        >
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-jade-soft text-jade">
-            <Brush size={22} />
-          </span>
-          <span>
-            <span className="block font-display text-[17px] leading-tight font-semibold">Tracé libre</span>
-            <span className="block text-xs text-muted">avec modèle et animation</span>
-          </span>
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => start('mix')}
+        className="flex w-full items-center gap-3 rounded-3xl bg-accent p-4 text-left text-onfill transition active:scale-[0.98]"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-onfill/20">
+          <Shuffle size={22} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-lg leading-tight font-semibold">Mélange</span>
+          <span className="block text-xs text-onfill/85">un peu de tout : sens, tons, pinyin, écriture…</span>
+        </span>
+      </button>
+      {FAMILIES.map((f) => (
+        <section key={f.title} className="mt-5">
+          <h3 className="mb-2 flex items-baseline justify-between text-xs font-semibold tracking-wide text-muted uppercase">
+            {f.title} <span className="han text-xs font-normal">{f.zh}</span>
+          </h3>
+          <div className="grid grid-cols-2 gap-2">
+            {f.modes.map((id) => {
+              const m = MODES.find((x) => x.id === id)!
+              const stat = id === 'mix' ? null : progress.skills[id]
+              const rate = stat && stat.total ? Math.round((stat.correct / stat.total) * 100) : null
+              return <ModeTile key={id} icon={m.icon} title={m.title.replace('QCM · ', '')} desc={m.desc} rate={rate} note={id === 'oral' && !recordSupported ? 'micro indisponible : auto-évaluation' : undefined} onClick={() => start(id)} />
+            })}
+            {f.title === 'Écriture' && <ModeTile icon={Brush} title="Tracé libre" desc="avec modèle et animation" jade onClick={() => setTracing(true)} />}
+          </div>
+        </section>
+      ))}
     </div>
   )
 }
 
-function Session({
+function ModeTile({ icon: Icon, title, desc, rate, note, jade, onClick }: { icon: LucideIcon; title: string; desc: string; rate?: number | null; note?: string; jade?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex flex-col items-start gap-2 rounded-2xl border border-line bg-card p-3.5 text-left transition active:scale-[0.98]">
+      <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${jade ? 'bg-jade-soft text-jade' : 'bg-accent-soft text-accent'}`}>
+        <Icon size={20} />
+      </span>
+      <span>
+        <span className="block font-display text-[16px] leading-tight font-semibold">{title}</span>
+        <span className="block text-xs text-muted">{desc}</span>
+      </span>
+      {note && <span className="text-[11px] text-muted">{note}</span>}
+      {rate != null && (
+        <span className="w-full">
+          <span className="mb-1 flex justify-between text-[11px] text-muted">
+            <span>réussite</span>
+            <span>{rate} %</span>
+          </span>
+          <span className="block h-1.5 overflow-hidden rounded-full bg-line">
+            <span className="block h-full rounded-full bg-jade" style={{ width: `${rate}%` }} />
+          </span>
+        </span>
+      )}
+    </button>
+  )
+}
+
+export function Session({
   mode,
   questions,
   words,
@@ -279,6 +260,8 @@ function Session({
   onResult,
   onExit,
   onRestart,
+  onContinue,
+  label,
 }: {
   mode: Mode
   questions: Question[]
@@ -287,6 +270,10 @@ function Session({
   onResult: (skill: Skill, correct: boolean) => void
   onExit: () => void
   onRestart: () => void
+  /** Dans la séance du jour : un seul bouton « Continuer » à la fin */
+  onContinue?: () => void
+  /** Titre au-dessus des questions */
+  label?: string
 }) {
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState<boolean[]>([])
@@ -321,14 +308,20 @@ function Session({
             <AddToHard ids={missed.map((q) => q.word.id)} />
           </div>
         )}
-        <div className="mt-6 grid w-full grid-cols-2 gap-2">
-          <button type="button" onClick={onExit} className="rounded-2xl border border-line bg-card py-3.5 font-semibold">
-            Exercices
+        {onContinue ? (
+          <button type="button" onClick={onContinue} className="mt-6 w-full rounded-2xl bg-ink py-3.5 font-semibold text-onfill">
+            Continuer
           </button>
-          <button type="button" onClick={onRestart} className="rounded-2xl bg-ink py-3.5 font-semibold text-onfill">
-            Encore 10
-          </button>
-        </div>
+        ) : (
+          <div className="mt-6 grid w-full grid-cols-2 gap-2">
+            <button type="button" onClick={onExit} className="rounded-2xl border border-line bg-card py-3.5 font-semibold">
+              Exercices
+            </button>
+            <button type="button" onClick={onRestart} className="rounded-2xl bg-ink py-3.5 font-semibold text-onfill">
+              Encore 10
+            </button>
+          </div>
+        )}
       </div>
     )
   }
@@ -336,9 +329,11 @@ function Session({
   return (
     <div className="mx-auto flex h-full max-w-md flex-col px-4 pt-3 pb-3">
       <div className="mb-3 flex items-center gap-3">
-        <button type="button" onClick={onExit} aria-label="Quitter l'exercice" className="rounded-full p-1 text-muted">
-          <X size={22} />
-        </button>
+        {!onContinue && (
+          <button type="button" onClick={onExit} aria-label="Quitter l'exercice" className="rounded-full p-1 text-muted">
+            <X size={22} />
+          </button>
+        )}
         <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-line">
           <div className="h-full rounded-full bg-mandarine transition-all" style={{ width: `${(i / questions.length) * 100}%` }} />
         </div>
@@ -347,7 +342,8 @@ function Session({
         </span>
       </div>
       <div className="mb-2 text-xs font-medium text-muted">
-        {mode === 'mix' ? `Mélange · ${SKILLS[q.type].label}` : SKILLS[q.type].label}
+        {label ?? (mode === 'mix' ? 'Mélange' : '')}
+        {label || mode === 'mix' ? ` · ${SKILLS[q.type].label}` : SKILLS[q.type].label}
       </div>
       <div className="min-h-0 flex-1">
         {q.type === 'measure' ? (

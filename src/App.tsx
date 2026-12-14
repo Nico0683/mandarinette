@@ -1,7 +1,9 @@
 import { Settings2 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { BottomNav, type Tab } from './components/BottomNav'
-import { SettingsSheet } from './components/SettingsSheet'
+import { ActivitySheet } from './components/ActivitySheet'
+import { Annexes, type Annex } from './components/Annexes'
+import type { Mode } from './lib/modes'
 import { getThemes, levelLabel, loadVocab, SYSTEMS, type Word } from './data/vocab'
 import { buildQueue } from './lib/queue'
 import { hideSplash } from './lib/splash'
@@ -17,9 +19,11 @@ import { HomeView } from './views/HomeView'
 import { ReviewView } from './views/ReviewView'
 
 // Chargés à la demande : pinyin-pro et hanzi-writer alourdissent le bundle
+const SettingsSheet = lazy(() => import('./components/SettingsSheet').then((m) => ({ default: m.SettingsSheet })))
 const PracticeView = lazy(() => import('./views/PracticeView').then((m) => ({ default: m.PracticeView })))
 const ProgressView = lazy(() => import('./views/ProgressView').then((m) => ({ default: m.ProgressView })))
 const GrammarView = lazy(() => import('./views/GrammarView').then((m) => ({ default: m.GrammarView })))
+const DailyView = lazy(() => import('./views/DailyView').then((m) => ({ default: m.DailyView })))
 const DictionaryView = lazy(() => import('./views/DictionaryView').then((m) => ({ default: m.DictionaryView })))
 
 const TITLES: Record<Tab, { zh: string; fr: string }> = {
@@ -27,6 +31,7 @@ const TITLES: Record<Tab, { zh: string; fr: string }> = {
   review: { zh: '复习', fr: 'Réviser' },
   practice: { zh: '练习', fr: 'Pratiquer' },
   grammar: { zh: '语法', fr: 'Grammaire' },
+  daily: { zh: '今日', fr: 'Séance du jour' },
   dict: { zh: '词典', fr: 'Dictionnaire' },
   progress: { zh: '进步', fr: 'Progrès' },
 }
@@ -49,6 +54,8 @@ export default function App() {
   // Exercice à lancer directement en arrivant sur « Pratiquer » (depuis une page annexe)
   const [practiceStart, setPracticeStart] = useState<{ mode: string; n: number; focus?: { name: string; ids: string[] } } | null>(null)
   const [dictTheme, setDictTheme] = useState<string | null>(null)
+  const [hub, setHub] = useState(false)
+  const [annex, setAnnex] = useState<{ page: Annex; lesson?: string } | null>(null)
   const [words, setWords] = useState<Word[] | null>(null)
   const [error, setError] = useState(false)
   const [settings, setSettings] = useState<Settings>(loadSettings)
@@ -72,6 +79,29 @@ export default function App() {
     },
     [grade, track],
   )
+
+  // Compétence notée pendant une révision (l'activité du jour est déjà comptée par gradeCard)
+  const skillOnly = useCallback((s: Skill, ok: boolean) => {
+    setProgress((p) => {
+      const sk = p.skills[s] ?? { correct: 0, total: 0 }
+      const n = { ...p, skills: { ...p.skills, [s]: { correct: sk.correct + (ok ? 1 : 0), total: sk.total + 1 } } }
+      saveProgress(n)
+      return n
+    })
+  }, [])
+  const practice = (mode?: string, focus?: { name: string; ids: string[] }) => {
+    setWriteText(undefined)
+    setPracticeStart(mode ? { mode, n: Date.now(), focus } : null)
+    setTab('practice')
+  }
+  const write = (h: string) => {
+    setWriteText(h)
+    setTab('practice')
+  }
+  const openTheme = (id: string) => {
+    setDictTheme(id)
+    setTab('dict')
+  }
 
   useEffect(() => watchAppearance(settings.appearance), [settings.appearance])
 
@@ -174,13 +204,7 @@ export default function App() {
                 stats={stats}
                 settings={settings}
                 onGrade={gradeCard}
-                onSkill={(s, ok) => setProgress((p) => {
-                  // l'activité du jour est déjà comptée par gradeCard : on ne met à jour que la compétence
-                  const sk = p.skills[s] ?? { correct: 0, total: 0 }
-                  const n = { ...p, skills: { ...p.skills, [s]: { correct: sk.correct + (ok ? 1 : 0), total: sk.total + 1 } } }
-                  saveProgress(n)
-                  return n
-                })}
+                onSkill={skillOnly}
                 onOpenSettings={() => setSettingsOpen(true)}
               />
             </div>
@@ -188,25 +212,13 @@ export default function App() {
               <HomeView
                 words={words}
                 deck={deck}
-                stats={stats}
                 settings={settings}
                 progress={progress}
                 dueCount={dueCount}
                 onReview={() => setTab('review')}
-                onPractice={(mode?: string, focus?: { name: string; ids: string[] }) => {
-                  setWriteText(undefined)
-                  setPracticeStart(mode ? { mode, n: Date.now(), focus } : null)
-                  setTab('practice')
-                }}
-                onTheme={(id) => {
-                  setDictTheme(id)
-                  setTab('dict')
-                }}
-                onWrite={(h) => {
-                  setWriteText(h)
-                  setTab('practice')
-                }}
-                onResult={(s, ok) => track(s, ok)}
+                onDaily={() => setTab('daily')}
+                onAnnex={(page) => setAnnex({ page })}
+                onWrite={write}
               />
             )}
             <Suspense fallback={<div className="p-8 text-center text-muted">Chargement…</div>}>
@@ -221,6 +233,24 @@ export default function App() {
                   progress={progress}
                   writeText={writeText}
                   onResult={(s, ok) => track(s, ok)}
+                />
+              )}
+              {tab === 'daily' && (
+                <DailyView
+                  words={words}
+                  deck={deck}
+                  stats={stats}
+                  settings={settings}
+                  progress={progress}
+                  onGrade={gradeCard}
+                  onSkill={skillOnly}
+                  onResult={(s, ok) => track(s, ok)}
+                  onLesson={(id) => setAnnex({ page: 'culture', lesson: id })}
+                  onExit={() => {
+                    // la file de « Réviser » est reconstruite après les cartes vues dans la séance
+                    setSession((n) => n + 1)
+                    setTab('home')
+                  }}
                 />
               )}
               {tab === 'grammar' && (
@@ -256,10 +286,7 @@ export default function App() {
                   deck={deck}
                   system={settings.system}
                   script={settings.script}
-                  onWrite={(h) => {
-                    setWriteText(h)
-                    setTab('practice')
-                  }}
+                  onWrite={write}
                 />
               )}
             </Suspense>
@@ -279,7 +306,44 @@ export default function App() {
         />
       )}
 
+      {annex && words && (
+        <Annexes
+          annex={annex.page}
+          lesson={annex.lesson}
+          words={words}
+          deck={deck}
+          settings={settings}
+          onWrite={(h) => {
+            setAnnex(null)
+            write(h)
+          }}
+          onPractice={(mode, focus) => {
+            setAnnex(null)
+            practice(mode, focus)
+          }}
+          onTheme={(id) => {
+            setAnnex(null)
+            openTheme(id)
+          }}
+          onResult={(s, ok) => track(s, ok)}
+          onClose={() => setAnnex(null)}
+        />
+      )}
+
+      {hub && (
+        <ActivitySheet
+          dueCount={dueCount}
+          onDaily={() => setTab('daily')}
+          onReview={() => setTab('review')}
+          onGrammar={() => setTab('grammar')}
+          onPractice={(mode?: Mode) => practice(mode)}
+          onAnnex={(page) => setAnnex({ page })}
+          onClose={() => setHub(false)}
+        />
+      )}
+
       <BottomNav
+        onHub={() => setHub(true)}
         tab={tab}
         onChange={(t) => {
           // Revenir sur « Pratiquer » par la barre affiche le menu des exercices
@@ -293,6 +357,7 @@ export default function App() {
       />
 
       {settingsOpen && words && (
+        <Suspense fallback={null}>
         <SettingsSheet
           words={words}
           deck={deck}
@@ -305,6 +370,7 @@ export default function App() {
           }}
           onClose={() => setSettingsOpen(false)}
         />
+        </Suspense>
       )}
     </div>
     </ToneColorsContext.Provider>

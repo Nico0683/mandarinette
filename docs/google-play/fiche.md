@@ -36,6 +36,9 @@ Les cartes reviennent juste avant que vous les oubliiez, grâce à la répétiti
 • Classificateurs : 一本书, 一只猫… choisissez le bon
 • Grammaire : complétez et remettez en ordre des phrases
 
+★ LA SÉANCE DU JOUR
+Un seul bouton : quelques cartes à réviser, des exercices variés, un peu de grammaire et une question de culture. Dix minutes par jour, sans se demander par quoi commencer.
+
 ★ ÉCOUTER CHAQUE MOT
 Chaque mot a son enregistrement audio, y compris les différentes lectures des caractères polyphones.
 
@@ -44,7 +47,8 @@ Chaque mot a son enregistrement audio, y compris les différentes lectures des c
 • Caractères simplifiés et traditionnels, au choix ou les deux
 • Dictionnaire : cherchez en français, en pinyin ou en caractères
 • Fiche de chaque mot : caractères en grand, radical et composants, classificateur et phrases d'exemple
-• Culture 文化 : 25 leçons illustrées sur les fêtes, la gastronomie, le savoir-vivre, l’écriture, les villes, les ethnies et les dialectes, avec quiz
+• Culture 文化 : 31 leçons illustrées sur les fêtes, la gastronomie, le savoir-vivre, l’écriture, les villes, les ethnies, les dialectes et l’histoire, avec quiz
+• Voyage 旅游 : 75 phrases utiles (restaurant, transports, hôtel, achats, urgences…) avec audio normal et lent
 • Grammaire 语法 : 37 points du HSK 1 à 4 (了, 把, 比, 是…的…) expliqués en français, avec exemples audio
 • Radicaux 部首 et classificateurs 量词 expliqués en français
 • Favoris et listes personnelles : mots difficiles, voyage, cours… et exercices sur une liste

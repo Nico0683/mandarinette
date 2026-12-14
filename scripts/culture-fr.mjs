@@ -9,6 +9,7 @@ export const CATEGORIES = [
   { id: 'usages', label: 'Savoir-vivre', zh: '礼仪' },
   { id: 'ecriture', label: 'Langue et écriture', zh: '文字' },
   { id: 'pays', label: 'Villes, peuples et langues', zh: '中国' },
+  { id: 'histoire', label: 'Histoire, pensée et arts', zh: '历史' },
   { id: 'symboles', label: 'Symboles et société', zh: '文化' },
 ]
 
@@ -335,6 +336,104 @@ export const LESSONS = [
       { q: 'Sur quelle prononciation le 普通话 est-il fondé ?', c: ['Celle de Shanghai', 'Celle de Pékin', 'Celle de Canton'], a: 1, why: 'La prononciation de Pékin et la grammaire des œuvres modernes.' },
       { q: 'Pourquoi la télévision chinoise est-elle presque toujours sous-titrée ?', c: ['Pour les sourds uniquement', 'Parce que les dialectes diffèrent mais les caractères sont communs', 'C’est obligatoire pour la publicité'], a: 1, why: 'Tout le monde lit les mêmes caractères, même sans se comprendre à l’oral.' },
       { q: 'D’où vient le mot français « thé » ?', c: ['Du cantonais', 'Du min du Fujian', 'Du japonais'], a: 1, why: '« tê » en min, rapporté par les Hollandais.' },
+    ],
+  },
+
+  // ───────────── Histoire, pensée et arts ─────────────
+  {
+    id: 'dynasties', cat: 'histoire', img: 'palais', title: 'Les grandes dynasties', zh: '朝代',
+    intro: 'Pendant plus de deux mille ans, la Chine a été gouvernée par des familles impériales successives, les dynasties 朝代. Leurs noms reviennent sans cesse quand on parle d’art, de cuisine ou de langue.',
+    parts: [
+      ['L’unification', 'En 221 av. J.-C., le roi de Qin unifie les royaumes rivaux et devient le premier empereur, 秦始皇 Qín Shǐhuáng : il unifie l’écriture, les poids et mesures, et se fait enterrer avec l’armée de terre cuite. Le nom « Chine » viendrait d’ailleurs de Qin.'],
+      ['Han et Tang, les âges d’or', 'Les Han 汉朝 (206 av. J.-C. – 220) ouvrent la route de la Soie et donnent leur nom au peuple et à la langue. Les Tang 唐朝 (618–907), cosmopolites et raffinés, sont l’âge d’or de la poésie : les quartiers chinois du monde s’appellent encore 唐人街 « rue des gens des Tang ».'],
+      ['Des Song à la République', 'Les Song 宋朝 inventent la monnaie de papier et fleurissent dans les arts. Puis viennent les Yuan 元朝 mongols de Kubilai Khan, les Ming 明朝 qui bâtissent la Cité interdite et la Grande Muraille en briques, et enfin les Qing 清朝 mandchous. Le dernier empereur, Puyi, abdique en 1912 : la République est proclamée.'],
+    ],
+    fact: 'Pour s’y retrouver, les écoliers chinois apprennent une comptine des dynasties, un peu comme nous la liste des rois de France.',
+    words: [['朝代', 'dynastie'], ['皇帝', 'empereur'], ['历史', 'histoire'], ['古代', 'l’Antiquité, autrefois'], ['唐朝', 'dynastie Tang'], ['明朝', 'dynastie Ming']],
+    quiz: [
+      { q: 'Qui fut le premier empereur de Chine ?', c: ['Qin Shi Huang 秦始皇', 'Kubilai Khan', 'Puyi'], a: 0, why: 'Il unifie la Chine en 221 av. J.-C.' },
+      { q: 'Quelle dynastie est l’âge d’or de la poésie ?', c: ['Les Qing', 'Les Tang', 'Les Yuan'], a: 1, why: 'Li Bai et Du Fu vivaient sous les Tang (618–907).' },
+      { q: 'En quelle année le dernier empereur abdique-t-il ?', c: ['1789', '1912', '1949'], a: 1, why: 'Puyi abdique en 1912 : fin de l’empire.' },
+    ],
+  },
+  {
+    id: 'inventions', cat: 'histoire', img: 'boussole', title: 'Les quatre grandes inventions', zh: '四大发明',
+    intro: 'Les Chinois retiennent « quatre grandes inventions » 四大发明 qui ont changé le monde : le papier, l’imprimerie, la poudre et la boussole.',
+    parts: [
+      ['Le papier et l’imprimerie', 'Vers l’an 105, Cai Lun 蔡伦 perfectionne la fabrication du papier 纸 à partir d’écorces et de chiffons. L’imprimerie à planches de bois apparaît sous les Tang ; vers 1040, Bi Sheng 毕昇 invente les caractères mobiles en terre cuite, quatre siècles avant Gutenberg.'],
+      ['La poudre', 'En cherchant un élixir d’immortalité, des alchimistes taoïstes découvrent un mélange qui explose : la poudre, 火药 « remède de feu ». Elle sert d’abord aux feux d’artifice et aux pétards, puis aux armes.'],
+      ['La boussole', 'Les premières « boussoles » sont des cuillères en pierre aimantée posées sur une plaque : la cuillère tourne et indique le sud ! En chinois, la boussole s’appelle d’ailleurs 指南针 « l’aiguille qui montre le sud ». Elle a guidé les grandes expéditions maritimes.'],
+    ],
+    fact: 'On doit aussi à la Chine la soie 丝绸, la porcelaine (en anglais, « china » veut dire porcelaine !), le cerf-volant, la brouette et le thé.',
+    words: [['发明', 'inventer, invention'], ['纸', 'papier'], ['印刷', 'imprimer'], ['火药', 'poudre à canon'], ['指南针', 'boussole'], ['丝绸', 'soie']],
+    quiz: [
+      { q: 'Que signifie littéralement 指南针 ?', c: ['L’aiguille qui montre le nord', 'L’aiguille qui montre le sud', 'La pierre magique'], a: 1, why: '指 montrer, 南 sud, 针 aiguille.' },
+      { q: 'Que cherchaient les alchimistes qui ont découvert la poudre ?', c: ['Un élixir d’immortalité', 'De l’or', 'Un remède contre la toux'], a: 0, why: 'D’où son nom 火药 « remède de feu ».' },
+      { q: 'Laquelle n’est PAS l’une des quatre grandes inventions ?', c: ['Le papier', 'La boussole', 'La porcelaine'], a: 2, why: 'Les quatre : papier, imprimerie, poudre et boussole.' },
+    ],
+  },
+  {
+    id: 'poesie', cat: 'histoire', img: 'rouleau', title: 'La poésie des Tang', zh: '唐诗',
+    intro: 'Les petits Chinois apprennent par cœur des poèmes vieux de plus de mille ans. Les plus célèbres datent de la dynastie Tang, l’âge d’or de la poésie : un recueil en rassemble trois cents, le 唐诗三百首.',
+    parts: [
+      ['Li Bai et Du Fu', 'Li Bai 李白, le « poète immortel », chante le vin, la lune et la liberté ; Du Fu 杜甫, le « poète historien », décrit les souffrances de son temps. Leurs poèmes sont courts, souvent quatre vers de cinq ou sept caractères, rimés et rythmés par les tons.'],
+      ['Un poème à lire', 'Voici 春晓 « L’aube de printemps » de Meng Haoran : 春眠不觉晓 « au printemps, le sommeil ne voit pas venir l’aube », 处处闻啼鸟 « partout on entend chanter les oiseaux », 夜来风雨声 « la nuit, bruit du vent et de la pluie », 花落知多少 « combien de fleurs sont tombées ? »'],
+      ['Toujours vivante', 'Les vers des Tang sont partout : dans les manuels, les chansons, les publicités et même les conversations. Pour encourager quelqu’un à voir plus loin, on cite 更上一层楼 « monter encore d’un étage », tiré d’un poème de Wang Zhihuan.'],
+    ],
+    fact: 'Le poème 静夜思 de Li Bai, sur la lune et le mal du pays, est sans doute le plus connu de Chine : presque tous les Chinois peuvent le réciter.',
+    words: [['诗', 'poème, poésie'], ['诗人', 'poète'], ['春天', 'printemps'], ['花', 'fleur'], ['鸟', 'oiseau'], ['背', 'réciter par cœur']],
+    quiz: [
+      { q: 'Combien de caractères compte souvent un vers des Tang ?', c: ['Cinq ou sept', 'Douze', 'Un seul'], a: 0, why: 'Les vers de cinq 五言 ou sept 七言 caractères.' },
+      { q: 'Quel poète est surnommé le « poète immortel » ?', c: ['Du Fu', 'Li Bai', 'Confucius'], a: 1, why: 'Li Bai 李白, poète du vin et de la lune.' },
+      { q: 'Que signifie 更上一层楼 ?', c: ['Déménager', 'Monter encore d’un étage : progresser', 'Acheter un appartement'], a: 1, why: 'On l’emploie pour encourager à aller plus loin.' },
+    ],
+  },
+  {
+    id: 'philosophie', cat: 'histoire', img: 'yinyang', title: 'Confucius et le Tao', zh: '儒家和道家',
+    intro: 'Deux grandes sagesses, nées il y a 2 500 ans, imprègnent encore la culture chinoise : la pensée de Confucius, tournée vers la société, et le taoïsme, tourné vers la nature.',
+    parts: [
+      ['Confucius', 'Confucius, 孔子 Kǒngzǐ « maître Kong », enseignait la vertu, l’étude et le respect des relations : parents et enfants, aînés et cadets, souverain et sujets. La piété filiale 孝 et l’amour de l’étude restent des valeurs centrales. Ses paroles sont réunies dans les 论语, les « Entretiens ».'],
+      ['Le Tao', 'Le taoïsme, attribué à Laozi 老子, cherche à vivre en harmonie avec le 道 « la Voie », l’ordre naturel des choses. Il prône la simplicité et le « non-agir » 无为 : ne pas forcer, comme l’eau qui contourne les obstacles et finit par user la pierre.'],
+      ['Le yin et le yang', 'Le symbole du 阴阳 montre deux forces opposées et complémentaires : le yin (sombre, doux, féminin) et le yang (clair, actif, masculin). Chacune contient un peu de l’autre. Cette idée d’équilibre se retrouve dans la cuisine, la médecine et le tai-chi.'],
+    ],
+    fact: 'La première phrase des Entretiens est célèbre : 学而时习之，不亦说乎 « Étudier et réviser régulièrement, n’est-ce pas une joie ? » Exactement ce que vous faites avec Mandarinette !',
+    words: [['孔子', 'Confucius'], ['老子', 'Laozi'], ['学习', 'étudier'], ['老师', 'professeur'], ['阴阳', 'yin et yang'], ['孝', 'piété filiale']],
+    quiz: [
+      { q: 'Que veut dire 孔子 ?', c: ['Le roi Kong', 'Maître Kong', 'Le fils de Kong'], a: 1, why: '子 est ici un titre de respect : « maître ».' },
+      { q: 'Que prône le taoïsme ?', c: ['L’harmonie avec la nature et le « non-agir »', 'La conquête militaire', 'Le commerce'], a: 0, why: 'Suivre la Voie 道, sans forcer.' },
+      { q: 'Dans le yin et le yang, chaque moitié…', c: ['Combat l’autre jusqu’à la détruire', 'Contient un peu de l’autre', 'Est toujours plus grande'], a: 1, why: 'D’où le petit point de couleur opposée dans chaque moitié.' },
+    ],
+  },
+  {
+    id: 'kungfu', cat: 'histoire', img: 'cinema', title: 'Kung-fu, tai-chi et cinéma', zh: '功夫',
+    intro: 'Le mot 功夫 gōngfu signifie d’abord « effort, temps passé à travailler » : on peut avoir du kung-fu en calligraphie ou en cuisine ! En Occident, il désigne les arts martiaux chinois, les 武术.',
+    parts: [
+      ['Shaolin et Wudang', 'Le monastère de Shaolin 少林寺, dans le Henan, est réputé pour ses moines guerriers bouddhistes. Les monts Wudang, eux, sont associés aux arts martiaux taoïstes, plus souples et intérieurs.'],
+      ['Le tai-chi', 'Le 太极拳 se pratique lentement, en enchaînant des mouvements fluides avec la respiration. Chaque matin, dans les parcs, des groupes de tous âges le pratiquent pour la santé et la sérénité.'],
+      ['Sur grand écran', 'Bruce Lee 李小龙 a fait connaître le kung-fu au monde entier dans les années 1970, puis Jackie Chan 成龙 l’a mêlé à la comédie. Le « wuxia » 武侠, récit de chevaliers errants, a donné des films comme Tigre et Dragon, et des romans lus par des centaines de millions de lecteurs.'],
+    ],
+    fact: 'Le nom chinois de Jackie Chan, 成龙, signifie « devenir dragon », comme dans l’expression 望子成龙 que l’on a vue avec le dragon !',
+    words: [['功夫', 'kung-fu ; effort, temps'], ['武术', 'arts martiaux'], ['太极拳', 'tai-chi'], ['电影', 'film, cinéma'], ['练习', 's’entraîner']],
+    quiz: [
+      { q: 'Que veut dire d’abord 功夫 ?', c: ['Combat', 'Effort, temps passé à travailler', 'Dragon'], a: 1, why: 'On peut avoir du « kung-fu » dans n’importe quel art.' },
+      { q: 'Où se trouve le célèbre monastère des moines guerriers ?', c: ['À Shaolin, dans le Henan', 'À Pékin', 'À Hong Kong'], a: 0, why: 'Le 少林寺, fondé il y a 1 500 ans.' },
+      { q: 'Comment se pratique le tai-chi ?', c: ['Très vite, en sautant', 'Lentement, avec des mouvements fluides', 'Avec des armes uniquement'], a: 1, why: 'Lentement, en lien avec la respiration.' },
+    ],
+  },
+  {
+    id: 'jeux', cat: 'histoire', img: 'mahjong', title: 'Mah-jong, go et échecs chinois', zh: '棋牌',
+    intro: 'Dans les parcs, les salons de thé et les maisons, les jeux de société sont une passion chinoise : on y joue en famille, entre voisins, souvent bruyamment !',
+    parts: [
+      ['Le mah-jong', 'Le 麻将 se joue à quatre avec 144 tuiles ornées de caractères, de bambous et de cercles. Il faut former des combinaisons, un peu comme au rami. Le claquement des tuiles qu’on mélange est le son typique des soirées du Nouvel An.'],
+      ['Le go', 'Le 围棋 « jeu d’encerclement » oppose pierres noires et blanches sur un plateau de 19 × 19 lignes. Ses règles sont simples, mais il est si profond qu’il fut l’un des derniers jeux où l’homme battait l’ordinateur, jusqu’en 2016.'],
+      ['Les échecs chinois', 'Le 象棋 se joue sur les intersections, avec une « rivière » au milieu du plateau. On y trouve des éléphants, des canons et un général enfermé dans son palais. Les retraités y jouent sur les trottoirs, entourés de spectateurs qui commentent chaque coup.'],
+    ],
+    fact: 'Dans le go, on ne prend pas les pierres en sautant dessus : on les encercle. Le but est de contrôler le plus de territoire.',
+    words: [['麻将', 'mah-jong'], ['围棋', 'jeu de go'], ['象棋', 'échecs chinois'], ['玩', 's’amuser, jouer'], ['赢', 'gagner'], ['输', 'perdre']],
+    quiz: [
+      { q: 'À combien joue-t-on au mah-jong ?', c: ['À deux', 'À quatre', 'À huit'], a: 1, why: 'Quatre joueurs autour de la table.' },
+      { q: 'Que signifie 围棋, le nom du go ?', c: ['Jeu d’encerclement', 'Jeu des pierres noires', 'Jeu de l’empereur'], a: 0, why: '围 encercler, 棋 jeu de plateau.' },
+      { q: 'Qu’y a-t-il au milieu du plateau d’échecs chinois ?', c: ['Une montagne', 'Une rivière', 'Un palais'], a: 1, why: 'La rivière 楚河汉界 sépare les deux camps.' },
     ],
   },
 

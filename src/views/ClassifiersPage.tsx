@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Page } from '../components/Page'
 import { Pinyin } from '../components/Tones'
-import { WordDetail } from '../components/WordDetail'
+import { WordDetail } from '../components/LazyWordDetail'
 import type { HskSystem, Script, Word } from '../data/vocab'
 import { allMeasures, classifiersReady, loadClassifiers } from '../lib/classifiers'
 import type { Deck } from '../lib/storage'

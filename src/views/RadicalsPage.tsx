@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Page } from '../components/Page'
-import { WordDetail } from '../components/WordDetail'
+import { WordDetail } from '../components/LazyWordDetail'
 import type { HskSystem, Script, Word } from '../data/vocab'
 import { charsReady, loadChars, partName, radicalIndex, variantOf } from '../lib/chars'
 import type { Deck } from '../lib/storage'

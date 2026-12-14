@@ -1,8 +1,7 @@
 import { ArrowLeftRight, PartyPopper } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { AudioButton } from '../components/AudioButton'
 import { Han, Pinyin } from '../components/Tones'
-import { Exercise } from '../components/Exercise'
 import type { Skill } from '../lib/progress'
 import { mainForm, otherForm, wordLevelLabel, type Script, type Word } from '../data/vocab'
 import { aheadQueue, buildQueue } from '../lib/queue'
@@ -19,7 +18,13 @@ interface Props {
   onGrade: (id: string, g: Grade) => void
   onSkill: (skill: Skill, correct: boolean) => void
   onOpenSettings: () => void
+  /** Séance du jour : nombre de cartes maximum, et suite à donner une fois la file vide */
+  limit?: number
+  onFinish?: () => void
 }
+
+// Le QCM (et pinyin-pro) n'est chargé que si on l'utilise
+const Exercise = lazy(() => import('../components/Exercise').then((m) => ({ default: m.Exercise })))
 
 type Direction = 'zh-fr' | 'fr-zh'
 type Mode = 'cards' | 'qcm'
@@ -66,9 +71,9 @@ function Hanzi({ w, script, colored }: { w: Word; script: Script; colored?: bool
   )
 }
 
-export function ReviewView({ words, deck, stats, settings, onGrade, onSkill, onOpenSettings }: Props) {
+export function ReviewView({ words, deck, stats, settings, onGrade, onSkill, onOpenSettings, limit, onFinish }: Props) {
   // La file est figée au début de la session ; les cartes ratées sont remises à la fin.
-  const [queue, setQueue] = useState<Word[]>(() => buildQueue(words, deck, stats, settings))
+  const [queue, setQueue] = useState<Word[]>(() => buildQueue(words, deck, stats, settings).slice(0, limit))
   const [revealed, setRevealed] = useState(false)
   const [done, setDone] = useState(0)
   const [direction, setDirection] = useState<Direction>(() => read(DIR_KEY, 'zh-fr'))
@@ -110,6 +115,25 @@ export function ReviewView({ words, deck, stats, settings, onGrade, onSkill, onO
 
   // QCM : bonne réponse = « Bien », erreur = « À revoir » (la carte revient en fin de session)
   const [lastGrade, setLastGrade] = useState<Grade>(4)
+
+  if (!current && onFinish) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-5 px-6 text-center">
+        <div className="rounded-full bg-jade-soft p-5 text-jade">
+          <PartyPopper size={40} />
+        </div>
+        <div>
+          <h2 className="text-xl font-semibold">Cartes révisées !</h2>
+          <p className="mt-1 text-muted">
+            {done} carte{done > 1 ? 's' : ''} dans cette séance. Place aux exercices.
+          </p>
+        </div>
+        <button type="button" onClick={onFinish} className="w-full max-w-xs rounded-2xl bg-ink py-4 font-semibold text-onfill active:scale-[0.98]">
+          Continuer
+        </button>
+      </div>
+    )
+  }
 
   if (!current) {
     return (
@@ -196,6 +220,7 @@ export function ReviewView({ words, deck, stats, settings, onGrade, onSkill, onO
 
       {mode === 'qcm' ? (
         <div className="mt-4 min-h-0 flex-1">
+          <Suspense fallback={null}>
           <Exercise
             key={current.id + done}
             word={current}
@@ -211,6 +236,7 @@ export function ReviewView({ words, deck, stats, settings, onGrade, onSkill, onO
             }}
             onNext={() => next(lastGrade)}
           />
+          </Suspense>
         </div>
       ) : (
         <>

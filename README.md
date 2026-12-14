@@ -7,12 +7,15 @@ Chaque mot est disponible en caractères **simplifiés et traditionnels** (régl
 
 ## Fonctionnalités
 
-| Onglet | Contenu |
+| Écran | Contenu |
 | --- | --- |
-| **Accueil** | Objectif du jour, reprise de la révision, mot du jour, et pages à explorer : **Mes listes** (favoris, difficiles, listes personnelles), **Thèmes**, **Radicaux 部首**, **Classificateurs 量词**. |
+| **Barre du bas** | Accueil, Réviser, Dictionnaire, Progrès, et au centre le bouton **Activités** : tout ce qu'on peut faire en un seul endroit (séance du jour, révision, grammaire, chaque exercice, culture, voyage, listes, thèmes, radicaux, classificateurs). |
+| **Accueil** | Objectif du jour et bouton **Séance du jour**, mot du jour, puis **Culture**, **Voyage**, **Mes listes** (favoris, difficiles, listes personnelles), **Thèmes**, **Radicaux 部首**, **Classificateurs 量词**. |
+| **Séance du jour** | Une séance guidée d'une dizaine de minutes : jusqu'à 15 cartes à réviser, 6 exercices variés (sans oral, pour pouvoir la faire partout), 3 questions de grammaire et une question de culture, puis le bilan. |
 | **Réviser** | Répétition espacée **SM-2** (`src/lib/sm2.ts`), en **cartes** ou en **QCM** (bonne réponse = « Bien », erreur = « À revoir »). Sens 汉→FR ou FR→汉, audio zh-CN, autres lectures des polyphones. Programme (HSK 3.0 ou 2.0), niveaux, nouvelles cartes par jour et écriture (simplifiée, traditionnelle, les deux) réglables. |
-| **Pratiquer** | Séries de 10 exercices sur vos mots étudiés (les plus fragiles d'abord) : QCM sens, QCM caractères, QCM tons, pinyin au clavier, **oral** (enregistrement et analyse des tons sur l'appareil), **phrases** à remettre dans l'ordre, **phrases à trous**, **classificateurs** (一本书), **grammaire**, **écriture** de mémoire (`hanzi-writer`), ou mélange. Plus le tracé libre avec modèle et animation. Possibilité de s'entraîner sur une de ses listes. |
-| **Culture 文化** | 25 leçons illustrées : fêtes (Nouvel An, Lanternes, Bateaux-dragons, Mi-automne…), gastronomie, savoir-vivre, écriture, géographie, villes, ethnies et dialectes, symboles et vie quotidienne. Pinyin après chaque mot chinois, vocabulaire audio et petit quiz par leçon. |
+| **Pratiquer** | Rangé en familles (vocabulaire, écoute et prononciation, écriture, phrases et grammaire). Séries de 10 exercices sur vos mots étudiés (les plus fragiles d'abord) : QCM sens, QCM caractères, QCM tons, pinyin au clavier, **oral** (enregistrement et analyse des tons sur l'appareil), **phrases** à remettre dans l'ordre, **phrases à trous**, **classificateurs** (一本书), **grammaire**, **écriture** de mémoire (`hanzi-writer`), ou mélange. Plus le tracé libre avec modèle et animation. Possibilité de s'entraîner sur une de ses listes. |
+| **Culture 文化** | 31 leçons illustrées : fêtes (Nouvel An, Lanternes, Bateaux-dragons, Mi-automne…), gastronomie, savoir-vivre, écriture, géographie, villes, ethnies et dialectes, histoire (dynasties, inventions, poésie des Tang, Confucius et le Tao, kung-fu, jeux), symboles et vie quotidienne. Pinyin après chaque mot chinois, vocabulaire audio et petit quiz par leçon. |
+| **Voyage 旅游** | 75 phrases utiles en 8 thèmes (essentiel, restaurant, transports, hôtel, achats, chemin, santé et urgences, faire connaissance), avec pinyin, audio normal ou lent, conseils, et un mode « S'entraîner » qui cache le chinois. |
 | **Grammaire** | 37 points du HSK 1 à 4 (了, 把, 比, 是…的…) : fiche en français, structure, piège courant, exemples audio, exercices par point et série mélangée. |
 | **Dictionnaire** | Un seul champ : convertit le pinyin numéroté (`wo3 ai4 ni3` → `wǒ ài nǐ`), donne le pinyin de caractères saisis, et cherche dans les 11 470 mots en français, pinyin ou caractères (simplifiés ou traditionnels). Filtre par niveau. Fiche de mot : radical et composants de chaque caractère, classificateur, exemples, favoris et listes. |
 | **Progrès** | Niveau estimé, série et record de jours, mots étudiés et maîtrisés, objectif du jour et calendrier d'activité, progression par niveau, taux de réussite par compétence. |
@@ -71,6 +74,7 @@ npm run data:build   # reconstruit public/data/hsk.json
 Radicaux et classificateurs : `node scripts/build-chars.mjs` (→ `public/data/chars.json`, d'après Make Me a Hanzi, LGPL-3)
 et `node scripts/build-classifiers.mjs` (→ `public/data/classifiers.json`).
 Culture : textes dans `scripts/culture-fr.mjs`, illustrations SVG originales (CC0) générées par `node scripts/make-culture-art.mjs` (→ `public/culture/`), puis `node scripts/build-culture.mjs` (→ `public/data/culture.json`).
+Voyage : phrases dans `scripts/travel-fr.mjs`, puis `node scripts/build-travel.mjs` (→ `public/data/travel.json`). Le pinyin des textes (culture, voyage) est calculé par `scripts/pinyin-lib.mjs` (vocabulaire HSK, pinyin-pro et corrections de noms propres).
 Grammaire : contenu dans `scripts/grammar-fr.mjs`, puis `node scripts/build-grammar.mjs` (→ `public/data/grammar.json`, pinyin et traditionnel calculés). Noms français : `scripts/radicals-fr.json`, `scripts/classifiers-fr.json`.
 
 La progression (cartes, listes, réglages…) peut être sauvegardée dans un fichier et restaurée depuis les réglages (`src/lib/backup.ts`).

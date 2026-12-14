@@ -1,36 +1,29 @@
-import { ChevronRight, Compass, Flame, Play, Star } from 'lucide-react'
+import { ChevronRight, Compass, Flame, Layers, Sparkles, Star } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { AudioButton } from '../components/AudioButton'
 import { GoalRing } from '../components/GoalRing'
 import { InstallCard } from '../components/InstallCard'
 import { Han, Pinyin } from '../components/Tones'
-import { WordDetail } from '../components/WordDetail'
-import { getThemes, levelOf, mainForm, otherForm, type Word } from '../data/vocab'
+import { WordDetail } from '../components/LazyWordDetail'
+import { levelOf, mainForm, otherForm, type Word } from '../data/vocab'
 import { useLists } from '../lib/lists'
-import { dayKey, streak, type ProgressData, type Skill } from '../lib/progress'
+import { dayKey, streak, type ProgressData } from '../lib/progress'
 import type { Settings } from '../lib/settings'
-import type { DailyStats, Deck } from '../lib/storage'
-import { ClassifiersPage } from './ClassifiersPage'
-import { ListsPage } from './ListsPage'
-import { RadicalsPage } from './RadicalsPage'
-import { ThemesPage } from './ThemesPage'
-import { CulturePage } from './CulturePage'
+import type { Deck } from '../lib/storage'
+import type { Annex } from '../components/Annexes'
+import { dailyDone } from '../lib/daily'
 
 interface Props {
   words: Word[]
   deck: Deck
-  stats: DailyStats
   settings: Settings
   progress: ProgressData
   dueCount: number
   onReview: () => void
-  onPractice: (mode?: string, focus?: { name: string; ids: string[] }) => void
-  onTheme: (id: string) => void
+  onDaily: () => void
+  onAnnex: (a: Annex) => void
   onWrite: (hanzi: string) => void
-  onResult: (skill: Skill, ok: boolean) => void
 }
-
-type Annex = 'lists' | 'themes' | 'radicals' | 'classifiers' | 'culture'
 
 function greeting(h: number) {
   if (h < 5) return { fr: 'Bonsoir', zh: '晚上好' }
@@ -47,10 +40,10 @@ function hash(s: string) {
 }
 
 /** Accueil épuré : objectif du jour, reprise, mot du jour, et les pages à explorer. */
-export function HomeView({ words, deck, stats, settings, progress, dueCount, onReview, onPractice, onTheme, onWrite, onResult }: Props) {
+export function HomeView({ words, deck, settings, progress, dueCount, onReview, onDaily, onAnnex, onWrite }: Props) {
   const { system, script } = settings
   const [detail, setDetail] = useState<Word | null>(null)
-  const [annex, setAnnex] = useState<Annex | null>(null)
+  const [done] = useState(dailyDone)
   const lists = useLists()
   const studied = Object.keys(deck).length
   const series = streak(progress.activity)
@@ -68,7 +61,6 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
   const [now] = useState(() => new Date())
   const hello = greeting(now.getHours())
   const dateLabel = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
-  const newLeft = Math.max(0, settings.newPerDay - stats.newSeen)
   const listWords = lists.reduce((n, l) => n + l.words.length, 0)
 
   return (
@@ -86,11 +78,11 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
           </div>
         </div>
         <p className="mt-2 text-sm">
-          {dueCount > 0
-            ? `${dueCount} carte${dueCount > 1 ? 's' : ''} vous attend${dueCount > 1 ? 'ent' : ''}${newLeft ? `, dont jusqu'à ${newLeft} nouvelle${newLeft > 1 ? 's' : ''}` : ''}.`
+          {done
+            ? 'Séance du jour faite. 太棒了 ! Vous pouvez continuer à votre rythme.'
             : studied
-              ? 'Tout est révisé pour aujourd’hui. 太棒了 ! Un petit exercice pour la route ?'
-              : 'Bienvenue ! Commencez par vos premiers mots, à votre rythme.'}
+              ? `Votre séance : ${dueCount ? `${dueCount} carte${dueCount > 1 ? 's' : ''} à revoir, ` : ''}quelques exercices, un peu de grammaire et de culture.`
+              : 'Bienvenue ! Une première séance pour découvrir vos premiers mots, à votre rythme.'}
           {series > 0 && (
             <span className="mt-1 flex items-center gap-1 font-semibold">
               <Flame size={15} /> {series} jour{series > 1 ? 's' : ''} de suite
@@ -99,12 +91,17 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
         </p>
         <button
           type="button"
-          onClick={dueCount > 0 ? onReview : () => onPractice()}
+          onClick={onDaily}
           className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-ink py-3.5 font-semibold text-onfill transition active:scale-[0.98]"
         >
-          <Play size={18} fill="currentColor" />
-          {dueCount > 0 ? (studied ? 'Reprendre la révision' : 'Commencer à apprendre') : 'Faire un exercice'}
+          <Sparkles size={18} />
+          {done ? 'Encore une séance' : studied ? 'Séance du jour' : 'Commencer ma première séance'}
         </button>
+        {dueCount > 0 && (
+          <button type="button" onClick={onReview} className="mt-2 flex w-full items-center justify-center gap-1.5 py-1 text-sm font-semibold">
+            <Layers size={16} /> Seulement réviser les cartes ({dueCount})
+          </button>
+        )}
       </section>
       <InstallCard />
 
@@ -127,61 +124,19 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
         </Section>
       )}
 
-      <Section title="Explorer">
-        <button
-          type="button"
-          onClick={() => setAnnex('culture')}
-          className="mb-2 flex w-full items-stretch overflow-hidden rounded-2xl border border-line bg-card text-left transition active:scale-[0.98]"
-        >
-          <img src={`${import.meta.env.BASE_URL}culture/lanterne.svg`} alt="" className="w-28 shrink-0 object-cover" />
-          <span className="flex min-w-0 flex-1 flex-col justify-center px-3.5 py-3">
-            <span className="flex items-baseline justify-between">
-              <span className="font-display text-[17px] font-semibold">Culture</span>
-              <span className="han text-xs text-muted">文化</span>
-            </span>
-            <span className="text-xs text-muted">Fêtes, gastronomie, villes, ethnies, dialectes… 25 leçons illustrées</span>
-          </span>
-        </button>
+      <Section title="Découvrir">
         <div className="grid grid-cols-2 gap-2">
-          <Tile
-            icon={<Star size={20} fill="currentColor" />}
-            title="Mes listes"
-            text={listWords ? `${listWords} mot${listWords > 1 ? 's' : ''} rangé${listWords > 1 ? 's' : ''}` : 'Favoris, voyage, cours…'}
-            onClick={() => setAnnex('lists')}
-          />
-          <Tile icon={<Compass size={20} />} title="Thèmes" text={`${getThemes().length} sujets`} zh="主题" onClick={() => setAnnex('themes')} />
-          <Tile icon={<span className="han text-xl leading-none">部</span>} title="Radicaux" text="les clés des caractères" zh="部首" onClick={() => setAnnex('radicals')} />
-          <Tile icon={<span className="han text-xl leading-none">量</span>} title="Classificateurs" text="一本书, 一只猫…" zh="量词" onClick={() => setAnnex('classifiers')} />
+          <Picture img="culture/lanterne.svg" title="Culture" zh="文化" text="31 leçons illustrées" onClick={() => onAnnex('culture')} />
+          <Picture img="culture/valise.svg" title="Voyage" zh="旅游" text="75 phrases utiles" onClick={() => onAnnex('travel')} />
+        </div>
+        <div className="mt-2 grid grid-cols-4 gap-1.5">
+          <Mini icon={<Star size={18} fill="currentColor" />} title="Mes listes" badge={listWords || undefined} onClick={() => onAnnex('lists')} />
+          <Mini icon={<Compass size={18} />} title="Thèmes" onClick={() => onAnnex('themes')} />
+          <Mini icon={<span className="han text-lg leading-none">部</span>} title="Radicaux" onClick={() => onAnnex('radicals')} />
+          <Mini icon={<span className="han text-lg leading-none">量</span>} title="Classif." onClick={() => onAnnex('classifiers')} />
         </div>
       </Section>
 
-      {annex === 'lists' && (
-        <ListsPage
-          words={words}
-          deck={deck}
-          system={system}
-          script={script}
-          onWrite={onWrite}
-          onPractice={(name, ids) => onPractice('menu', { name, ids })}
-          onClose={() => setAnnex(null)}
-        />
-      )}
-      {annex === 'culture' && (
-        <CulturePage words={words} deck={deck} system={system} script={script} onWrite={onWrite} onResult={onResult} onClose={() => setAnnex(null)} />
-      )}
-      {annex === 'themes' && <ThemesPage deck={deck} current={settings.theme} onTheme={onTheme} onClose={() => setAnnex(null)} />}
-      {annex === 'radicals' && <RadicalsPage words={words} deck={deck} system={system} script={script} onWrite={onWrite} onClose={() => setAnnex(null)} />}
-      {annex === 'classifiers' && (
-        <ClassifiersPage
-          words={words}
-          deck={deck}
-          system={system}
-          script={script}
-          onWrite={onWrite}
-          onPractice={() => onPractice('measure')}
-          onClose={() => setAnnex(null)}
-        />
-      )}
       {detail && <WordDetail word={detail} words={words} deck={deck} system={system} script={script} onWrite={onWrite} onClose={() => setDetail(null)} />}
     </div>
   )
@@ -199,17 +154,27 @@ function Section({ title, aside, children }: { title: string; aside?: ReactNode;
   )
 }
 
-function Tile({ icon, title, text, zh, wide, onClick }: { icon: ReactNode; title: string; text: string; zh?: string; wide?: boolean; onClick: () => void }) {
+function Picture({ img, title, zh, text, onClick }: { img: string; title: string; zh: string; text: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className={`${wide ? 'col-span-2' : ''} flex flex-col items-start gap-2 rounded-2xl border border-line bg-card p-3.5 text-left transition active:scale-[0.98]`}>
-      <span className="flex w-full items-center justify-between">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">{icon}</span>
-        {zh && <span className="han text-xs text-muted">{zh}</span>}
-      </span>
-      <span className="min-w-0">
-        <span className="block font-display text-[17px] leading-tight font-semibold">{title}</span>
+    <button type="button" onClick={onClick} className="overflow-hidden rounded-2xl border border-line bg-card text-left transition active:scale-[0.98]">
+      <img src={`${import.meta.env.BASE_URL}${img}`} alt="" className="aspect-[2/1] w-full object-cover" />
+      <span className="block px-3 pt-1.5 pb-2.5">
+        <span className="flex items-baseline justify-between">
+          <span className="font-display text-[17px] font-semibold">{title}</span>
+          <span className="han text-xs text-muted">{zh}</span>
+        </span>
         <span className="block truncate text-xs text-muted">{text}</span>
       </span>
+    </button>
+  )
+}
+
+function Mini({ icon, title, badge, onClick }: { icon: ReactNode; title: string; badge?: number; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="relative flex flex-col items-center gap-1 rounded-2xl border border-line bg-card px-1 py-2.5 transition active:scale-95">
+      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent">{icon}</span>
+      <span className="text-[11px] font-medium">{title}</span>
+      {badge !== undefined && <span className="absolute top-1 right-1.5 text-[10px] font-semibold text-muted">{badge}</span>}
     </button>
   )
 }

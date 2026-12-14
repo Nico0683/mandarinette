@@ -2,14 +2,8 @@ import { pinyin as toPinyin } from 'pinyin-pro'
 import { levelOf, mainForm, type HskSystem, type Script, type Word } from '../data/vocab'
 import { numberedToAccented, stripTones } from './pinyin'
 
-export function shuffle<T>(a: T[]): T[] {
-  const b = [...a]
-  for (let i = b.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[b[i], b[j]] = [b[j], b[i]]
-  }
-  return b
-}
+export { shuffle } from './shuffle'
+import { shuffle } from './shuffle'
 
 const compact = (s: string) => s.normalize('NFC').replace(/[\s'’-]/g, '').toLowerCase()
 

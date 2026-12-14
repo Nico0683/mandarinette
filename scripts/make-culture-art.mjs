@@ -233,6 +233,68 @@ const ART = {
       <path d="M${x + 30} ${y + 60} l-6 18 l22 -18 z" fill="${col}"/>
       <text x="${x + 64}" y="${y + 34}" font-size="26" text-anchor="middle" fill="#fff" font-family="serif" font-weight="bold">${zh}</text>
       <text x="${x + 64}" y="${y + 52}" font-size="13" text-anchor="middle" fill="#fff" font-family="sans-serif" opacity=".9">${py}</text>`).join('')}`,
+  palais: bg('#fbe3c0', `<circle cx="262" cy="46" r="20" fill="${C.mand}"/>`) + `
+    <rect x="0" y="168" width="320" height="32" fill="#e8c9a0"/>
+    <rect x="40" y="150" width="240" height="20" fill="${C.grey}"/>
+    <rect x="70" y="100" width="180" height="52" fill="${C.red}"/>
+    ${[90, 120, 150, 180, 210].map((x) => `<rect x="${x}" y="108" width="20" height="44" fill="#a32b22"/>`).join('')}
+    <path d="M40 104 q120 -26 240 0 l-14 -18 q-106 -18 -212 0 z" fill="${C.or}"/>
+    <path d="M30 108 q130 -16 260 0" stroke="#d99a2b" stroke-width="5" fill="none"/>
+    <rect x="96" y="66" width="128" height="22" fill="${C.red}"/>
+    <path d="M70 70 q90 -22 180 0 l-12 -16 q-78 -16 -156 0 z" fill="${C.or}"/>
+    <path d="M62 72 q98 -12 196 0" stroke="#d99a2b" stroke-width="4" fill="none"/>
+    <rect x="148" y="72" width="24" height="12" fill="${C.jade}"/>`,
+
+  boussole: bg('#efe2c9', dots(C.brown)) + `
+    <rect x="34" y="40" width="120" height="130" rx="4" fill="#fffaf0" transform="rotate(-8 94 105)"/>
+    ${[0, 1, 2, 3, 4].map((i) => `<path d="M${54 + i * 20} 56 v100" stroke="${C.grey}" stroke-width="1.5" transform="rotate(-8 94 105)"/>`).join('')}
+    <text x="76" y="96" font-size="22" fill="${C.ink}" font-family="serif" transform="rotate(-8 94 105)">纸</text>
+    <rect x="160" y="60" width="130" height="110" rx="8" fill="${C.brown}"/>
+    <circle cx="225" cy="115" r="46" fill="#c98a4b"/>
+    <circle cx="225" cy="115" r="34" fill="${C.cream}"/>
+    <path d="M200 120 q10 -14 40 -10 q8 4 0 10 q-24 6 -40 0 z" fill="${C.ink}"/>
+    <path d="M240 112 l18 -6" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>
+    <text x="225" y="88" font-size="12" text-anchor="middle" fill="${C.red}" font-family="serif" font-weight="bold">南</text>`,
+
+  rouleau: bg(C.night, dots('#fff')) + `
+    <circle cx="250" cy="52" r="26" fill="${C.sky}"/>
+    <path d="M0 200 l70 -60 l50 30 l60 -50 l70 60 l70 -30 v50 z" fill="#3b4570"/>
+    <rect x="46" y="40" width="130" height="140" fill="${C.cream}"/>
+    <rect x="38" y="32" width="146" height="10" rx="5" fill="${C.brown}"/><rect x="38" y="178" width="146" height="10" rx="5" fill="${C.brown}"/>
+    ${[...'春眠不觉晓'].map((c, j) => `<text x="${130}" y="${64 + j * 22}" font-size="18" text-anchor="middle" fill="${C.ink}" font-family="serif">${c}</text>`).join('')}
+    ${[...'处处闻啼鸟'].map((c, j) => `<text x="${96}" y="${64 + j * 22}" font-size="18" text-anchor="middle" fill="${C.ink}" font-family="serif">${c}</text>`).join('')}
+    <rect x="58" y="150" width="14" height="14" fill="${C.red}"/>`,
+
+  yinyang: bg('#e6efe4', dots(C.jade)) + `
+    <circle cx="160" cy="100" r="74" fill="${C.ink}"/>
+    <path d="M160 26 a74 74 0 0 1 0 148 a37 37 0 0 1 0 -74 a37 37 0 0 0 0 -74 z" fill="#fff"/>
+    <circle cx="160" cy="63" r="11" fill="#fff"/><circle cx="160" cy="137" r="11" fill="${C.ink}"/>
+    <circle cx="160" cy="100" r="74" fill="none" stroke="${C.ink}" stroke-width="3"/>`,
+
+  cinema: bg(C.red, dots(C.or)) + `
+    <rect x="70" y="40" width="180" height="120" rx="10" fill="${C.ink}"/>
+    ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${80 + i * 21}" y="46" width="12" height="9" rx="2" fill="${C.cream}"/><rect x="${80 + i * 21}" y="145" width="12" height="9" rx="2" fill="${C.cream}"/>`).join('')}
+    <rect x="80" y="62" width="160" height="76" fill="${C.or}"/>
+    <text x="160" y="118" font-size="46" text-anchor="middle" fill="${C.red}" font-family="serif" font-weight="bold">功夫</text>
+    <path d="M20 180 l40 -30 M300 180 l-40 -30" stroke="${C.or}" stroke-width="5" stroke-linecap="round"/>`,
+
+  mahjong: bg(C.jade, dots(C.jade2)) + `
+    ${[['中', C.red], ['發', C.jade], ['', C.blue]].map(([t, col], i) => `<g transform="rotate(${-10 + i * 10} ${100 + i * 60} 100)">
+      <rect x="${72 + i * 60}" y="58" width="56" height="78" rx="8" fill="#e9dcc3"/>
+      <rect x="${72 + i * 60}" y="52" width="56" height="78" rx="8" fill="#fffaf0"/>
+      ${i < 2 ? `<text x="${100 + i * 60}" y="104" font-size="38" text-anchor="middle" fill="${col}" font-family="serif" font-weight="bold">${t}</text>` : `<rect x="${84 + i * 60}" y="64" width="32" height="54" rx="3" fill="none" stroke="${col}" stroke-width="4"/>`}
+    </g>`).join('')}
+    <circle cx="40" cy="170" r="10" fill="${C.ink}"/><circle cx="62" cy="176" r="10" fill="#fff"/><circle cx="280" cy="168" r="10" fill="#fff"/><circle cx="296" cy="180" r="10" fill="${C.ink}"/>`,
+
+  valise: bg('#d8ecf5', `<circle cx="266" cy="44" r="20" fill="${C.or}"/>`) + `
+    <path d="M30 60 q30 -14 60 0 q30 -14 60 0" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M190 50 l50 -8 l10 -14 l6 2 l-6 14 l26 6 l-4 6 l-26 -2 l-18 18 l-6 -2 l10 -18 l-40 6 z" fill="#fff"/>
+    <rect x="96" y="74" width="128" height="106" rx="14" fill="${C.red}"/>
+    <rect x="136" y="56" width="48" height="22" rx="8" fill="none" stroke="${C.ink}" stroke-width="7"/>
+    <path d="M128 74 v106 M192 74 v106" stroke="#a32b22" stroke-width="6"/>
+    <circle cx="160" cy="118" r="20" fill="${C.or}"/><text x="160" y="126" font-size="20" text-anchor="middle" fill="${C.red}" font-family="serif" font-weight="bold">游</text>
+    <rect x="102" y="150" width="20" height="14" rx="3" fill="${C.jade2}"/><rect x="198" y="88" width="20" height="16" rx="3" fill="${C.mand}"/>
+    <circle cx="116" cy="186" r="6" fill="${C.ink}"/><circle cx="204" cy="186" r="6" fill="${C.ink}"/>`,
 }
 
 mkdirSync('public/culture', { recursive: true })

@@ -208,6 +208,7 @@ export function Quiz({
   onDone,
   onRestart,
   onExit,
+  onContinue,
 }: {
   questions: GrammarQuestion[]
   settings: Settings
@@ -215,6 +216,8 @@ export function Quiz({
   onDone?: (ratio: number) => void
   onRestart: () => void
   onExit: () => void
+  /** Dans la séance du jour : un seul bouton « Continuer » à la fin */
+  onContinue?: () => void
 }) {
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState<boolean[]>([])
@@ -248,14 +251,20 @@ export function Quiz({
             ))}
           </ul>
         )}
-        <div className="mt-6 grid w-full grid-cols-2 gap-2">
-          <button type="button" onClick={onExit} className="rounded-2xl border border-line bg-card py-3.5 font-semibold">
-            Retour
+        {onContinue ? (
+          <button type="button" onClick={onContinue} className="mt-6 w-full rounded-2xl bg-ink py-3.5 font-semibold text-onfill">
+            Continuer
           </button>
-          <button type="button" onClick={onRestart} className="rounded-2xl bg-ink py-3.5 font-semibold text-onfill">
-            Recommencer
-          </button>
-        </div>
+        ) : (
+          <div className="mt-6 grid w-full grid-cols-2 gap-2">
+            <button type="button" onClick={onExit} className="rounded-2xl border border-line bg-card py-3.5 font-semibold">
+              Retour
+            </button>
+            <button type="button" onClick={onRestart} className="rounded-2xl bg-ink py-3.5 font-semibold text-onfill">
+              Recommencer
+            </button>
+          </div>
+        )}
       </div>
     )
   }
@@ -263,9 +272,11 @@ export function Quiz({
   return (
     <div className="flex h-full flex-col pb-3">
       <div className="mb-3 flex items-center gap-3">
-        <button type="button" onClick={onExit} aria-label="Quitter l'exercice" className="rounded-full p-1 text-muted">
-          <X size={22} />
-        </button>
+        {!onContinue && (
+          <button type="button" onClick={onExit} aria-label="Quitter l'exercice" className="rounded-full p-1 text-muted">
+            <X size={22} />
+          </button>
+        )}
         <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-line">
           <div className="h-full rounded-full bg-mandarine transition-all" style={{ width: `${(i / questions.length) * 100}%` }} />
         </div>

@@ -1,12 +1,13 @@
 import { Check, ChevronRight, Sparkles, Volume2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Page } from '../components/Page'
+import { Rich } from '../components/Rich'
 import { Pinyin } from '../components/Tones'
-import { WordDetail } from '../components/WordDetail'
+import { WordDetail } from '../components/LazyWordDetail'
 import type { HskSystem, Script, Word } from '../data/vocab'
 import { goBack, pushBack } from '../lib/backstack'
 import { cultureImage, loadCulture, loadCultureScores, saveCultureScore, type CultureCategory, type CultureLesson } from '../lib/culture'
-import { shuffle } from '../lib/exercise'
+import { shuffle } from '../lib/shuffle'
 import type { Skill } from '../lib/progress'
 import { audioSupported, speak } from '../lib/speech'
 import type { Deck } from '../lib/storage'
@@ -19,13 +20,21 @@ interface Props {
   onWrite: (h: string) => void
   onResult: (skill: Skill, ok: boolean) => void
   onClose: () => void
+  /** Leçon à ouvrir directement */
+  initialLesson?: string
 }
 
 /** Culture 文化 : leçons illustrées (fêtes, gastronomie, usages…), vocabulaire et quiz. */
-export function CulturePage({ words, deck, system, script, onWrite, onResult, onClose }: Props) {
+export function CulturePage({ words, deck, system, script, onWrite, onResult, onClose, initialLesson }: Props) {
   const [data, setData] = useState<{ categories: CultureCategory[]; lessons: CultureLesson[] } | null>(null)
   const [error, setError] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
+  useEffect(() => {
+    if (!initialLesson) return
+    pushBack(() => setOpenId(null))
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- ouverture directe d'une leçon
+    setOpenId(initialLesson)
+  }, [initialLesson])
   const [scores, setScores] = useState(loadCultureScores)
   const [detail, setDetail] = useState<Word | null>(null)
   useEffect(() => {
@@ -302,28 +311,5 @@ function Quiz({ lesson, best, onResult, onDone }: { lesson: CultureLesson; best?
         </div>
       )}
     </section>
-  )
-}
-
-/** Texte avec « {汉字|pīnyīn} » : les caractères suivis de leur pinyin entre parenthèses */
-function Rich({ text }: { text: string }) {
-  const parts = text.split(/\{([^|{}]+)\|([^{}]*)\}/)
-  return (
-    <>
-      {parts.map((p, i) =>
-        i % 3 === 0 ? (
-          p
-        ) : i % 3 === 1 ? (
-          <span key={i} className="han whitespace-nowrap">
-            {p}
-          </span>
-        ) : (
-          <span key={i} className="text-[0.92em] whitespace-nowrap opacity-65">
-            {' '}
-            ({p})
-          </span>
-        ),
-      )}
-    </>
   )
 }
