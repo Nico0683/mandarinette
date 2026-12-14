@@ -1,4 +1,4 @@
-import { Download, Moon, RotateCcw, Share2, Upload, Sun, SunMoon, X, type LucideIcon } from 'lucide-react'
+import { CircleHelp, Download, Moon, RotateCcw, Share2, Upload, Sun, SunMoon, X, type LucideIcon } from 'lucide-react'
 import { shareApp } from '../lib/install'
 import { exportBackup, lastBackup, readBackup, restoreBackup, type BackupInfo } from '../lib/backup'
 import { TONE_CLASS, TONE_LEGEND } from '../lib/tones'
@@ -15,6 +15,7 @@ interface Props {
   settings: Settings
   onChange: (s: Settings) => void
   onReset: () => void
+  onTour: () => void
   onClose: () => void
 }
 
@@ -33,7 +34,7 @@ const SCRIPTS: { id: Script; zh: string; label: string }[] = [
   { id: 'both', zh: '简繁', label: 'Les deux' },
 ]
 
-export function SettingsSheet({ words, deck, settings, onChange, onReset, onClose }: Props) {
+export function SettingsSheet({ words, deck, settings, onChange, onReset, onTour, onClose }: Props) {
   const [confirmReset, setConfirmReset] = useState(false)
   const { system } = settings
   const themeOn = settings.theme ? getThemes().find((t) => t.id === settings.theme) : undefined
@@ -266,6 +267,12 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
           >
             <RotateCcw size={16} />
             {confirmReset ? 'Confirmer : tout effacer' : 'Réinitialiser la progression'}
+          </button>
+        </Section>
+
+        <Section title="Aide">
+          <button type="button" onClick={onTour} className="flex w-full items-center justify-center gap-2 rounded-2xl border border-line bg-card py-3 font-medium">
+            <CircleHelp size={16} /> Revoir la visite guidée
           </button>
         </Section>
 

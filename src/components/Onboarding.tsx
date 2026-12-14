@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Sparkles } from 'lucide-react'
+import { ArrowLeft, Check, Compass } from 'lucide-react'
 import { useState } from 'react'
 import type { Settings } from '../lib/settings'
 import { ReminderPanel } from './ReminderPanel'
@@ -16,7 +16,7 @@ const GOALS: { n: number; title: string; time: string }[] = [
   { n: 50, title: 'Intensif', time: '~25 min par jour' },
 ]
 
-/** Premier lancement : bienvenue, niveau, objectif du jour, rappel. */
+/** Premier lancement : bienvenue, niveau, objectif du jour, rappel. La visite guidée suit. */
 export function Onboarding({ settings, onChange, onDone }: { settings: Settings; onChange: (s: Settings) => void; onDone: (start: boolean) => void }) {
   const [step, setStep] = useState(0)
   const last = 3
@@ -120,14 +120,9 @@ export function Onboarding({ settings, onChange, onDone }: { settings: Settings;
               {step === 0 ? 'C’est parti' : 'Continuer'}
             </button>
           ) : (
-            <>
-              <button type="button" onClick={() => onDone(true)} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-mandarine py-4 font-semibold text-ink active:scale-[0.98]">
-                <Sparkles size={18} /> Commencer ma première séance
-              </button>
-              <button type="button" onClick={() => onDone(false)} className="mt-1 w-full py-2.5 text-sm font-medium text-muted">
-                Plus tard, découvrir l’appli d’abord
-              </button>
-            </>
+            <button type="button" onClick={() => onDone(true)} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-mandarine py-4 font-semibold text-ink active:scale-[0.98]">
+              <Compass size={18} /> Découvrir l’appli en 1 minute
+            </button>
           )}
         </div>
       </div>

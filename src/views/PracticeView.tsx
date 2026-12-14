@@ -1,4 +1,4 @@
-import { ArrowLeft, Brush, Loader2, Shuffle, Trophy, X, type LucideIcon } from 'lucide-react'
+import { Brush, Loader2, Shuffle, Trophy, X, type LucideIcon } from 'lucide-react'
 import { Han, Pinyin } from '../components/Tones'
 import { useEffect, useMemo, useState } from 'react'
 import { Exercise } from '../components/Exercise'
@@ -17,7 +17,6 @@ import { SKILLS, type ProgressData, type Skill } from '../lib/progress'
 import { inScope } from '../lib/queue'
 import type { Settings } from '../lib/settings'
 import type { Deck } from '../lib/storage'
-import { WriteView } from './WriteView'
 import { FAMILIES, MODES, practiceWords, type Mode } from '../lib/modes'
 import { addWords, HARD, useLists } from '../lib/lists'
 
@@ -28,7 +27,8 @@ interface Props {
   progress: ProgressData
   onResult: (skill: Skill, correct: boolean) => void
   /** Mot à tracer en arrivant (depuis le dictionnaire) */
-  writeText?: string
+  /** « Tracé libre » : ouvre l'onglet Écriture */
+  onTrace: () => void
   /** Exercice à lancer en arrivant */
   autoStart?: string
   /** Liste de mots sur laquelle s'entraîner (Mes listes) */
@@ -46,10 +46,9 @@ export interface Question {
   example?: Example
 }
 
-export function PracticeView({ words, deck, settings, progress, onResult, writeText, autoStart, focus: focusIn }: Props) {
+export function PracticeView({ words, deck, settings, progress, onResult, onTrace, autoStart, focus: focusIn }: Props) {
   const [focus, setFocus] = useState(focusIn)
   const [session, setSession] = useState<{ mode: Mode; questions: Question[] } | null>(null)
-  const [tracing, setTracing] = useState(!!writeText)
 
   // Mots d'entraînement : ceux déjà étudiés, sinon les premiers des niveaux choisis
   const { candidates, studied } = useMemo(() => practiceWords(words, deck, settings, focus?.ids), [words, deck, settings, focus])
@@ -134,19 +133,6 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  if (tracing) {
-    return (
-      <div className="flex h-full flex-col">
-        <button type="button" onClick={() => setTracing(false)} className="mx-auto flex w-full max-w-md items-center gap-1.5 px-4 pt-2 text-sm font-medium text-accent">
-          <ArrowLeft size={16} /> Exercices
-        </button>
-        <div className="min-h-0 flex-1">
-          <WriteView words={words} deck={deck} settings={settings} initialText={writeText} />
-        </div>
-      </div>
-    )
-  }
-
   if (grammarQuiz) {
     return (
       <div className="mx-auto h-full max-w-md px-4 pt-3">
@@ -218,7 +204,7 @@ export function PracticeView({ words, deck, settings, progress, onResult, writeT
               const rate = stat && stat.total ? Math.round((stat.correct / stat.total) * 100) : null
               return <ModeTile key={id} icon={m.icon} title={m.title.replace('QCM · ', '')} desc={m.desc} rate={rate} note={id === 'oral' && !recordSupported ? 'micro indisponible : auto-évaluation' : undefined} onClick={() => start(id)} />
             })}
-            {f.title === 'Écriture' && <ModeTile icon={Brush} title="Tracé libre" desc="avec modèle et animation" jade onClick={() => setTracing(true)} />}
+            {f.title === 'Écriture' && <ModeTile icon={Brush} title="Tracé libre" desc="avec modèle et animation" jade onClick={onTrace} />}
           </div>
         </section>
       ))}

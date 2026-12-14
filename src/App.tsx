@@ -1,8 +1,9 @@
-import { Settings2 } from 'lucide-react'
+import { ChartNoAxesColumn, Settings2 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { BottomNav, type Tab } from './components/BottomNav'
 import { ActivitySheet } from './components/ActivitySheet'
 import { Onboarding } from './components/Onboarding'
+import { Tour } from './components/Tour'
 import { saveReminderState } from './lib/reminders'
 import { Annexes, type Annex } from './components/Annexes'
 import type { Mode } from './lib/modes'
@@ -26,6 +27,7 @@ const PracticeView = lazy(() => import('./views/PracticeView').then((m) => ({ de
 const ProgressView = lazy(() => import('./views/ProgressView').then((m) => ({ default: m.ProgressView })))
 const GrammarView = lazy(() => import('./views/GrammarView').then((m) => ({ default: m.GrammarView })))
 const DailyView = lazy(() => import('./views/DailyView').then((m) => ({ default: m.DailyView })))
+const WritingView = lazy(() => import('./views/WritingView').then((m) => ({ default: m.WritingView })))
 const DictionaryView = lazy(() => import('./views/DictionaryView').then((m) => ({ default: m.DictionaryView })))
 
 const TITLES: Record<Tab, { zh: string; fr: string }> = {
@@ -34,8 +36,18 @@ const TITLES: Record<Tab, { zh: string; fr: string }> = {
   practice: { zh: '练习', fr: 'Pratiquer' },
   grammar: { zh: '语法', fr: 'Grammaire' },
   daily: { zh: '今日', fr: 'Séance du jour' },
+  write: { zh: '书写', fr: 'Écriture' },
   dict: { zh: '词典', fr: 'Dictionnaire' },
   progress: { zh: '进步', fr: 'Progrès' },
+}
+
+/** Premier lancement guidé (pas pour ceux qui ont déjà des cartes) */
+function onboardingAtStart(): boolean {
+  try {
+    return !localStorage.getItem('hanzi-fr:onboarded') && !localStorage.getItem('hanzi-fr:srs:v1')
+  } catch {
+    return false
+  }
 }
 
 /** « HSK 1 », « HSK 1–3 », « HSK 1, 4 » */
@@ -58,13 +70,31 @@ export default function App() {
   const [dictTheme, setDictTheme] = useState<string | null>(null)
   const [hub, setHub] = useState(false)
   // Premier lancement guidé (pas pour ceux qui ont déjà des cartes)
-  const [onboarding, setOnboarding] = useState(() => {
+  const [onboarding, setOnboarding] = useState(onboardingAtStart)
+  // Visite guidée des rubriques : après le premier lancement, et une fois pour ceux qui avaient déjà l'appli
+  const [tour, setTour] = useState(() => {
     try {
-      return !localStorage.getItem('hanzi-fr:onboarded') && !localStorage.getItem('hanzi-fr:srs:v1')
+      return !onboardingAtStart() && !localStorage.getItem('hanzi-fr:tour')
     } catch {
       return false
     }
   })
+  const endTour = (start: boolean) => {
+    try {
+      localStorage.setItem('hanzi-fr:tour', '1')
+    } catch {
+      /* stockage indisponible */
+    }
+    setTour(false)
+    setTab(start ? 'daily' : 'home')
+  }
+  const startTour = () => {
+    setSettingsOpen(false)
+    setHub(false)
+    setAnnex(null)
+    setTab('home')
+    setTour(true)
+  }
   const [annex, setAnnex] = useState<{ page: Annex; lesson?: string } | null>(null)
   const [words, setWords] = useState<Word[] | null>(null)
   const [error, setError] = useState(false)
@@ -106,7 +136,7 @@ export default function App() {
   }
   const write = (h: string) => {
     setWriteText(h)
-    setTab('practice')
+    setTab('write')
   }
   const openTheme = (id: string) => {
     setDictTheme(id)
@@ -147,7 +177,7 @@ export default function App() {
     if (!first) setCelebrate({ badge: [...fresh].sort((a, b) => b.tier - a.tier)[0], more: fresh.length - 1 })
   }, [badges, badgeDates])
 
-  const fetchVocab = useCallback(() => loadVocab().then(setWords, () => setError(true)), [])
+  const fetchVocab = useCallback(() => loadVocab().then(setWords, () => setError(true)), [setWords, setError])
   useEffect(() => {
     void fetchVocab()
   }, [fetchVocab])
@@ -183,9 +213,20 @@ export default function App() {
           <span className="han text-muted">{TITLES[tab].zh}</span>
           <button
             type="button"
+            data-tour="progress"
+            onClick={() => setTab('progress')}
+            aria-label="Progrès"
+            aria-current={tab === 'progress' ? 'page' : undefined}
+            className={`ml-auto flex h-8 w-8 items-center justify-center rounded-full ${tab === 'progress' ? 'bg-accent text-onfill' : 'bg-accent-soft text-accent'}`}
+          >
+            <ChartNoAxesColumn size={17} strokeWidth={2.4} />
+          </button>
+          <button
+            type="button"
+            data-tour="settings"
             onClick={() => setSettingsOpen(true)}
             aria-label="Réglages : programme et niveaux"
-            className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-accent-soft py-1.5 pr-2.5 pl-3 text-xs font-semibold text-accent"
+            className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft py-1.5 pr-2.5 pl-3 text-xs font-semibold text-accent"
           >
             {SYSTEMS[settings.system].label === 'HSK 2.0' && <span className="opacity-70">2.0</span>}
             {levelsBadge(settings)}
@@ -237,19 +278,35 @@ export default function App() {
                 onDaily={() => setTab('daily')}
                 onAnnex={(page) => setAnnex({ page })}
                 onWrite={write}
+                onProgress={() => setTab('progress')}
+                onTour={startTour}
               />
             )}
             <Suspense fallback={<div className="p-8 text-center text-muted">Chargement…</div>}>
               {tab === 'practice' && (
                 <PracticeView
-                  key={`${writeText}|${practiceStart?.n ?? ''}`}
+                  key={practiceStart?.n ?? ''}
                   autoStart={practiceStart?.mode}
                   focus={practiceStart?.focus}
                   words={words}
                   deck={deck}
                   settings={settings}
                   progress={progress}
-                  writeText={writeText}
+                  onTrace={() => {
+                    setWriteText(undefined)
+                    setTab('write')
+                  }}
+                  onResult={(s, ok) => track(s, ok)}
+                />
+              )}
+              {tab === 'write' && (
+                <WritingView
+                  key={writeText ?? ''}
+                  words={words}
+                  deck={deck}
+                  settings={settings}
+                  progress={progress}
+                  initialText={writeText}
                   onResult={(s, ok) => track(s, ok)}
                 />
               )}
@@ -352,17 +409,20 @@ export default function App() {
         <Onboarding
           settings={settings}
           onChange={changeSettings}
-          onDone={(start) => {
+          onDone={() => {
             try {
               localStorage.setItem('hanzi-fr:onboarded', '1')
             } catch {
               /* stockage indisponible */
             }
             setOnboarding(false)
-            if (start) setTab('daily')
+            setTab('home')
+            setTour(true)
           }}
         />
       )}
+
+      {tour && !onboarding && words && tab === 'home' && <Tour startLabel={progress.activity && Object.keys(progress.activity).length ? undefined : 'Commencer ma première séance'} onDone={endTour} />}
 
       {hub && (
         <ActivitySheet
@@ -402,6 +462,7 @@ export default function App() {
             setSession((n) => n + 1)
             setSettingsOpen(false)
           }}
+          onTour={startTour}
           onClose={() => setSettingsOpen(false)}
         />
         </Suspense>

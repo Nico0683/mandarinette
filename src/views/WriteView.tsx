@@ -15,9 +15,11 @@ interface Props {
   deck: Deck
   settings: Settings
   initialText?: string
+  /** Hauteur réservée autour du canevas (en-tête, barres, réglages) */
+  reserve?: number
 }
 
-export function WriteView({ words, deck, settings, initialText }: Props) {
+export function WriteView({ words, deck, settings, initialText, reserve = 420 }: Props) {
   // Mots proposés : les derniers révisés, complétés par ceux des niveaux choisis
   const suggestions = useMemo(() => {
     const recent = words
@@ -47,12 +49,12 @@ export function WriteView({ words, deck, settings, initialText }: Props) {
   useLayoutEffect(() => {
     const update = () => {
       const w = (box.current?.clientWidth ?? 352) - 32
-      setSize(Math.round(Math.max(180, Math.min(w, window.innerHeight - 420, 420))))
+      setSize(Math.round(Math.max(180, Math.min(w, window.innerHeight - reserve, 420))))
     }
     update()
     window.addEventListener('resize', update)
     return () => window.removeEventListener('resize', update)
-  }, [])
+  }, [reserve])
 
   useEffect(() => {
     chipsRef.current?.querySelector('[data-active="true"]')?.scrollIntoView({ inline: 'center', block: 'nearest' })

@@ -9,9 +9,10 @@ Chaque mot est disponible en caractères **simplifiés et traditionnels** (régl
 
 | Écran | Contenu |
 | --- | --- |
-| **Barre du bas** | Accueil, Réviser, Dictionnaire, Progrès, et au centre le bouton **Activités** : tout ce qu'on peut faire en un seul endroit (séance du jour, révision, grammaire, chaque exercice, culture, voyage, listes, thèmes, radicaux, classificateurs). |
+| **Barre du bas** | Accueil, Réviser, **Écriture** (mise en avant en vermillon), Dictionnaire, et au centre le bouton **Activités** : tout ce qu'on peut faire en un seul endroit (séance du jour, révision, grammaire, chaque exercice, culture, voyage, listes, thèmes, radicaux, classificateurs). **Progrès** et **Réglages** sont en haut à droite. |
 | **Accueil** | Objectif du jour et bouton **Séance du jour**, mot du jour, puis **Culture**, **Voyage**, **Mes listes** (favoris, difficiles, listes personnelles), **Thèmes**, **Radicaux 部首**, **Classificateurs 量词**. |
-| **Premier lancement** | Bienvenue, choix du niveau, de l'objectif du jour et du rappel quotidien, puis première séance. |
+| **Premier lancement** | Bienvenue, choix du niveau, de l'objectif du jour et du rappel quotidien, puis **visite guidée** qui met en lumière chaque rubrique (à revoir depuis l'accueil ou les réglages ; montrée une fois aux utilisateurs existants). |
+| **Écriture 书写** | Tracé avec modèle, ordre des traits et animation (`hanzi-writer`), ou série de 10 caractères à écrire de mémoire. |
 | **Rappel quotidien** | Notification les jours sans pratique, à l'heure choisie (Android, appli installée : synchronisation périodique en arrière-plan, `public/rappel-sw.js`, sans serveur). Partout, iPhone compris : rappel d'agenda quotidien (.ics). |
 | **Séance du jour** | Une séance guidée d'une dizaine de minutes : jusqu'à 15 cartes à réviser, 6 exercices variés (sans oral, pour pouvoir la faire partout), 3 questions de grammaire et une question de culture, puis le bilan. |
 | **Réviser** | Répétition espacée **SM-2** (`src/lib/sm2.ts`), en **cartes** ou en **QCM** (bonne réponse = « Bien », erreur = « À revoir »). Sens 汉→FR ou FR→汉, audio zh-CN, autres lectures des polyphones. Programme (HSK 3.0 ou 2.0), niveaux, nouvelles cartes par jour et écriture (simplifiée, traditionnelle, les deux) réglables. |

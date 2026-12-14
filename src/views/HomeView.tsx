@@ -1,4 +1,4 @@
-import { ChevronRight, Compass, Flame, Layers, Sparkles, Star } from 'lucide-react'
+import { ChevronRight, CircleHelp, Compass, Flame, Layers, Sparkles, Star } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { AudioButton } from '../components/AudioButton'
 import { GoalRing } from '../components/GoalRing'
@@ -23,6 +23,9 @@ interface Props {
   onDaily: () => void
   onAnnex: (a: Annex) => void
   onWrite: (hanzi: string) => void
+  onProgress: () => void
+  /** Revoir la visite guidée */
+  onTour: () => void
 }
 
 function greeting(h: number) {
@@ -40,7 +43,7 @@ function hash(s: string) {
 }
 
 /** Accueil épuré : objectif du jour, reprise, mot du jour, et les pages à explorer. */
-export function HomeView({ words, deck, settings, progress, dueCount, onReview, onDaily, onAnnex, onWrite }: Props) {
+export function HomeView({ words, deck, settings, progress, dueCount, onReview, onDaily, onAnnex, onWrite, onProgress, onTour }: Props) {
   const { system, script } = settings
   const [detail, setDetail] = useState<Word | null>(null)
   const [done] = useState(dailyDone)
@@ -72,10 +75,10 @@ export function HomeView({ words, deck, settings, progress, dueCount, onReview, 
             <h2 className="font-display text-3xl leading-tight font-semibold">{hello.fr}</h2>
             <p className="han text-lg">{hello.zh}</p>
           </div>
-          <div className="flex flex-col items-center gap-1">
+          <button type="button" onClick={onProgress} aria-label="Objectif du jour : voir mes progrès" className="flex flex-col items-center gap-1">
             <GoalRing done={doneToday} goal={settings.dailyGoal} />
             <span className="text-[11px] font-medium">objectif du jour</span>
-          </div>
+          </button>
         </div>
         <p className="mt-2 text-sm">
           {done
@@ -91,6 +94,7 @@ export function HomeView({ words, deck, settings, progress, dueCount, onReview, 
         </p>
         <button
           type="button"
+          data-tour="daily"
           onClick={onDaily}
           className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-ink py-3.5 font-semibold text-onfill transition active:scale-[0.98]"
         >
@@ -136,6 +140,10 @@ export function HomeView({ words, deck, settings, progress, dueCount, onReview, 
           <Mini icon={<span className="han text-lg leading-none">量</span>} title="Classif." onClick={() => onAnnex('classifiers')} />
         </div>
       </Section>
+
+      <button type="button" onClick={onTour} className="mx-auto mt-6 flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-muted">
+        <CircleHelp size={16} /> Comment utiliser l’appli ?
+      </button>
 
       {detail && <WordDetail word={detail} words={words} deck={deck} system={system} script={script} onWrite={onWrite} onClose={() => setDetail(null)} />}
     </div>
