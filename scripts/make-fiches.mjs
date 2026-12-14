@@ -64,12 +64,12 @@ const meaning = (f) => {
 
 function vocabTable(words, { check = true } = {}) {
   const rows = words
-    .map((w) => {
+    .map((w, i) => {
       const trad = w.t && w.t !== w.h ? `<small>${esc(w.t)}</small>` : ''
-      return `<tr>${check ? '<td class="box"><span></span></td>' : ''}<td class="han zh">${esc(w.h)}${trad}</td><td class="py">${esc(w.p)}</td><td class="fr">${esc(meaning(w.f))}</td></tr>`
+      return `<tr><td class="n">${i + 1}</td>${check ? '<td class="box"><span></span></td>' : ''}<td class="han zh">${esc(w.h)}${trad}</td><td class="py">${esc(w.p)}</td><td class="fr">${esc(meaning(w.f))}</td></tr>`
     })
     .join('')
-  return `<table class="voc"><thead><tr>${check ? '<th class="box"></th>' : ''}<th>Caractères</th><th>Pinyin</th><th>Français</th></tr></thead><tbody>${rows}</tbody></table>`
+  return `<table class="voc"><thead><tr><th class="n">N°</th>${check ? '<th class="box"></th>' : ''}<th>Caractères</th><th>Pinyin</th><th>Français</th></tr></thead><tbody>${rows}</tbody></table>`
 }
 
 // --- Gabarit --------------------------------------------------------------
@@ -100,6 +100,8 @@ tbody tr:nth-child(even) td { background: #fcf8f2; }
 .voc .zh small { font-size: 9pt; color: #9a8d7f; margin-left: 5px; }
 .voc .py { color: #b9520b; font-weight: 600; white-space: nowrap; width: 1%; padding-right: 12px; }
 .voc .fr { color: #3a332c; }
+.n { width: 1%; white-space: nowrap; text-align: right; color: #9a8d7f; font-size: 8.5pt; padding-right: 4px; font-variant-numeric: tabular-nums; padding-top: 6px; }
+th.n { text-transform: none; }
 .box { width: 18px; padding-right: 0; }
 .box span { display: inline-block; width: 10px; height: 10px; border: 1.2px solid #c9b9a3; border-radius: 2px; margin-top: 4px; }
 .point { break-inside: avoid; border: 1px solid #ede3d3; border-radius: 12px; padding: 10px 14px; margin: 10px 0; }
@@ -148,7 +150,7 @@ for (const [sys, s] of Object.entries(SYS)) {
         title: `Vocabulaire HSK ${lbl}`,
         zh: '词汇表',
         sub: `${s.label} · ${words.length.toLocaleString('fr-FR')} mots · classés par ordre alphabétique du pinyin`,
-        intro: 'Cochez la case des mots que vous connaissez. Les caractères traditionnels sont indiqués en gris quand ils diffèrent.',
+        intro: 'Cochez la case des mots que vous connaissez : les numéros vous aident à compter vos mots appris. Les caractères traditionnels sont indiqués en gris quand ils diffèrent.',
         body: vocabTable(words),
       }),
     })
