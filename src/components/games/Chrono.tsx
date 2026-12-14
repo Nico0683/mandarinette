@@ -7,6 +7,7 @@ import type { Settings } from '../../lib/settings'
 import { shuffle } from '../../lib/shuffle'
 import type { Deck } from '../../lib/storage'
 import { Han, Pinyin } from '../Tones'
+import { sfx } from '../../lib/sfx'
 
 const DURATION = 60
 const PENALTY = 3
@@ -75,6 +76,7 @@ export function Chrono({ words, deck, settings, onPlay }: { words: Word[]; deck:
     if (phase !== 'done') return
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fin de partie
     setIsNew(saveScore('chrono', score))
+    sfx.fanfare()
     setRecord((r) => Math.max(r, score))
   }, [phase, score])
 
@@ -82,6 +84,7 @@ export function Chrono({ words, deck, settings, onPlay }: { words: Word[]; deck:
     if (!q || picked) return
     setPicked(w.id)
     const ok = w.id === q.word.id
+    sfx.answer(ok)
     onPlay()
     if (ok) {
       // 3 bonnes réponses d'affilée : 1 point de bonus

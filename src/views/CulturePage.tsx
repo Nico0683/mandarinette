@@ -11,6 +11,7 @@ import { shuffle } from '../lib/shuffle'
 import type { Skill } from '../lib/progress'
 import { audioSupported, speak } from '../lib/speech'
 import type { Deck } from '../lib/storage'
+import { sfx } from '../lib/sfx'
 
 interface Props {
   words: Word[]
@@ -251,6 +252,7 @@ function Quiz({ lesson, best, onResult, onDone }: { lesson: CultureLesson; best?
                     setPicked(k)
                     const ok = k === q.a
                     if (ok) setScore((s) => s + 1)
+                    sfx.answer(ok)
                     onResult(ok)
                   }}
                   className={`flex w-full items-center gap-2 rounded-2xl border-2 px-3 py-2.5 text-left ${

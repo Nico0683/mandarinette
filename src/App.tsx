@@ -5,6 +5,7 @@ import { ActivitySheet } from './components/ActivitySheet'
 import { Onboarding } from './components/Onboarding'
 import { Tour } from './components/Tour'
 import { saveReminderState } from './lib/reminders'
+import { setSoundsEnabled } from './lib/sfx'
 import { Annexes, type Annex } from './components/Annexes'
 import type { Mode } from './lib/modes'
 import { getThemes, levelLabel, loadVocab, SYSTEMS, type Word } from './data/vocab'
@@ -152,6 +153,7 @@ export default function App() {
   }, [progress.activity, remOn, remHour, settings.dailyGoal])
 
   useEffect(() => watchAppearance(settings.appearance), [settings.appearance])
+  useEffect(() => setSoundsEnabled(settings.sounds), [settings.sounds])
 
   // Badges : on note la date d'obtention et on fête les nouveaux
   const badges = useMemo(() => (words ? computeBadges(words, deck, progress, settings.system) : []), [words, deck, progress, settings.system])

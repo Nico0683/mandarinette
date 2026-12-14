@@ -6,6 +6,7 @@ import { loadRecords, saveScore } from '../../lib/games'
 import type { Settings } from '../../lib/settings'
 import { shuffle } from '../../lib/shuffle'
 import { AudioButton } from '../AudioButton'
+import { sfx } from '../../lib/sfx'
 
 const ROUNDS = 6
 const SECONDS = 20
@@ -97,12 +98,15 @@ export function RadicalHunt({ words, settings, onPlay }: { words: Word[]; settin
       setFound(f)
       setScore((s) => s + 10)
       onPlay()
-      if (f.length === round.targets.length) {
+      if (f.length < round.targets.length) sfx.correct()
+      else {
+        sfx.complete()
         // Bonus : les secondes restantes
         setScore((s) => s + left)
         setPhase('reveal')
       }
     } else {
+      sfx.wrong()
       setWrong(c)
       setScore((s) => Math.max(0, s - 5))
       setTimeout(() => setWrong(null), 500)
@@ -113,6 +117,7 @@ export function RadicalHunt({ words, settings, onPlay }: { words: Word[]; settin
     if (i + 1 < rounds.length) startRound(i + 1)
     else {
       setIsNew(saveScore('radicaux', score))
+      sfx.fanfare()
       setRecord((r) => Math.max(r, score))
       setPhase('done')
     }

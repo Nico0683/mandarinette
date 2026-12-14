@@ -7,6 +7,7 @@ import type { Settings } from '../lib/settings'
 import { AudioButton } from './AudioButton'
 import { Choices } from './Exercise'
 import { Han, Pinyin } from './Tones'
+import { sfx } from '../lib/sfx'
 
 /** Classificateurs : « 一 ＿ 书 », choisir le bon 量词. */
 export function MeasureExercise({ word, settings, onAnswer, onNext }: { word: Word; settings: Settings; onAnswer: (ok: boolean) => void; onNext: () => void }) {
@@ -47,6 +48,7 @@ export function MeasureExercise({ word, settings, onAnswer, onNext }: { word: Wo
           onPick={(c) => {
             if (done) return
             setPicked(c)
+            sfx.answer(c.correct)
             onAnswer(c.correct)
           }}
         />

@@ -1,6 +1,7 @@
 import HanziWriter, { type CharDataLoaderFn } from 'hanzi-writer'
 import { Eye, EyeOff, Lightbulb, Play, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { sfx } from '../lib/sfx'
 
 const CDN = 'https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0'
 
@@ -58,9 +59,17 @@ export function CharWriter({ char, size, onComplete, exercise = false }: Props) 
     void w.quiz({
       showHintAfterMisses: 3,
       leniency: 1.2,
-      onCorrectStroke: (d) => setStrokes({ done: d.strokeNum + 1, total: d.strokeNum + 1 + d.strokesRemaining }),
-      onMistake: () => setMistakes((m) => m + 1),
+      onCorrectStroke: (d) => {
+        // Dernier trait : le son « caractère terminé » le remplace
+        if (d.strokesRemaining > 0) sfx.stroke(d.strokeNum)
+        setStrokes({ done: d.strokeNum + 1, total: d.strokeNum + 1 + d.strokesRemaining })
+      },
+      onMistake: () => {
+        sfx.strokeMiss()
+        setMistakes((m) => m + 1)
+      },
       onComplete: (summary) => {
+        sfx.complete()
         setStatus('done')
         completeRef.current?.(summary.totalMistakes)
       },

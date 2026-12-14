@@ -9,6 +9,7 @@ import { AudioButton } from './AudioButton'
 import { OralPractice } from './OralPractice'
 import { Han, Pinyin } from './Tones'
 import { CharWriter } from './CharWriter'
+import { sfx } from '../lib/sfx'
 
 interface Props {
   word: Word
@@ -62,6 +63,8 @@ export function Exercise({ word, type, pool, settings, onAnswer, onNext }: Props
     if (result !== null) return
     setResult(ok)
     setNote(message ?? null)
+    // Écriture réussie : le son « caractère terminé » a déjà retenti
+    if (!(ok && type === 'writing')) sfx.answer(ok)
     onAnswer(ok)
   }
 

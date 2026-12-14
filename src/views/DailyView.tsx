@@ -16,6 +16,7 @@ import type { DailyStats, Deck } from '../lib/storage'
 import { Quiz } from './GrammarView'
 import { Session, type Question } from './PracticeView'
 import { ReviewView } from './ReviewView'
+import { sfx } from '../lib/sfx'
 
 type Step = 'review' | 'practice' | 'grammar' | 'culture' | 'done'
 const LABELS: Record<Exclude<Step, 'done'>, string> = { review: 'Cartes', practice: 'Exercices', grammar: 'Grammaire', culture: 'Culture' }
@@ -158,6 +159,7 @@ function CultureStep({ onResult, onLesson, onNext }: { onResult: (ok: boolean) =
                   disabled={picked !== null}
                   onClick={() => {
                     setPicked(i)
+                    sfx.answer(i === q.a)
                     onResult(i === q.a)
                   }}
                   className={`w-full rounded-2xl border-2 px-3 py-2.5 text-left ${
@@ -193,6 +195,9 @@ function CultureStep({ onResult, onLesson, onNext }: { onResult: (ok: boolean) =
 function Done({ progress, settings, score, onExit }: { progress: ProgressData; settings: Settings; score: { ok: number; total: number }; onExit: () => void }) {
   const today = progress.activity[dayKey()] ?? 0
   const series = streak(progress.activity)
+  useEffect(() => {
+    sfx.fanfare()
+  }, [])
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 px-6 text-center">
       <GoalRing done={today} goal={settings.dailyGoal} size={96} />

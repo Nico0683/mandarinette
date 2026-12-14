@@ -9,6 +9,7 @@ import { grammarReady, LEVEL_TITLES, loadGrammar, loadGrammarScores, pointQuiz, 
 import type { Skill } from '../lib/progress'
 import type { Settings } from '../lib/settings'
 import { audioSupported, speak } from '../lib/speech'
+import { sfx } from '../lib/sfx'
 
 interface Props {
   settings: Settings
@@ -225,6 +226,7 @@ export function Quiz({
   const answer = (ok: boolean) => {
     const next = [...answers, ok]
     setAnswers(next)
+    sfx.answer(ok)
     onResult(ok)
     if (next.length === questions.length) onDone?.(next.filter(Boolean).length / questions.length)
   }

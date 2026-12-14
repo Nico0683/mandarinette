@@ -5,6 +5,7 @@ import { agree, askPrice, bargain, GOODS, greet, lower, order, priceIs, pyOf, QT
 import type { Settings } from '../../lib/settings'
 import { shuffle } from '../../lib/shuffle'
 import { speak } from '../../lib/speech'
+import { sfx } from '../../lib/sfx'
 
 const CUSTOMERS = 4
 
@@ -142,10 +143,13 @@ export function Market({ settings, onPlay }: { settings: Settings; onPlay: () =>
     setPicked(i)
     onPlay()
     const ok = beat.options[i].ok
+    sfx.answer(ok)
     if (ok) {
       setScore((s) => s + 10)
       setGood((n) => n + 1)
-      if (beat.said) speak(zhOf(beat.said))
+      // La réplique après le petit son
+      const said = beat.said
+      if (said) setTimeout(() => speak(zhOf(said)), 450)
     }
   }
 
@@ -159,6 +163,7 @@ export function Market({ settings, onPlay }: { settings: Settings; onPlay: () =>
     }
     const final = score
     setIsNew(saveScore('marche', final))
+    sfx.fanfare()
     setRecord((r) => Math.max(r, final))
     setPhase('done')
   }

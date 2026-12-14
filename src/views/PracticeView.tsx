@@ -19,6 +19,7 @@ import type { Settings } from '../lib/settings'
 import type { Deck } from '../lib/storage'
 import { FAMILIES, MODES, practiceWords, type Mode } from '../lib/modes'
 import { addWords, HARD, useLists } from '../lib/lists'
+import { sfx } from '../lib/sfx'
 
 interface Props {
   words: Word[]
@@ -264,6 +265,11 @@ export function Session({
   const [i, setI] = useState(0)
   const [answers, setAnswers] = useState<boolean[]>([])
   const q = questions[i]
+  // Fin de série : petite fanfare
+  const finished = !q
+  useEffect(() => {
+    if (finished) sfx.fanfare()
+  }, [finished])
 
   if (!q) {
     const score = answers.filter(Boolean).length

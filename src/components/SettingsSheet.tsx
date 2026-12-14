@@ -1,4 +1,4 @@
-import { CircleHelp, Download, Moon, RotateCcw, Share2, Upload, Sun, SunMoon, X, type LucideIcon } from 'lucide-react'
+import { CircleHelp, Volume2, VolumeX, Download, Moon, RotateCcw, Share2, Upload, Sun, SunMoon, X, type LucideIcon } from 'lucide-react'
 import { shareApp } from '../lib/install'
 import { exportBackup, lastBackup, readBackup, restoreBackup, type BackupInfo } from '../lib/backup'
 import { TONE_CLASS, TONE_LEGEND } from '../lib/tones'
@@ -8,6 +8,7 @@ import { getThemes, levelLabel, levelOf, SYSTEMS, type HskSystem, type Script, t
 import { ThemeIcon } from './ThemeIcon'
 import type { Appearance, Settings } from '../lib/settings'
 import type { Deck } from '../lib/storage'
+import { setSoundsEnabled, sfx } from '../lib/sfx'
 
 interface Props {
   words: Word[]
@@ -136,6 +137,30 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onTour
               </button>
             ))}
           </div>
+        </Section>
+
+        <Section title="Sons" hint="Petits bruitages : bonne ou mauvaise réponse, chaque trait d’un caractère, fin de série. Créés par l’appli, sans fichier.">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.sounds}
+            onClick={() => {
+              const on = !settings.sounds
+              onChange({ ...settings, sounds: on })
+              if (on) {
+                setSoundsEnabled(true)
+                sfx.correct()
+              }
+            }}
+            className="flex w-full items-center justify-between rounded-2xl border border-line bg-card px-4 py-3 text-left"
+          >
+            <span className="flex items-center gap-2 font-medium">
+              {settings.sounds ? <Volume2 size={18} /> : <VolumeX size={18} />} Bruitages
+            </span>
+            <span className={`relative h-6 w-11 rounded-full transition ${settings.sounds ? 'bg-jade' : 'bg-line'}`}>
+              <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${settings.sounds ? 'left-[22px]' : 'left-0.5'}`} />
+            </span>
+          </button>
         </Section>
 
         <Section title="Couleurs des tons" hint="Pinyin et caractères prennent la couleur de leur ton. Masquées pendant les exercices sur les tons.">

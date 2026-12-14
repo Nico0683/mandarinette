@@ -7,6 +7,7 @@ import type { Settings } from '../lib/settings'
 import { audioSupported, speak } from '../lib/speech'
 import { Choices } from './Exercise'
 import { Han, Pinyin } from './Tones'
+import { sfx } from '../lib/sfx'
 
 /** Phrase à trous : la phrase d'exemple avec le mot masqué, sa traduction, 4 choix. */
 export function ClozeExercise({
@@ -42,6 +43,7 @@ export function ClozeExercise({
   function pick(c: Choice) {
     if (done) return
     setPicked(c)
+    sfx.answer(c.correct)
     onAnswer(c.correct)
     if (c.correct && audioSupported) speak(example.simp, 0.8)
   }

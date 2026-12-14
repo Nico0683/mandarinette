@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
 import { TIERS, type Badge } from '../lib/badges'
 import { BadgeMedal } from './BadgeMedal'
+import { sfx } from '../lib/sfx'
 
 /** Fenêtre « Nouveau badge ! » */
 export function BadgeCelebration({ badge, more, onClose, onSee }: { badge: Badge; more: number; onClose: () => void; onSee: () => void }) {
   useEffect(() => {
     navigator.vibrate?.(60)
+    sfx.fanfare()
   }, [])
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-6" onClick={onClose}>

@@ -5,6 +5,7 @@ import type { Example } from '../lib/examples'
 import { shuffle } from '../lib/exercise'
 import { audioSupported, speak } from '../lib/speech'
 import { Han, Pinyin } from './Tones'
+import { sfx } from '../lib/sfx'
 
 interface Chip {
   key: number
@@ -51,6 +52,7 @@ export function OrderExercise({
     if (!nextBank.length) {
       const ok = nextPicked.map((x) => x.simp).join('') === target
       setResult(ok)
+      sfx.answer(ok)
       onAnswer(ok)
       if (ok && audioSupported) speak(example.simp, 0.8)
     }
