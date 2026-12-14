@@ -122,14 +122,25 @@ th.n { text-transform: none; }
 .cols > * { break-inside: avoid; }
 .mw td.zh { font-size: 15pt; width: 1%; white-space: nowrap; }
 .mw td.py { color: #b9520b; font-weight: 600; width: 1%; white-space: nowrap; }
+.credits { margin-top: 22px; padding-top: 8px; border-top: 1px solid #e3d6c3; font-size: 7.5pt; line-height: 1.45; color: #7a6e62; break-inside: avoid; }
 .mw .nouns { font-family: 'Noto Sans SC'; color: #5b5047; font-size: 9.5pt; }
 `
 
-function page({ title, zh, sub, intro, body }) {
+// Sources et licence imprimées à la fin de chaque fiche
+const HSK_NOTE = '« HSK » désigne le test officiel de Chinese Testing International (CTI) ; Mandarinette est indépendante, ni affiliée à CTI ni approuvée par elle.'
+const FONTS_NOTE = 'Polices : Noto Sans SC, Inter et Fredoka (SIL Open Font License 1.1).'
+const CREDITS = {
+  vocab: `Listes HSK : complete-hsk-vocabulary, drkameleon (MIT). Traductions : CFDICT © Chine Informations (CC BY-SA 3.0, chine.in) et CxDICT, licryle (CC BY-SA 4.0). <b>Cette fiche est diffusée sous licence CC BY-SA 4.0</b> (creativecommons.org/licenses/by-sa/4.0/deed.fr) : vous pouvez la copier, la modifier et la partager, en citant ces sources et sous la même licence. ${HSK_NOTE} ${FONTS_NOTE}`,
+  original: `Contenu original créé pour Mandarinette, avec l’aide d’outils d’intelligence artificielle ; pinyin vérifié avec pinyin-pro (MIT). ${HSK_NOTE} ${FONTS_NOTE}`,
+  classifiers: `Classificateurs des noms : complete-hsk-vocabulary, drkameleon (MIT) ; explications originales créées pour Mandarinette. ${FONTS_NOTE}`,
+}
+
+function page({ title, zh, sub, intro, body, credits = 'original' }) {
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8">${fontCss}<style>${CSS}</style></head><body>
 <header class="cover"><img src="${logo}" alt=""><div><h1>${esc(title)}${zh ? `<span class="han">${zh}</span>` : ''}</h1><p>${sub}</p></div></header>
 ${intro ? `<p class="intro">${intro}</p>` : ''}
-${body}</body></html>`
+${body}
+<footer class="credits"><b>Sources et licences.</b> ${CREDITS[credits]} Mandarinette : nico0683.github.io/mandarinette</footer></body></html>`
 }
 
 // --- Les fiches -----------------------------------------------------------
@@ -153,6 +164,7 @@ for (const [sys, s] of Object.entries(SYS)) {
         sub: `${s.label} · ${words.length.toLocaleString('fr-FR')} mots · classés par ordre alphabétique du pinyin`,
         intro: 'Cochez la case des mots que vous connaissez : les numéros vous aident à compter vos mots appris. Les caractères traditionnels sont indiqués en gris quand ils diffèrent.',
         body: vocabTable(words),
+        credits: 'vocab',
       }),
     })
   }
@@ -227,6 +239,7 @@ add({
     title: 'Vocabulaire par thème',
     zh: '主题词汇',
     sub: `${themes.length} thèmes du quotidien, mots les plus courants d’abord`,
+    credits: 'vocab',
     body: themes
       .map((t) => {
         const words = t.words.map((h) => byHanzi.get(h)).filter(Boolean)
@@ -275,6 +288,7 @@ add({
   download: 'Mandarinette - Classificateurs',
   html: page({
     title: 'Les classificateurs',
+    credits: 'classifiers',
     zh: '量词',
     sub: `${Object.keys(cls.measures).length} classificateurs, du plus courant au plus rare, avec des noms qui les emploient`,
     intro: 'Entre un nombre (ou 这, 那) et un nom, le chinois place un classificateur : 一<b>本</b>书 « un livre », 两<b>只</b>猫 « deux chats ».',
@@ -314,7 +328,7 @@ for (const f of fiches) {
     preferCSSPageSize: true,
     displayHeaderFooter: true,
     headerTemplate: '<span></span>',
-    footerTemplate: footer(f.download.replace('Mandarinette - ', '')),
+    footerTemplate: footer(f.download.replace('Mandarinette - ', '') + (f.group.startsWith('Vocabulaire') || f.id === 'themes' ? ' · CC BY-SA 4.0' : '')),
   })
   const buf = readFileSync(`${OUT}/${file}`)
   const pages = (buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length

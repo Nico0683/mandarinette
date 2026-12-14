@@ -337,8 +337,28 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onTour
               : aucune donnée collectée, votre progression reste sur votre appareil.
             </li>
             <li>
-              Le vocabulaire traduit de Mandarinette (fichier <code>data/hsk.json</code>) est dérivé de CFDICT et diffusé sous la même
-              licence, CC BY-SA 4.0.
+              Le vocabulaire traduit de Mandarinette (fichier <code>data/hsk.json</code>) et les fiches PDF qui le reprennent sont dérivés de
+              CFDICT et diffusés sous la même licence,{' '}
+              <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noreferrer" className="underline decoration-line underline-offset-2">
+                CC BY-SA 4.0
+              </a>
+              .
+            </li>
+            <li>
+              Leçons, exercices, illustrations, sons et voix : créés pour Mandarinette, avec l’aide d’outils d’intelligence artificielle.
+            </li>
+            <li>
+              « HSK » désigne le test officiel de Chinese Testing International (CTI). Mandarinette est indépendante, ni affiliée à CTI ni
+              approuvée par elle.
+            </li>
+            <li>
+              <a href={`${import.meta.env.BASE_URL}licences-tierces.txt`} target="_blank" rel="noreferrer" className="font-semibold text-accent underline underline-offset-2">
+                Licences des composants
+              </a>{' '}
+              ·{' '}
+              <a href={`${import.meta.env.BASE_URL}mentions-legales.html`} target="_blank" rel="noreferrer" className="font-semibold text-accent underline underline-offset-2">
+                Mentions légales
+              </a>
             </li>
           </ul>
         </Section>
@@ -357,9 +377,12 @@ const CREDITS: [string, string, string][] = [
   ['Radicaux et composants', 'Make Me a Hanzi, dictionary.txt (LGPL-3, modifié)', `${import.meta.env.BASE_URL}data/LICENSE-chars.txt`],
   ['Illustrations culture', 'Mandarinette, dessins originaux (CC0)', `${import.meta.env.BASE_URL}culture/LICENCE.txt`],
   ['Voix', 'Kokoro-82M v1.1-zh, hexgrad (Apache 2.0), via sherpa-onnx', 'https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh'],
+  ['Classificateurs', 'complete-hsk-vocabulary (MIT), explications originales', 'https://github.com/drkameleon/complete-hsk-vocabulary'],
   ['Écriture au doigt', 'hanzi-writer, David Chanin (MIT)', 'https://github.com/chanind/hanzi-writer'],
   ['Pinyin', 'pinyin-pro (MIT)', 'https://github.com/zh-lx/pinyin-pro'],
-  ['Police', 'Fredoka (SIL Open Font License)', 'https://github.com/hafontia-zz/Fredoka'],
+  ['Police', 'Fredoka (SIL Open Font License) ; fiches PDF : Noto Sans SC et Inter (OFL)', 'https://github.com/hafontia-zz/Fredoka'],
+  ['Interface', 'React (MIT), Workbox (MIT)', `${import.meta.env.BASE_URL}licences-tierces.txt`],
+  ['Bruitages', 'synthétisés par l’appli (aucun fichier)', `${import.meta.env.BASE_URL}licences-tierces.txt`],
   ['Icônes', 'Lucide (ISC)', 'https://lucide.dev'],
 ]
 

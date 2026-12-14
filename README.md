@@ -105,4 +105,7 @@ Mise en page HTML imprimée par Chromium (Playwright). Les polices (Noto Sans SC
   et, pour ~500 entrées absentes, les compléments générés de [CxDICT](https://github.com/licryle/CxDICT) (CC BY-SA 4.0).
   `public/data/hsk.json` est donc une œuvre dérivée sous **CC BY-SA 4.0**.
 - Radicaux et composants : `dictionary.txt` de [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) (LGPL-3, modifié ; voir `public/data/LICENSE-chars.txt`).
+- Fiches PDF : celles qui reprennent les traductions (vocabulaire HSK, thèmes) sont sous **CC BY-SA 4.0**, sources imprimées en fin de fiche.
+- Composants logiciels et polices (MIT, ISC, OFL) : `public/licences-tierces.txt` (`node scripts/make-licences.mjs`).
+- Mentions légales : `public/mentions-legales.html` (éditeur non professionnel, hébergeur GitHub). « HSK » désigne le test de Chinese Testing International : Mandarinette n'y est pas affiliée.
 - Tracés des caractères : [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data) / Make Me a Hanzi (Arphic Public License, copie dans `public/hanzi-data/ARPHICPL.TXT`).
