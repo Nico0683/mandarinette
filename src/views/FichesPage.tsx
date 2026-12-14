@@ -12,6 +12,8 @@ interface Fiche {
   download: string
   pages: number
   size: number
+  /** Empreinte du fichier : change à chaque nouvelle version */
+  v?: string
 }
 
 const base = import.meta.env.BASE_URL
@@ -21,7 +23,9 @@ export function FichesPage({ settings, onClose }: { settings: Settings; onClose:
   const [fiches, setFiches] = useState<Fiche[] | null>(null)
   const [error, setError] = useState(false)
   useEffect(() => {
-    fetch(`${base}fiches/fiches.json`)
+    // Ancien cache des fiches (versions périmées)
+    if ('caches' in window) void caches.delete('fiches-v1')
+    fetch(`${base}fiches/fiches.json?t=${Date.now()}`, { cache: 'no-store' })
       .then((r) => (r.ok ? (r.json() as Promise<{ fiches: Fiche[] }>) : Promise.reject(new Error(String(r.status)))))
       .then((d) => setFiches(d.fiches), () => setError(true))
   }, [])
@@ -78,8 +82,8 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 
 /** Télécharge le vrai fichier PDF (et non la page de l'appli) sous un nom lisible */
 async function save(f: Fiche) {
-  const url = `${base}fiches/${f.file}`
-  const r = await fetch(url)
+  const url = `${base}fiches/${f.file}?v=${f.v ?? Date.now()}`
+  const r = await fetch(url, { cache: 'no-cache' })
   const blob = await r.blob()
   if (!r.ok || !blob.type.includes('pdf')) throw new Error('pas un PDF')
   const href = URL.createObjectURL(blob)

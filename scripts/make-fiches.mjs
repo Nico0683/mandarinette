@@ -4,6 +4,7 @@
 //   node scripts/make-fiches.mjs hsk3-1     → seulement celles dont l'identifiant commence ainsi
 // Polices (Noto Sans SC, Inter, Fredoka) : téléchargées une fois dans scripts/sources/fonts/ (npm pack).
 import { execSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
@@ -318,7 +319,7 @@ for (const f of fiches) {
   const buf = readFileSync(`${OUT}/${file}`)
   const pages = (buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length
   const size = statSync(`${OUT}/${file}`).size
-  manifest.push({ id: f.id, file, group: f.group, title: f.title, desc: f.desc, download: `${f.download}.pdf`, pages, size })
+  manifest.push({ id: f.id, file, group: f.group, title: f.title, desc: f.desc, download: `${f.download}.pdf`, pages, size, v: createHash('sha1').update(buf).digest('hex').slice(0, 8) })
   console.log(`${file.padEnd(26)} ${String(pages).padStart(4)} p. ${(size / 1024).toFixed(0).padStart(6)} Ko`)
 }
 await browser.close()

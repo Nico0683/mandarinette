@@ -36,7 +36,7 @@ export default defineConfig({
         // Les fichiers ouverts directement (fiches PDF, confidentialité) ne doivent pas recevoir la page de l'appli
         navigateFallbackDenylist: [/\/fiches\//, /\.pdf$/, /confidentialite/],
         // ~3 000 fichiers de tracés : mis en cache à la demande plutôt que préchargés
-        globIgnores: ['hanzi-data/**', 'audio/**', 'phrases/**', 'examples/**', 'og.png'],
+        globIgnores: ['fiches/**', 'hanzi-data/**', 'audio/**', 'phrases/**', 'examples/**', 'og.png'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
           {
@@ -56,10 +56,10 @@ export default defineConfig({
             options: { cacheName: 'phrases-v1', expiration: { maxEntries: 1000 }, cacheableResponse: { statuses: [200] } },
           },
           {
-            // Fiches PDF : gardées après le premier téléchargement, mises à jour en arrière-plan
-            urlPattern: ({ url }) => url.pathname.includes('/fiches/') && url.pathname.endsWith('.pdf'),
-            handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'fiches-v1', expiration: { maxEntries: 30 }, cacheableResponse: { statuses: [200] } },
+            // Fiches PDF et leur liste : toujours la dernière version en ligne, la copie gardée sert hors connexion
+            urlPattern: ({ url }) => url.pathname.includes('/fiches/'),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'fiches-v2', expiration: { maxEntries: 40 }, cacheableResponse: { statuses: [200] } },
           },
           {
             // Phrases d'exemple (64 fichiers) : à la demande, mises à jour en arrière-plan
