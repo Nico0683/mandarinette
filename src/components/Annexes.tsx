@@ -5,7 +5,7 @@ import type { Settings } from '../lib/settings'
 import type { Deck } from '../lib/storage'
 
 /** Pages annexes, ouvertes depuis l'accueil ou le bouton central (chargées à la demande) */
-export type Annex = 'lists' | 'themes' | 'radicals' | 'classifiers' | 'culture' | 'travel' | 'fiches'
+export type Annex = 'lists' | 'themes' | 'radicals' | 'classifiers' | 'culture' | 'travel' | 'fiches' | 'games'
 
 const ListsPage = lazy(() => import('../views/ListsPage').then((m) => ({ default: m.ListsPage })))
 const ThemesPage = lazy(() => import('../views/ThemesPage').then((m) => ({ default: m.ThemesPage })))
@@ -13,6 +13,7 @@ const RadicalsPage = lazy(() => import('../views/RadicalsPage').then((m) => ({ d
 const ClassifiersPage = lazy(() => import('../views/ClassifiersPage').then((m) => ({ default: m.ClassifiersPage })))
 const CulturePage = lazy(() => import('../views/CulturePage').then((m) => ({ default: m.CulturePage })))
 const FichesPage = lazy(() => import('../views/FichesPage').then((m) => ({ default: m.FichesPage })))
+const GamesPage = lazy(() => import('../views/GamesPage').then((m) => ({ default: m.GamesPage })))
 const TravelPage = lazy(() => import('../views/TravelPage').then((m) => ({ default: m.TravelPage })))
 
 interface Props {
@@ -26,10 +27,13 @@ interface Props {
   onPractice: (mode: string, focus?: { name: string; ids: string[] }) => void
   onTheme: (id: string) => void
   onResult: (skill: Skill, ok: boolean) => void
+  /** Réponse dans un jeu (objectif du jour) */
+  onPlay: () => void
+  onReview: () => void
   onClose: () => void
 }
 
-export function Annexes({ annex, lesson, words, deck, settings, onWrite, onPractice, onTheme, onResult, onClose }: Props) {
+export function Annexes({ annex, lesson, words, deck, settings, onWrite, onPractice, onTheme, onResult, onPlay, onReview, onClose }: Props) {
   const { system, script } = settings
   const common = { words, deck, system, script, onWrite, onClose }
   return (
@@ -40,6 +44,7 @@ export function Annexes({ annex, lesson, words, deck, settings, onWrite, onPract
       {annex === 'radicals' && <RadicalsPage {...common} />}
       {annex === 'classifiers' && <ClassifiersPage {...common} onPractice={() => onPractice('measure')} />}
       {annex === 'travel' && <TravelPage onClose={onClose} />}
+      {annex === 'games' && <GamesPage words={words} deck={deck} settings={settings} onPlay={onPlay} onReview={onReview} onWrite={onWrite} onClose={onClose} />}
       {annex === 'fiches' && <FichesPage settings={settings} onClose={onClose} />}
     </Suspense>
   )

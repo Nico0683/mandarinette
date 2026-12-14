@@ -4,6 +4,7 @@ import { dailyDone } from '../lib/daily'
 import { FAMILIES, MODES, type Mode } from '../lib/modes'
 import { useBackClose } from '../lib/useBack'
 import type { Annex } from './Annexes'
+import { Plant } from './games/Garden'
 
 interface Props {
   dueCount: number
@@ -55,6 +56,20 @@ export function ActivitySheet({ dueCount, onDaily, onReview, onGrammar, onPracti
           </span>
           <ChevronRight size={20} />
         </button>
+
+        <div className="mt-2">
+          <button type="button" onClick={go(() => onAnnex('games'))} className="flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-[#bfe3f5] to-[#9fd08a] px-3.5 py-3 text-left text-[#24452a] active:scale-[0.98] dark:from-[#1d3a4d] dark:to-[#3f6b3a] dark:text-ink">
+            <span className="flex shrink-0 -space-x-2">
+              <Plant stage="flower" size={34} />
+              <Plant stage="plant" level={3} size={30} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-lg leading-tight font-semibold">Jeux et défis <span className="han text-sm font-normal">游戏</span></span>
+              <span className="block truncate text-xs">Mon jardin, au marché, radicaux, chrono</span>
+            </span>
+            <ChevronRight size={18} />
+          </button>
+        </div>
 
         <div className="mt-2 grid grid-cols-2 gap-2">
           <Big icon={Layers} title="Réviser" text={dueCount ? `${dueCount} carte${dueCount > 1 ? 's' : ''}` : 'tout est à jour'} onClick={go(onReview)} />

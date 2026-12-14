@@ -5,6 +5,7 @@ import { GoalRing } from '../components/GoalRing'
 import { InstallCard } from '../components/InstallCard'
 import { Han, Pinyin } from '../components/Tones'
 import { WordDetail } from '../components/LazyWordDetail'
+import { Plant } from '../components/games/Garden'
 import { levelOf, mainForm, otherForm, type Word } from '../data/vocab'
 import { useLists } from '../lib/lists'
 import { dayKey, streak, type ProgressData } from '../lib/progress'
@@ -129,7 +130,18 @@ export function HomeView({ words, deck, settings, progress, dueCount, onReview, 
       )}
 
       <Section title="Découvrir">
-        <div className="grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => onAnnex('games')} className="flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-[#bfe3f5] to-[#9fd08a] px-3.5 py-3 text-left text-[#24452a] active:scale-[0.98] dark:from-[#1d3a4d] dark:to-[#3f6b3a] dark:text-ink">
+          <span className="flex shrink-0 -space-x-2">
+            <Plant stage="flower" size={34} />
+            <Plant stage="plant" level={3} size={30} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-lg leading-tight font-semibold">Jeux et défis <span className="han text-sm font-normal">游戏</span></span>
+            <span className="block truncate text-xs">Mon jardin, au marché, radicaux, chrono</span>
+          </span>
+          <ChevronRight size={18} />
+        </button>
+        <div className="mt-2 grid grid-cols-2 gap-2">
           <Picture img="culture/lanterne.svg" title="Culture" zh="文化" text="31 leçons illustrées" onClick={() => onAnnex('culture')} />
           <Picture img="culture/valise.svg" title="Voyage" zh="旅游" text="75 phrases utiles" onClick={() => onAnnex('travel')} />
         </div>

@@ -401,6 +401,11 @@ export default function App() {
             openTheme(id)
           }}
           onResult={(s, ok) => track(s, ok)}
+          onPlay={() => track()}
+          onReview={() => {
+            setAnnex(null)
+            setTab('review')
+          }}
           onClose={() => setAnnex(null)}
         />
       )}

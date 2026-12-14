@@ -46,7 +46,7 @@ const STEPS: Step[] = [
     target: 'hub',
     title: 'Le bouton Activités',
     zh: '活动',
-    text: 'Tout le reste est ici : exercices (sens, tons, pinyin, oral, phrases…), grammaire, leçons de culture, phrases de voyage, vos listes.',
+    text: 'Tout le reste est ici : jeux et défis, exercices (sens, tons, pinyin, oral, phrases…), grammaire, culture, phrases de voyage, fiches PDF, vos listes.',
   },
   {
     target: 'write',

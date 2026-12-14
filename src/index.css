@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Variante sombre : classe .dark sur <html> (réglage Apparence) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   /* Charte Mandarinette (docs/charte-graphique.html) */
   --color-paper: #fbf5ec;
@@ -116,6 +119,28 @@ button {
 }
 .animate-pop {
   animation: pop 180ms ease-out;
+}
+
+/* Mauvaise réponse dans les jeux */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+.animate-shake {
+  animation: shake 220ms ease-in-out 2;
+}
+/* Plante qui pousse (jardin) */
+@keyframes grow {
+  from { transform: scale(0.3) translateY(6px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+.animate-grow {
+  animation: grow 400ms ease-out both;
+  transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-shake, .animate-grow { animation: none; }
 }
 
 /* Grille 米字格 en simple décor (le défilement reste possible) */
