@@ -35,24 +35,38 @@ export const audioSupported = typeof window !== 'undefined' && ('Audio' in windo
 export function speak(text: string, rate = 0.8) {
   if (speechSupported) window.speechSynthesis.cancel()
   player?.pause()
-  if (HAN_ONLY.test(text) && !missing.has(text) && 'Audio' in window) {
-    const a = new Audio(`${import.meta.env.BASE_URL}audio/${encodeURIComponent(text)}.mp3`)
-    player = a
-    let done = false
-    const fallback = () => {
-      if (done) return
-      done = true
-      missing.add(text)
-      if (player === a) speakTts(text.replace(/~\d$/, ''), rate)
-    }
-    a.addEventListener('error', fallback)
-    a.play().catch((e: unknown) => {
-      // lecture refusée par le navigateur (pas de geste) : rien à faire ; fichier absent : synthèse
-      if (!(e instanceof DOMException && e.name === 'NotAllowedError')) fallback()
-    })
-    return
+  if (!('Audio' in window)) return speakTts(text, rate)
+  if (HAN_ONLY.test(text)) return play(`audio/${encodeURIComponent(text)}.mp3`, text.replace(/~\d$/, ''), rate)
+  // Phrases enregistrées (voyage, grammaire) : fichier nommé d'après l'empreinte du texte
+  const key = fnv(text.replace(/\s/g, ''))
+  play(`phrases/${key}.mp3`, text, rate, rate < 0.7 ? 0.75 : 1)
+}
+
+/** Empreinte FNV-1a 32 bits (la même que le script d'enregistrement) */
+function fnv(s: string) {
+  let h = 2166136261
+  for (const c of s) h = Math.imul(h ^ c.codePointAt(0)!, 16777619)
+  return (h >>> 0).toString(16).padStart(8, '0')
+}
+
+/** Joue un fichier audio ; s'il n'existe pas, synthèse du navigateur */
+function play(path: string, text: string, rate: number, speed = 1) {
+  if (missing.has(path)) return speakTts(text, rate)
+  const a = new Audio(`${import.meta.env.BASE_URL}${path}`)
+  a.playbackRate = speed
+  player = a
+  let done = false
+  const fallback = () => {
+    if (done) return
+    done = true
+    missing.add(path)
+    if (player === a) speakTts(text, rate)
   }
-  speakTts(text, rate)
+  a.addEventListener('error', fallback)
+  a.play().catch((e: unknown) => {
+    // lecture refusée par le navigateur (pas de geste) : rien à faire ; fichier absent : synthèse
+    if (!(e instanceof DOMException && e.name === 'NotAllowedError')) fallback()
+  })
 }
 
 function speakTts(text: string, rate: number) {

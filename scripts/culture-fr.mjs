@@ -377,7 +377,7 @@ export const LESSONS = [
     intro: 'Les petits Chinois apprennent par cœur des poèmes vieux de plus de mille ans. Les plus célèbres datent de la dynastie Tang, l’âge d’or de la poésie : un recueil en rassemble trois cents, le 唐诗三百首.',
     parts: [
       ['Li Bai et Du Fu', 'Li Bai 李白, le « poète immortel », chante le vin, la lune et la liberté ; Du Fu 杜甫, le « poète historien », décrit les souffrances de son temps. Leurs poèmes sont courts, souvent quatre vers de cinq ou sept caractères, rimés et rythmés par les tons.'],
-      ['Un poème à lire', 'Voici 春晓 « L’aube de printemps » de Meng Haoran : 春眠不觉晓 « au printemps, le sommeil ne voit pas venir l’aube », 处处闻啼鸟 « partout on entend chanter les oiseaux », 夜来风雨声 « la nuit, bruit du vent et de la pluie », 花落知多少 « combien de fleurs sont tombées ? »'],
+      ['Un poème à lire', 'Voici 春晓 « L’aube de printemps » de Meng Haoran :\n\n春眠不觉晓 au printemps, le sommeil ne voit pas venir l’aube,\n处处闻啼鸟 partout on entend chanter les oiseaux.\n夜来风雨声 La nuit, bruit du vent et de la pluie :\n花落知多少 combien de fleurs sont tombées ?'],
       ['Toujours vivante', 'Les vers des Tang sont partout : dans les manuels, les chansons, les publicités et même les conversations. Pour encourager quelqu’un à voir plus loin, on cite 更上一层楼 « monter encore d’un étage », tiré d’un poème de Wang Zhihuan.'],
     ],
     fact: 'Le poème 静夜思 de Li Bai, sur la lune et le mal du pays, est sans doute le plus connu de Chine : presque tous les Chinois peuvent le réciter.',

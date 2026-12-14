@@ -1,0 +1,4 @@
+Phrases (voyage, exemples de grammaire) enregistrées avec Kokoro-82M v1.1-zh (hexgrad, licence Apache 2.0),
+voix zf_007, via sherpa-onnx (Apache 2.0), à partir du pinyin calculé par scripts/pinyin-lib.mjs.
+Nom de fichier : empreinte FNV-1a 32 bits du texte (src/lib/speech.ts).
+https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh

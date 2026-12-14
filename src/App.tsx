@@ -2,6 +2,8 @@ import { Settings2 } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { BottomNav, type Tab } from './components/BottomNav'
 import { ActivitySheet } from './components/ActivitySheet'
+import { Onboarding } from './components/Onboarding'
+import { saveReminderState } from './lib/reminders'
 import { Annexes, type Annex } from './components/Annexes'
 import type { Mode } from './lib/modes'
 import { getThemes, levelLabel, loadVocab, SYSTEMS, type Word } from './data/vocab'
@@ -55,6 +57,14 @@ export default function App() {
   const [practiceStart, setPracticeStart] = useState<{ mode: string; n: number; focus?: { name: string; ids: string[] } } | null>(null)
   const [dictTheme, setDictTheme] = useState<string | null>(null)
   const [hub, setHub] = useState(false)
+  // Premier lancement guidé (pas pour ceux qui ont déjà des cartes)
+  const [onboarding, setOnboarding] = useState(() => {
+    try {
+      return !localStorage.getItem('hanzi-fr:onboarded') && !localStorage.getItem('hanzi-fr:srs:v1')
+    } catch {
+      return false
+    }
+  })
   const [annex, setAnnex] = useState<{ page: Annex; lesson?: string } | null>(null)
   const [words, setWords] = useState<Word[] | null>(null)
   const [error, setError] = useState(false)
@@ -102,6 +112,14 @@ export default function App() {
     setDictTheme(id)
     setTab('dict')
   }
+
+  // Le service worker lit l'état du rappel (actif, heure, dernier jour de pratique)
+  const { on: remOn, hour: remHour } = settings.reminder
+  useEffect(() => {
+    const days = Object.keys(progress.activity).filter((d) => progress.activity[d] > 0).sort()
+    const last = days.at(-1) ?? null
+    void saveReminderState({ on: remOn, hour: remHour, lastActive: last, goalDone: last ? (progress.activity[last] ?? 0) >= settings.dailyGoal : false })
+  }, [progress.activity, remOn, remHour, settings.dailyGoal])
 
   useEffect(() => watchAppearance(settings.appearance), [settings.appearance])
 
@@ -327,6 +345,22 @@ export default function App() {
           }}
           onResult={(s, ok) => track(s, ok)}
           onClose={() => setAnnex(null)}
+        />
+      )}
+
+      {onboarding && words && (
+        <Onboarding
+          settings={settings}
+          onChange={changeSettings}
+          onDone={(start) => {
+            try {
+              localStorage.setItem('hanzi-fr:onboarded', '1')
+            } catch {
+              /* stockage indisponible */
+            }
+            setOnboarding(false)
+            if (start) setTab('daily')
+          }}
         />
       )}
 

@@ -3,6 +3,7 @@ import { shareApp } from '../lib/install'
 import { exportBackup, lastBackup, readBackup, restoreBackup, type BackupInfo } from '../lib/backup'
 import { TONE_CLASS, TONE_LEGEND } from '../lib/tones'
 import { useMemo, useState } from 'react'
+import { ReminderPanel } from './ReminderPanel'
 import { getThemes, levelLabel, levelOf, SYSTEMS, type HskSystem, type Script, type Word } from '../data/vocab'
 import { ThemeIcon } from './ThemeIcon'
 import type { Appearance, Settings } from '../lib/settings'
@@ -240,6 +241,10 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onClos
               </button>
             ))}
           </div>
+        </Section>
+
+        <Section title="Rappel quotidien" hint="Un petit rappel les jours où vous n’avez pas encore pratiqué.">
+          <ReminderPanel settings={settings} onChange={onChange} />
         </Section>
 
         <Section title="Sauvegarde" hint="Votre progression n’est que sur ce téléphone. Gardez-en une copie pour la retrouver sur un autre appareil ou après avoir vidé le navigateur.">

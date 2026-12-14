@@ -31,8 +31,10 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,json}'],
+        // Rappel quotidien (notifications)
+        importScripts: ['rappel-sw.js'],
         // ~3 000 fichiers de tracés : mis en cache à la demande plutôt que préchargés
-        globIgnores: ['hanzi-data/**', 'audio/**', 'examples/**', 'og.png'],
+        globIgnores: ['hanzi-data/**', 'audio/**', 'phrases/**', 'examples/**', 'og.png'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
           {
@@ -44,6 +46,12 @@ export default defineConfig({
               expiration: { maxEntries: 13000 },
               cacheableResponse: { statuses: [200] },
             },
+          },
+          {
+            // Phrases enregistrées (voyage, grammaire) : à l'écoute
+            urlPattern: ({ url }) => url.pathname.includes('/phrases/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'phrases-v1', expiration: { maxEntries: 1000 }, cacheableResponse: { statuses: [200] } },
           },
           {
             // Phrases d'exemple (64 fichiers) : à la demande, mises à jour en arrière-plan

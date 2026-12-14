@@ -284,7 +284,8 @@ export function Quiz({
           {i + 1}/{questions.length}
         </span>
       </div>
-      <p className="mb-2 text-xs font-medium text-muted">{q.point.title}</p>
+      {/* Le titre du point peut contenir la réponse (« Avoir, il y a : 有 ») : affiché après la réponse */}
+      <p className="mb-2 text-xs font-medium text-muted">{answers.length > i ? q.point.title : `Grammaire · HSK ${q.point.level}`}</p>
       <div className="min-h-0 flex-1">
         {q.cloze ? (
           <ClozeExercise key={i} example={q.example} settings={settings} grammar={q.cloze} onAnswer={answer} onNext={() => setI((n) => n + 1)} />

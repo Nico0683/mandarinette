@@ -15,12 +15,14 @@ export interface Settings {
   appearance: Appearance
   /** Objectif du jour : nombre de cartes et d'exercices */
   dailyGoal: number
+  /** Rappel quotidien (notification, si le téléphone le permet) à partir de cette heure */
+  reminder: { on: boolean; hour: number }
 }
 
 export type Appearance = 'auto' | 'light' | 'dark'
 
 const KEY = 'hanzi-fr:settings:v1'
-export const DEFAULT_SETTINGS: Settings = { system: 'hsk3', levels: [1], newPerDay: 10, script: 'both', toneColors: true, theme: null, appearance: 'auto', dailyGoal: 20 }
+export const DEFAULT_SETTINGS: Settings = { system: 'hsk3', levels: [1], newPerDay: 10, script: 'both', toneColors: true, theme: null, appearance: 'auto', dailyGoal: 20, reminder: { on: false, hour: 19 } }
 
 export function loadSettings(): Settings {
   try {

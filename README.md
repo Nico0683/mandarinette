@@ -11,6 +11,8 @@ Chaque mot est disponible en caractères **simplifiés et traditionnels** (régl
 | --- | --- |
 | **Barre du bas** | Accueil, Réviser, Dictionnaire, Progrès, et au centre le bouton **Activités** : tout ce qu'on peut faire en un seul endroit (séance du jour, révision, grammaire, chaque exercice, culture, voyage, listes, thèmes, radicaux, classificateurs). |
 | **Accueil** | Objectif du jour et bouton **Séance du jour**, mot du jour, puis **Culture**, **Voyage**, **Mes listes** (favoris, difficiles, listes personnelles), **Thèmes**, **Radicaux 部首**, **Classificateurs 量词**. |
+| **Premier lancement** | Bienvenue, choix du niveau, de l'objectif du jour et du rappel quotidien, puis première séance. |
+| **Rappel quotidien** | Notification les jours sans pratique, à l'heure choisie (Android, appli installée : synchronisation périodique en arrière-plan, `public/rappel-sw.js`, sans serveur). Partout, iPhone compris : rappel d'agenda quotidien (.ics). |
 | **Séance du jour** | Une séance guidée d'une dizaine de minutes : jusqu'à 15 cartes à réviser, 6 exercices variés (sans oral, pour pouvoir la faire partout), 3 questions de grammaire et une question de culture, puis le bilan. |
 | **Réviser** | Répétition espacée **SM-2** (`src/lib/sm2.ts`), en **cartes** ou en **QCM** (bonne réponse = « Bien », erreur = « À revoir »). Sens 汉→FR ou FR→汉, audio zh-CN, autres lectures des polyphones. Programme (HSK 3.0 ou 2.0), niveaux, nouvelles cartes par jour et écriture (simplifiée, traditionnelle, les deux) réglables. |
 | **Pratiquer** | Rangé en familles (vocabulaire, écoute et prononciation, écriture, phrases et grammaire). Séries de 10 exercices sur vos mots étudiés (les plus fragiles d'abord) : QCM sens, QCM caractères, QCM tons, pinyin au clavier, **oral** (enregistrement et analyse des tons sur l'appareil), **phrases** à remettre dans l'ordre, **phrases à trous**, **classificateurs** (一本书), **grammaire**, **écriture** de mémoire (`hanzi-writer`), ou mélange. Plus le tracé libre avec modèle et animation. Possibilité de s'entraîner sur une de ses listes. |
@@ -74,6 +76,7 @@ npm run data:build   # reconstruit public/data/hsk.json
 Radicaux et classificateurs : `node scripts/build-chars.mjs` (→ `public/data/chars.json`, d'après Make Me a Hanzi, LGPL-3)
 et `node scripts/build-classifiers.mjs` (→ `public/data/classifiers.json`).
 Culture : textes dans `scripts/culture-fr.mjs`, illustrations SVG originales (CC0) générées par `node scripts/make-culture-art.mjs` (→ `public/culture/`), puis `node scripts/build-culture.mjs` (→ `public/data/culture.json`).
+Voix des phrases (voyage, exemples de grammaire) : 216 fichiers `public/phrases/<empreinte>.mp3`, enregistrés avec Kokoro (voix zf_007) comme les mots ; l'empreinte FNV-1a du texte relie phrase et fichier (`src/lib/speech.ts`), la synthèse du navigateur prend le relais pour les autres phrases.
 Voyage : phrases dans `scripts/travel-fr.mjs`, puis `node scripts/build-travel.mjs` (→ `public/data/travel.json`). Le pinyin des textes (culture, voyage) est calculé par `scripts/pinyin-lib.mjs` (vocabulaire HSK, pinyin-pro et corrections de noms propres).
 Grammaire : contenu dans `scripts/grammar-fr.mjs`, puis `node scripts/build-grammar.mjs` (→ `public/data/grammar.json`, pinyin et traditionnel calculés). Noms français : `scripts/radicals-fr.json`, `scripts/classifiers-fr.json`.
 

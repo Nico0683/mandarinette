@@ -29,6 +29,8 @@ export function OralPractice({ word, done, onAnswer }: Props) {
   const syl = syllablesOf(word)
   const [state, setState] = useState<'idle' | 'recording' | 'result'>('idle')
   const [level, setLevel] = useState(0)
+  // Auto-évaluation choisie (pas de micro, ou impossible de parler maintenant)
+  const [manual, setManual] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [check, setCheck] = useState<ToneCheck | null>(null)
   const [voice, setVoice] = useState<Recording | null>(null)
@@ -79,12 +81,17 @@ export function OralPractice({ word, done, onAnswer }: Props) {
     })
   }
 
-  if (!recordSupported) {
+  if (!recordSupported || manual) {
     return (
       <div className="space-y-2">
         <p className="rounded-2xl bg-accent-soft px-4 py-3 text-sm text-accent">
-          Le micro n’est pas accessible sur ce navigateur. Écoutez, répétez à voix haute, puis évaluez-vous.
+          {manual ? 'Écoutez le modèle, répétez dans votre tête ou à voix basse, puis évaluez-vous.' : 'Le micro n’est pas accessible sur ce navigateur. Écoutez, répétez à voix haute, puis évaluez-vous.'}
         </p>
+        {manual && audioSupported && (
+          <button type="button" onClick={() => void playModel()} className="flex w-full items-center justify-center gap-2 rounded-2xl border border-line bg-card py-3 font-semibold text-accent">
+            <Volume2 size={18} /> Écouter le modèle
+          </button>
+        )}
         {!done && (
           <div className="grid grid-cols-2 gap-2">
             <button type="button" onClick={() => onAnswer(false)} className="rounded-2xl border border-line bg-card py-3.5 font-semibold">
@@ -151,6 +158,11 @@ export function OralPractice({ word, done, onAnswer }: Props) {
             ? 'Touchez le micro pour réessayer.'
             : 'Écoutez le modèle, touchez le micro puis dites le mot.'}
       </p>
+      {!check && state !== 'recording' && (
+        <button type="button" onClick={() => setManual(true)} className="mt-1 text-xs font-medium text-accent underline underline-offset-2">
+          Impossible de parler maintenant ? S’auto-évaluer
+        </button>
+      )}
     </div>
   )
 }

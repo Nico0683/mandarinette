@@ -159,7 +159,7 @@ function Lesson({
       {lesson.parts.map(([title, text]) => (
         <section key={title} className="mt-4">
           <h3 className="font-display text-lg font-semibold text-accent">{title}</h3>
-          <p className="mt-1 leading-relaxed">
+          <p className="mt-1 leading-relaxed whitespace-pre-line">
             <Rich text={text} />
           </p>
         </section>
