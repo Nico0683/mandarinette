@@ -139,7 +139,7 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onTour
           </div>
         </Section>
 
-        <Section title="Sons" hint="Petits bruitages : bonne ou mauvaise réponse, chaque trait d’un caractère, fin de série. Créés par l’appli, sans fichier.">
+        <Section title="Sons" hint="Petits bruitages : bonne ou mauvaise réponse, chaque trait d’un caractère, fin de série. Créés par l’appli, sans fichier. Montez le volume « multimédia » du téléphone.">
           <button
             type="button"
             role="switch"
@@ -161,6 +161,21 @@ export function SettingsSheet({ words, deck, settings, onChange, onReset, onTour
               <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${settings.sounds ? 'left-[22px]' : 'left-0.5'}`} />
             </span>
           </button>
+          {settings.sounds && (
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {(
+                [
+                  ['Bonne', () => sfx.correct()],
+                  ['Erreur', () => sfx.wrong()],
+                  ['Traits', () => [0, 1, 2, 3].forEach((k) => setTimeout(() => (k < 3 ? sfx.stroke(k) : sfx.complete()), k * 260))],
+                ] as const
+              ).map(([l, f]) => (
+                <button key={l} type="button" onClick={f} className="rounded-xl border border-line bg-card py-2 text-sm font-medium">
+                  ▶ {l}
+                </button>
+              ))}
+            </div>
+          )}
         </Section>
 
         <Section title="Couleurs des tons" hint="Pinyin et caractères prennent la couleur de leur ton. Masquées pendant les exercices sur les tons.">
