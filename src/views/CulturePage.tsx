@@ -73,7 +73,7 @@ export function CulturePage({ words, deck, system, script, onWrite, onResult, on
           {data.categories.map((c) => (
             <section key={c.id} className="mb-5">
               <h3 className="mb-2 flex items-baseline gap-2 text-xs font-semibold tracking-wide text-muted uppercase">
-                {c.label} <span className="han text-sm font-normal normal-case">{c.zh}</span>
+                {c.label} <span className="han text-sm font-normal normal-case">{c.zh}</span> <span className="font-normal tracking-normal normal-case">{c.py}</span>
               </h3>
               <ul className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
                 {data.lessons
@@ -91,7 +91,9 @@ export function CulturePage({ words, deck, system, script, onWrite, onResult, on
                         </span>
                         <span className="block px-3 pt-2 pb-2.5">
                           <span className="block text-sm leading-tight font-semibold">{l.title}</span>
-                          <span className="han text-xs text-muted">{l.zh}</span>
+                          <span className="text-xs text-muted">
+                            <span className="han">{l.zh}</span> {l.py}
+                          </span>
                         </span>
                       </button>
                     </li>
@@ -139,21 +141,25 @@ function Lesson({
         <h2 className="font-display text-2xl leading-tight font-semibold">{lesson.title}</h2>
       </div>
       <button type="button" onClick={() => speak(lesson.zh)} className="han mt-0.5 inline-flex items-center gap-1.5 text-xl text-accent">
-        {lesson.zh} {audioSupported && <Volume2 size={16} />}
+        {lesson.zh} <span className="font-sans text-base">{lesson.py}</span> {audioSupported && <Volume2 size={16} />}
       </button>
-      <p className="mt-3 text-[17px] leading-relaxed">{lesson.intro}</p>
+      <p className="mt-3 text-[17px] leading-relaxed">
+        <Rich text={lesson.intro} />
+      </p>
 
       {lesson.parts.map(([title, text]) => (
         <section key={title} className="mt-4">
           <h3 className="font-display text-lg font-semibold text-accent">{title}</h3>
-          <p className="mt-1 leading-relaxed">{text}</p>
+          <p className="mt-1 leading-relaxed">
+            <Rich text={text} />
+          </p>
         </section>
       ))}
 
       <div className="mt-5 flex gap-2.5 rounded-2xl bg-lune px-4 py-3">
         <Sparkles size={18} className="mt-0.5 shrink-0 text-accent" />
         <p className="text-[15px] leading-relaxed">
-          <b>Le saviez-vous ?</b> {lesson.fact}
+          <b>Le saviez-vous ?</b> <Rich text={lesson.fact} />
         </p>
       </div>
 
@@ -221,7 +227,9 @@ function Quiz({ lesson, best, onResult, onDone }: { lesson: CultureLesson; best?
       </h3>
       {q ? (
         <>
-          <p className="mb-3 font-medium">{q.q}</p>
+          <p className="mb-3 font-medium">
+            <Rich text={q.q} />
+          </p>
           <div className="space-y-2">
             {q.order.map((k) => {
               const state = picked === null ? 'idle' : k === q.a ? 'right' : k === picked ? 'wrong' : 'dim'
@@ -246,7 +254,9 @@ function Quiz({ lesson, best, onResult, onDone }: { lesson: CultureLesson; best?
                           : 'border-line bg-paper'
                   }`}
                 >
-                  <span className="flex-1">{q.c[k]}</span>
+                  <span className="flex-1">
+                    <Rich text={q.c[k]} />
+                  </span>
                   {state === 'right' && <Check size={18} />}
                   {state === 'wrong' && <X size={18} />}
                 </button>
@@ -255,7 +265,9 @@ function Quiz({ lesson, best, onResult, onDone }: { lesson: CultureLesson; best?
           </div>
           {picked !== null && (
             <div className="animate-pop mt-3">
-              <p className="text-sm leading-relaxed text-ink/80">{q.why}</p>
+              <p className="text-sm leading-relaxed text-ink/80">
+                <Rich text={q.why} />
+              </p>
               <button
                 type="button"
                 onClick={() => {
@@ -290,5 +302,28 @@ function Quiz({ lesson, best, onResult, onDone }: { lesson: CultureLesson; best?
         </div>
       )}
     </section>
+  )
+}
+
+/** Texte avec « {汉字|pīnyīn} » : les caractères suivis de leur pinyin entre parenthèses */
+function Rich({ text }: { text: string }) {
+  const parts = text.split(/\{([^|{}]+)\|([^{}]*)\}/)
+  return (
+    <>
+      {parts.map((p, i) =>
+        i % 3 === 0 ? (
+          p
+        ) : i % 3 === 1 ? (
+          <span key={i} className="han whitespace-nowrap">
+            {p}
+          </span>
+        ) : (
+          <span key={i} className="text-[0.92em] whitespace-nowrap opacity-65">
+            {' '}
+            ({p})
+          </span>
+        ),
+      )}
+    </>
   )
 }

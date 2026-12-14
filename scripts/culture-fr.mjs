@@ -8,6 +8,7 @@ export const CATEGORIES = [
   { id: 'cuisine', label: 'Gastronomie', zh: '美食' },
   { id: 'usages', label: 'Savoir-vivre', zh: '礼仪' },
   { id: 'ecriture', label: 'Langue et écriture', zh: '文字' },
+  { id: 'pays', label: 'Villes, peuples et langues', zh: '中国' },
   { id: 'symboles', label: 'Symboles et société', zh: '文化' },
 ]
 
@@ -127,7 +128,7 @@ export const LESSONS = [
     id: 'the', cat: 'cuisine', img: 'theiere', title: 'Le thé', zh: '茶',
     intro: 'La Chine est le berceau du thé, bu depuis des millénaires. Le boire, l’offrir, le préparer : c’est tout un art de vivre.',
     parts: [
-      ['Six familles de thé', 'On distingue le thé vert 绿茶 (comme le célèbre 龙井 de Hangzhou), le thé blanc, le thé jaune, le oolong 乌龙茶, le thé « rouge » 红茶 et le thé sombre, comme le 普洱 pu’er.'],
+      ['Six familles de thé', 'On distingue le thé vert 绿茶 (comme le célèbre 龙井 de Hangzhou), le thé blanc, le thé jaune, le oolong 乌龙茶, le thé « rouge » 红茶 et le thé sombre, comme le 普洱.'],
       ['Rouge, pas noir', 'Attention : ce que nous appelons « thé noir » se dit en chinois 红茶, « thé rouge », d’après la couleur de l’infusion. Le « thé noir » chinois 黑茶 est encore autre chose : un thé fermenté comme le pu’er.'],
       ['Merci avec les doigts', 'Quand quelqu’un vous ressert du thé, on peut le remercier en tapotant deux doigts sur la table. La tradition raconte qu’un empereur voyageant incognito servit le thé à ses compagnons, qui ne pouvaient pas se prosterner sans le trahir.'],
     ],
@@ -271,6 +272,72 @@ export const LESSONS = [
     ],
   },
 
+  // ───────────── Villes, peuples et langues ─────────────
+  {
+    id: 'geographie', cat: 'pays', img: 'montagnes', title: 'Un pays-continent', zh: '地理',
+    intro: 'Avec 9,6 millions de km², la Chine est grande comme dix-sept fois la France, et compte environ 1,4 milliard d’habitants. Elle est divisée en 23 provinces 省, cinq régions autonomes, quatre municipalités (Pékin, Shanghai, Tianjin, Chongqing) et deux régions administratives spéciales : Hong Kong et Macao.',
+    parts: [
+      ['Deux grands fleuves', 'Le 长江 Chángjiāng « long fleuve », que nous appelons Yangtsé, coule sur 6 300 km : c’est le plus long d’Asie. Plus au nord, le 黄河 Huánghé, le fleuve Jaune, chargé de limons, a vu naître la civilisation chinoise ; on l’appelle la « rivière mère ».'],
+      ['Du toit du monde à la mer', 'Le relief descend comme un escalier, d’ouest en est : 西高东低 « haut à l’ouest, bas à l’est ». À l’ouest, le plateau tibétain et l’Everest, 珠穆朗玛峰 ; au nord, les déserts et les steppes ; à l’est, les grandes plaines et les côtes, où vit la plus grande partie de la population.'],
+      ['Le nord et le sud', 'Une ligne passant par les monts Qinling 秦岭 sépare deux mondes. Au nord 北方, climat sec, hivers glacials, et l’on mange du blé : nouilles, raviolis, pains vapeur. Au sud 南方, climat humide, rizières, et le riz 米饭 à chaque repas.'],
+    ],
+    fact: 'Malgré ses 5 000 km d’est en ouest, toute la Chine vit à l’heure de Pékin 北京时间 : en hiver, au Xinjiang, le soleil se lève vers 10 h du matin !',
+    words: [['中国', 'la Chine'], ['地图', 'carte (géographique)'], ['长江', 'le Yangtsé'], ['黄河', 'le fleuve Jaune'], ['北方', 'le nord'], ['南方', 'le sud'], ['省', 'province'], ['河', 'rivière, fleuve']],
+    quiz: [
+      { q: 'Quel est le plus long fleuve de Chine ?', c: ['Le fleuve Jaune 黄河', 'Le Yangtsé 长江', 'Le Mékong'], a: 1, why: '长江 Chángjiāng, 6 300 km, le plus long d’Asie.' },
+      { q: 'Combien de fuseaux horaires utilise la Chine ?', c: ['Un seul', 'Trois', 'Cinq'], a: 0, why: 'Tout le pays suit l’heure de Pékin 北京时间.' },
+      { q: 'Que mange-t-on traditionnellement plutôt dans le nord ?', c: ['Du riz', 'Du blé : nouilles, raviolis, pains', 'Du maïs'], a: 1, why: 'Le nord cultive le blé, le sud le riz.' },
+    ],
+  },
+  {
+    id: 'villes', cat: 'pays', img: 'gratteciel', title: 'Les grandes villes', zh: '城市',
+    intro: 'La Chine compte plus de cent villes de plus d’un million d’habitants. Leurs noms ont souvent un sens : 北京 Běijīng, c’est la « capitale du Nord », 南京 Nánjīng la « capitale du Sud », 上海 Shànghǎi « sur la mer ».',
+    parts: [
+      ['Pékin, la capitale', '北京 est la capitale depuis près de 600 ans. On y visite la Cité interdite 故宫 Gùgōng, palais des empereurs Ming et Qing, la place Tian’anmen 天安门, le temple du Ciel, et l’on se promène dans les 胡同, ruelles traditionnelles bordées de maisons à cour carrée.'],
+      ['Shanghai, la vitrine', '上海, la plus grande ville du pays, avec près de 25 millions d’habitants, est son cœur économique. Le long du fleuve, le Bund 外滩 aligne ses bâtiments des années 1920 face aux gratte-ciel de Pudong 浦东 Pǔdōng, dont la tour de Shanghai, 632 mètres.'],
+      ['Et bien d’autres', '西安 Xī’ān, ancienne capitale au départ de la route de la Soie, garde l’armée de terre cuite 兵马俑. 成都 Chéngdū est la ville des pandas et du piment. 广州 Guǎngzhōu (Canton) est le berceau de la cuisine cantonaise. 深圳 Shēnzhèn, simple bourg en 1980, est devenue une métropole de 17 millions d’habitants et la capitale de l’électronique.'],
+    ],
+    fact: 'Un dicton célèbre vante deux villes voisines : 上有天堂，下有苏杭 « au ciel il y a le paradis, sur terre il y a Suzhou et Hangzhou », pour leurs canaux, leurs jardins et le lac de l’Ouest 西湖.',
+    words: [['城市', 'ville'], ['首都', 'capitale'], ['北京', 'Pékin'], ['上海', 'Shanghai'], ['南京', 'Nankin'], ['西安', 'Xi’an'], ['广州', 'Canton'], ['香港', 'Hong Kong']],
+    quiz: [
+      { q: 'Que signifie 北京 ?', c: ['La ville du nord', 'La capitale du Nord', 'La montagne du nord'], a: 1, why: '北 nord, 京 capitale. Et 南京 : capitale du Sud.' },
+      { q: 'Quelle ville était un simple bourg en 1980 ?', c: ['Shenzhen 深圳', 'Xi’an 西安', 'Pékin 北京'], a: 0, why: 'Zone économique spéciale dès 1980, elle a grandi à une vitesse record.' },
+      { q: 'Où voir l’armée de terre cuite ?', c: ['À Shanghai', 'À Xi’an', 'À Canton'], a: 1, why: 'Les 兵马俑 bīngmǎyǒng, près de Xi’an, gardent le tombeau du premier empereur.' },
+    ],
+  },
+  {
+    id: 'ethnies', cat: 'pays', img: 'motifs', title: 'Les 56 ethnies', zh: '民族',
+    intro: 'La Chine reconnaît officiellement 56 ethnies, 民族. Les Han 汉族 forment environ 91 % de la population ; les 55 autres, les « minorités nationales » 少数民族, réunissent plus de 120 millions de personnes, presque deux fois la population de la France.',
+    parts: [
+      ['Les Han', 'Les Han tirent leur nom de la dynastie Han (206 av. J.-C. – 220). C’est de là que viennent les mots 汉字 « caractères des Han » et 汉语 « langue des Han », le chinois.'],
+      ['Quelques minorités', 'Les Zhuang 壮族, la plus nombreuse avec près de 20 millions de personnes, vivent surtout au Guangxi. Les Hui 回族 sont musulmans et parlent chinois. Les Ouïghours 维吾尔族 au Xinjiang parlent une langue turque. Les Tibétains 藏族, les Mongols 蒙古族 (et leur yourte 蒙古包), les Miao 苗族, célèbres pour leurs parures d’argent… chacun a sa langue, ses costumes et ses fêtes.'],
+      ['Des langues sur les billets', 'Cinq régions autonomes portent le nom d’une minorité : Mongolie-Intérieure, Xinjiang, Tibet, Guangxi et Ningxia. Regardez un billet de banque chinois : en plus du chinois et du pinyin, il porte des inscriptions en mongol, tibétain, ouïghour et zhuang.'],
+    ],
+    fact: 'Au Yunnan, les Dai 傣族 fêtent leur Nouvel An en avril avec la fête de l’eau 泼水节 : tout le monde s’asperge joyeusement, car l’eau porte bonheur.',
+    words: [['民族', 'ethnie, nationalité'], ['汉族', 'les Han'], ['少数民族', 'minorité ethnique'], ['蒙古包', 'yourte'], ['语言', 'langue'], ['衣服', 'vêtements']],
+    quiz: [
+      { q: 'Combien d’ethnies la Chine reconnaît-elle officiellement ?', c: ['12', '56', '100'], a: 1, why: 'Les Han et 55 minorités nationales.' },
+      { q: 'Quelle est la minorité la plus nombreuse ?', c: ['Les Zhuang 壮族', 'Les Mongols 蒙古族', 'Les Tibétains 藏族'], a: 0, why: 'Près de 20 millions de Zhuang, surtout au Guangxi.' },
+      { q: 'Que fait-on à la fête de l’eau des Dai ?', c: ['On nage dans le fleuve', 'On s’asperge d’eau pour se porter bonheur', 'On boit de l’eau de source'], a: 1, why: '泼水节 pōshuǐjié : « la fête où l’on jette de l’eau ».' },
+    ],
+  },
+  {
+    id: 'dialectes', cat: 'pays', img: 'bulles', title: 'Mandarin, cantonais et dialectes', zh: '方言',
+    intro: 'Le chinois que vous apprenez est le 普通话 « langue commune », fondé sur la prononciation de Pékin. On l’appelle 国语 à Taïwan et 华语 à Singapour. Mais à côté, on parle en Chine des dizaines de 方言, souvent incompréhensibles entre eux.',
+    parts: [
+      ['Une famille de langues', 'Les linguistes distinguent une dizaine de grands groupes. Le mandarin domine le nord et le sud-ouest. Au sud-est, on parle le wu 吴语 (Shanghai), le cantonais 粤语 (Canton, Hong Kong), le min 闽语 (Fujian, Taïwan), le hakka 客家话… Ils sont aussi différents entre eux que le français, l’italien et l’espagnol.'],
+      ['Le cantonais', 'Parlé par environ 80 millions de personnes et par beaucoup de Chinois d’outre-mer, le cantonais compte six tons et garde des sons anciens disparus du mandarin. 你好 s’y prononce « néih hóu ». Des mots comme dim sum, wok ou kung-fu nous viennent de lui.'],
+      ['Une seule écriture', 'Ce qui unit tout le monde, ce sont les caractères : un Pékinois et un Cantonais ne se comprennent pas à l’oral, mais lisent les mêmes caractères. C’est pourquoi presque toutes les émissions de télévision sont sous-titrées !'],
+    ],
+    fact: 'Le mot « thé » vient du min du Fujian, où 茶 se dit « tê » : les marchands hollandais l’y ont rapporté. Les Portugais, eux, passaient par Canton et Macao, d’où leur « chá », proche du mandarin chá.',
+    words: [['普通话', 'mandarin standard'], ['方言', 'dialecte'], ['汉语', 'langue chinoise'], ['中文', 'chinois (langue)'], ['广东话|Guǎngdōnghuà', 'cantonais'], ['听不懂', 'ne pas comprendre (à l’oral)']],
+    quiz: [
+      { q: 'Sur quelle prononciation le 普通话 est-il fondé ?', c: ['Celle de Shanghai', 'Celle de Pékin', 'Celle de Canton'], a: 1, why: 'La prononciation de Pékin et la grammaire des œuvres modernes.' },
+      { q: 'Pourquoi la télévision chinoise est-elle presque toujours sous-titrée ?', c: ['Pour les sourds uniquement', 'Parce que les dialectes diffèrent mais les caractères sont communs', 'C’est obligatoire pour la publicité'], a: 1, why: 'Tout le monde lit les mêmes caractères, même sans se comprendre à l’oral.' },
+      { q: 'D’où vient le mot français « thé » ?', c: ['Du cantonais', 'Du min du Fujian', 'Du japonais'], a: 1, why: '« tê » en min, rapporté par les Hollandais.' },
+    ],
+  },
+
   // ───────────── Symboles et société ─────────────
   {
     id: 'zodiaque', cat: 'symboles', img: 'cheval', title: 'Le zodiaque chinois', zh: '生肖',
@@ -281,7 +348,7 @@ export const LESSONS = [
       ['L’année de son signe', 'L’année de son propre signe, 本命年, passe pour une année délicate : on porte alors du rouge, souvent des chaussettes ou une ceinture, pour se protéger.'],
     ],
     fact: 'Le chat n’est pas dans le zodiaque : selon la légende, le rat avait promis de le réveiller pour la course… et a « oublié ». Depuis, chats et rats sont ennemis.',
-    words: [['属', 'être né sous le signe de'], ['马', 'cheval'], ['龙', 'dragon'], ['猴子', 'singe'], ['狗', 'chien'], ['猫', 'chat']],
+    words: [['属', 'être né sous le signe de'], ['鼠', '1. rat'], ['牛', '2. bœuf'], ['虎', '3. tigre'], ['兔', '4. lapin'], ['龙', '5. dragon'], ['蛇', '6. serpent'], ['马', '7. cheval'], ['羊', '8. chèvre, mouton'], ['猴', '9. singe'], ['鸡', '10. coq'], ['狗', '11. chien'], ['猪', '12. cochon'], ['猫', 'chat (absent du zodiaque !)']],
     quiz: [
       { q: 'Quel animal est le premier du zodiaque ?', c: ['Le dragon', 'Le rat', 'Le bœuf'], a: 1, why: 'Il a gagné la course en sautant du dos du bœuf.' },
       { q: 'Que demande 你属什么？', c: ['« Quel est ton métier ? »', '« De quel signe es-tu ? »', '« Où habites-tu ? »'], a: 1, why: '属 shǔ : appartenir à (un signe).' },

@@ -44,7 +44,7 @@ Chaque mot a son enregistrement audio, y compris les différentes lectures des c
 • Caractères simplifiés et traditionnels, au choix ou les deux
 • Dictionnaire : cherchez en français, en pinyin ou en caractères
 • Fiche de chaque mot : caractères en grand, radical et composants, classificateur et phrases d'exemple
-• Culture 文化 : 21 leçons illustrées sur les fêtes, la gastronomie, le savoir-vivre et l’écriture, avec quiz
+• Culture 文化 : 25 leçons illustrées sur les fêtes, la gastronomie, le savoir-vivre, l’écriture, les villes, les ethnies et les dialectes, avec quiz
 • Grammaire 语法 : 37 points du HSK 1 à 4 (了, 把, 比, 是…的…) expliqués en français, avec exemples audio
 • Radicaux 部首 et classificateurs 量词 expliqués en français
 • Favoris et listes personnelles : mots difficiles, voyage, cours… et exercices sur une liste

@@ -139,7 +139,7 @@ export function HomeView({ words, deck, stats, settings, progress, dueCount, onR
               <span className="font-display text-[17px] font-semibold">Culture</span>
               <span className="han text-xs text-muted">文化</span>
             </span>
-            <span className="text-xs text-muted">Fêtes, gastronomie, savoir-vivre, écriture… 21 leçons illustrées</span>
+            <span className="text-xs text-muted">Fêtes, gastronomie, villes, ethnies, dialectes… 25 leçons illustrées</span>
           </span>
         </button>
         <div className="grid grid-cols-2 gap-2">

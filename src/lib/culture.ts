@@ -4,6 +4,7 @@ export interface CultureCategory {
   id: string
   label: string
   zh: string
+  py: string
 }
 
 export interface CultureLesson {
@@ -12,6 +13,8 @@ export interface CultureLesson {
   img: string
   title: string
   zh: string
+  py: string
+  /** Les textes contiennent « {汉字|pīnyīn} » pour chaque groupe de caractères */
   intro: string
   parts: [string, string][]
   fact: string

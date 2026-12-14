@@ -200,6 +200,39 @@ const ART = {
     <path d="M30 170 h60 M40 150 l10 20 M80 150 l-10 20" stroke="${C.jade}" stroke-width="6" stroke-linecap="round"/>
     <circle cx="40" cy="176" r="12" fill="none" stroke="${C.ink}" stroke-width="5"/><circle cx="82" cy="176" r="12" fill="none" stroke="${C.ink}" stroke-width="5"/>
     <path d="M230 120 h70 l-6 50 h-58 z" fill="${C.red}"/><path d="M244 120 q20 -26 40 0" stroke="${C.red}" stroke-width="5" fill="none"/>`,
+  montagnes: bg('#f6e3c4', `<circle cx="250" cy="46" r="22" fill="${C.mand}" opacity=".8"/>`) + `
+    ${[[40, 70, 60], [95, 40, 50], [150, 64, 46], [205, 34, 54], [265, 58, 50], [310, 80, 40]].map(([x, top, w]) => `<path d="M${x - w / 2} 150 q0 -${150 - top} ${w / 2} -${150 - top} q${w / 2} 0 ${w / 2} ${150 - top} z" fill="#8fbf9f" opacity=".7"/>`).join('')}
+    ${[[70, 90, 50], [130, 74, 44], [235, 84, 52], [290, 100, 40]].map(([x, top, w]) => `<path d="M${x - w / 2} 156 q0 -${156 - top} ${w / 2} -${156 - top} q${w / 2} 0 ${w / 2} ${156 - top} z" fill="${C.jade}"/>`).join('')}
+    <path d="M0 150 q80 -8 160 4 t160 -4 v50 h-320 z" fill="${C.blue}"/>
+    <path d="M20 168 q60 -6 120 2 M170 180 q60 -8 130 0" stroke="#fff" stroke-width="2" opacity=".5" fill="none"/>
+    <path d="M140 170 h50 q-6 10 -20 10 h-12 q-14 0 -18 -10 z" fill="${C.brown}"/>
+    <path d="M152 170 q14 -18 28 0" fill="${C.or}"/>
+    <path d="M186 170 l20 -26" stroke="${C.ink}" stroke-width="2"/>
+    <circle cx="160" cy="160" r="4" fill="${C.ink}"/><path d="M152 158 l16 -4 l-8 -6 z" fill="${C.or}"/>`,
+
+  gratteciel: bg(C.night, dots('#fff')) + `
+    <circle cx="60" cy="40" r="16" fill="${C.sky}"/>
+    ${[[20, 90, 34], [58, 70, 28], [210, 60, 30], [244, 26, 26], [274, 80, 34]].map(([x, top, w]) => `<rect x="${x}" y="${top}" width="${w}" height="${170 - top}" fill="#4a5585"/>${Array.from({ length: Math.floor((160 - top) / 14) }, (_, j) => `<rect x="${x + 6}" y="${top + 8 + j * 14}" width="${w - 12}" height="4" fill="${C.or}" opacity="${0.3 + (j % 3) * 0.2}"/>`).join('')}`).join('')}
+    <path d="M244 26 l13 -14 l13 14 z" fill="#4a5585"/>
+    <path d="M150 170 V40" stroke="#c9cbe0" stroke-width="5"/>
+    <path d="M128 170 l18 -60 M172 170 l-18 -60" stroke="#c9cbe0" stroke-width="5"/>
+    <circle cx="150" cy="110" r="20" fill="${C.red2}"/><circle cx="150" cy="62" r="13" fill="${C.red2}"/><circle cx="150" cy="40" r="5" fill="${C.red2}"/>
+    <path d="M150 40 V8" stroke="#c9cbe0" stroke-width="3"/>
+    <path d="M0 170 h320 v30 h-320 z" fill="#1f2642"/>
+    <path d="M10 182 h60 M120 188 h70 M230 182 h70" stroke="${C.or}" stroke-width="2" opacity=".5"/>`,
+
+  motifs: bg(C.cream) + `
+    ${[[0, C.red], [40, C.jade], [80, C.night], [120, C.mand], [160, C.blue]].map(([y, col], k) => `<rect x="0" y="${y}" width="320" height="40" fill="${col}"/>${Array.from({ length: 16 }, (_, i) => k % 2
+      ? `<path d="M${i * 20} ${y + 20} l10 -12 l10 12 l-10 12 z" fill="${C.or}"/><circle cx="${i * 20 + 10}" cy="${y + 20}" r="3" fill="${col}"/>`
+      : `<path d="M${i * 20} ${y + 32} l10 -24 l10 24" stroke="${k ? C.cream : C.or}" stroke-width="3" fill="none"/><circle cx="${i * 20 + 10}" cy="${y + 30}" r="2.5" fill="#fff"/>`).join('')}`).join('')}
+    <rect x="0" y="38" width="320" height="4" fill="${C.ink}" opacity=".3"/><rect x="0" y="118" width="320" height="4" fill="${C.ink}" opacity=".3"/>`,
+
+  bulles: bg('#e7f0f7', dots(C.blue)) + `
+    ${[[24, 22, C.red, '你好', 'nǐ hǎo'], [170, 46, C.jade, '你好', 'néih hóu'], [60, 112, C.mand, '侬好', 'nóng hó']].map(([x, y, col, zh, py]) => `
+      <rect x="${x}" y="${y}" width="128" height="62" rx="20" fill="${col}"/>
+      <path d="M${x + 30} ${y + 60} l-6 18 l22 -18 z" fill="${col}"/>
+      <text x="${x + 64}" y="${y + 34}" font-size="26" text-anchor="middle" fill="#fff" font-family="serif" font-weight="bold">${zh}</text>
+      <text x="${x + 64}" y="${y + 52}" font-size="13" text-anchor="middle" fill="#fff" font-family="sans-serif" opacity=".9">${py}</text>`).join('')}`,
 }
 
 mkdirSync('public/culture', { recursive: true })
