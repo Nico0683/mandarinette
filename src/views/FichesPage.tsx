@@ -1,4 +1,4 @@
-import { Download, FileText, Printer } from 'lucide-react'
+import { Download, FileText, Loader2, Printer } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Page } from '../components/Page'
 import type { Settings } from '../lib/settings'
@@ -76,12 +76,42 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   )
 }
 
+/** Télécharge le vrai fichier PDF (et non la page de l'appli) sous un nom lisible */
+async function save(f: Fiche) {
+  const url = `${base}fiches/${f.file}`
+  const r = await fetch(url)
+  const blob = await r.blob()
+  if (!r.ok || !blob.type.includes('pdf')) throw new Error('pas un PDF')
+  const href = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = href
+  a.download = f.download
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(href), 60_000)
+}
+
 function Row({ f, highlight }: { f: Fiche; highlight?: boolean }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
   const size = f.size > 1024 * 1024 ? `${(f.size / 1024 / 1024).toFixed(1).replace('.', ',')} Mo` : `${Math.round(f.size / 1024)} Ko`
   const group = f.group.startsWith('Vocabulaire') ? f.group.replace('Vocabulaire ', '') : ''
   return (
     <li>
-      <a href={`${base}fiches/${f.file}`} download={f.download} target="_blank" rel="noopener" className="flex items-center gap-3 px-3.5 py-3 active:bg-line">
+      <a
+        href={`${base}fiches/${f.file}`}
+        download={f.download}
+        onClick={(e) => {
+          e.preventDefault()
+          if (state === 'busy') return
+          setState('busy')
+          save(f).then(
+            () => setState('done'),
+            () => setState('error'),
+          )
+        }}
+        className="flex items-center gap-3 px-3.5 py-3 active:bg-line"
+      >
         <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${highlight ? 'bg-mandarine text-ink' : 'bg-accent-soft text-accent'}`}>
           <FileText size={20} />
         </span>
@@ -90,11 +120,17 @@ function Row({ f, highlight }: { f: Fiche; highlight?: boolean }) {
             {f.title}
             {highlight && group && <span className="ml-1.5 text-xs font-medium text-muted">{group}</span>}
           </span>
-          <span className="block truncate text-xs text-muted">
-            {f.desc} · {f.pages} page{f.pages > 1 ? 's' : ''} · {size}
+          <span className={`block truncate text-xs ${state === 'error' ? 'text-vermillon' : state === 'done' ? 'text-jade' : 'text-muted'}`}>
+            {state === 'busy'
+              ? `Téléchargement… (${size})`
+              : state === 'done'
+                ? 'Téléchargé : voir vos téléchargements'
+                : state === 'error'
+                  ? 'Échec : vérifiez la connexion et réessayez'
+                  : `${f.desc} · ${f.pages} page${f.pages > 1 ? 's' : ''} · ${size}`}
           </span>
         </span>
-        <Download size={20} className="shrink-0 text-accent" />
+        {state === 'busy' ? <Loader2 size={20} className="shrink-0 animate-spin text-accent" /> : <Download size={20} className="shrink-0 text-accent" />}
       </a>
     </li>
   )

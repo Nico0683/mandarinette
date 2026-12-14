@@ -33,6 +33,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,json}'],
         // Rappel quotidien (notifications)
         importScripts: ['rappel-sw.js'],
+        // Les fichiers ouverts directement (fiches PDF, confidentialité) ne doivent pas recevoir la page de l'appli
+        navigateFallbackDenylist: [/\/fiches\//, /\.pdf$/, /confidentialite/],
         // ~3 000 fichiers de tracés : mis en cache à la demande plutôt que préchargés
         globIgnores: ['hanzi-data/**', 'audio/**', 'phrases/**', 'examples/**', 'og.png'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
