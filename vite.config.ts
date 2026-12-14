@@ -54,6 +54,12 @@ export default defineConfig({
             options: { cacheName: 'phrases-v1', expiration: { maxEntries: 1000 }, cacheableResponse: { statuses: [200] } },
           },
           {
+            // Fiches PDF : gardées après le premier téléchargement, mises à jour en arrière-plan
+            urlPattern: ({ url }) => url.pathname.includes('/fiches/') && url.pathname.endsWith('.pdf'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'fiches-v1', expiration: { maxEntries: 30 }, cacheableResponse: { statuses: [200] } },
+          },
+          {
             // Phrases d'exemple (64 fichiers) : à la demande, mises à jour en arrière-plan
             urlPattern: ({ url }) => url.pathname.includes('/examples/'),
             handler: 'StaleWhileRevalidate',

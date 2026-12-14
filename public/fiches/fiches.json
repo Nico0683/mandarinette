@@ -1,0 +1,214 @@
+{
+ "fiches": [
+  {
+   "id": "hsk3-1",
+   "file": "hsk3-1.pdf",
+   "group": "Vocabulaire HSK 3.0",
+   "title": "HSK 1",
+   "desc": "506 mots",
+   "download": "Mandarinette - Vocabulaire HSK 3.0 niveau 1.pdf",
+   "pages": 16,
+   "size": 405872
+  },
+  {
+   "id": "hsk3-2",
+   "file": "hsk3-2.pdf",
+   "group": "Vocabulaire HSK 3.0",
+   "title": "HSK 2",
+   "desc": "750 mots",
+   "download": "Mandarinette - Vocabulaire HSK 3.0 niveau 2.pdf",
+   "pages": 23,
+   "size": 599267
+  },
+  {
+   "id": "hsk3-3",
+   "file": "hsk3-3.pdf",
+   "group": "Vocabulaire HSK 3.0",
+   "title": "HSK 3",
+   "desc": "953 mots",
+   "download": "Mandarinette - Vocabulaire HSK 3.0 niveau 3.pdf",
+   "pages": 29,
+   "size": 737233
+  },
+  {
+   "id": "hsk3-4",
+   "file": "hsk3-4.pdf",
+   "group": "Vocabulaire HSK 3.0",
+   "title": "HSK 4",
+   "desc": "972 mots",
+   "download": "Mandarinette - Vocabulaire HSK 3.0 niveau 4.pdf",
+   "pages": 30,
+   "size": 811316
+  },
+  {
+   "id": "hsk3-5",
+   "file": "hsk3-5.pdf",
+   "group": "Vocabulaire HSK 3.0",
+   "title": "HSK 5",
+   "desc": "1 059 mots",
+   "download": "Mandarinette - Vocabulaire HSK 3.0 niveau 5.pdf",
+   "pages": 32,
+   "size": 889989
+  },
+  {
+   "id": "hsk3-6",
+   "file": "hsk3-6.pdf",
+   "group": "Vocabulaire HSK 3.0",
+   "title": "HSK 6",
+   "desc": "1 123 mots",
+   "download": "Mandarinette - Vocabulaire HSK 3.0 niveau 6.pdf",
+   "pages": 34,
+   "size": 937751
+  },
+  {
+   "id": "hsk3-7-9",
+   "file": "hsk3-7-9.pdf",
+   "group": "Vocabulaire HSK 3.0",
+   "title": "HSK 7–9",
+   "desc": "5 606 mots",
+   "download": "Mandarinette - Vocabulaire HSK 3.0 niveau 7–9.pdf",
+   "pages": 174,
+   "size": 3306589
+  },
+  {
+   "id": "hsk2-1",
+   "file": "hsk2-1.pdf",
+   "group": "Vocabulaire HSK 2.0",
+   "title": "HSK 1",
+   "desc": "150 mots",
+   "download": "Mandarinette - Vocabulaire HSK 2.0 niveau 1.pdf",
+   "pages": 5,
+   "size": 227166
+  },
+  {
+   "id": "hsk2-2",
+   "file": "hsk2-2.pdf",
+   "group": "Vocabulaire HSK 2.0",
+   "title": "HSK 2",
+   "desc": "147 mots",
+   "download": "Mandarinette - Vocabulaire HSK 2.0 niveau 2.pdf",
+   "pages": 5,
+   "size": 221115
+  },
+  {
+   "id": "hsk2-3",
+   "file": "hsk2-3.pdf",
+   "group": "Vocabulaire HSK 2.0",
+   "title": "HSK 3",
+   "desc": "298 mots",
+   "download": "Mandarinette - Vocabulaire HSK 2.0 niveau 3.pdf",
+   "pages": 10,
+   "size": 409554
+  },
+  {
+   "id": "hsk2-4",
+   "file": "hsk2-4.pdf",
+   "group": "Vocabulaire HSK 2.0",
+   "title": "HSK 4",
+   "desc": "598 mots",
+   "download": "Mandarinette - Vocabulaire HSK 2.0 niveau 4.pdf",
+   "pages": 18,
+   "size": 642024
+  },
+  {
+   "id": "hsk2-5",
+   "file": "hsk2-5.pdf",
+   "group": "Vocabulaire HSK 2.0",
+   "title": "HSK 5",
+   "desc": "1 298 mots",
+   "download": "Mandarinette - Vocabulaire HSK 2.0 niveau 5.pdf",
+   "pages": 39,
+   "size": 1078465
+  },
+  {
+   "id": "hsk2-6",
+   "file": "hsk2-6.pdf",
+   "group": "Vocabulaire HSK 2.0",
+   "title": "HSK 6",
+   "desc": "2 500 mots",
+   "download": "Mandarinette - Vocabulaire HSK 2.0 niveau 6.pdf",
+   "pages": 77,
+   "size": 1845913
+  },
+  {
+   "id": "grammaire-hsk1",
+   "file": "grammaire-hsk1.pdf",
+   "group": "Grammaire",
+   "title": "Grammaire HSK 1",
+   "desc": "14 points expliqués",
+   "download": "Mandarinette - Grammaire HSK 1.pdf",
+   "pages": 7,
+   "size": 173157
+  },
+  {
+   "id": "grammaire-hsk2",
+   "file": "grammaire-hsk2.pdf",
+   "group": "Grammaire",
+   "title": "Grammaire HSK 2",
+   "desc": "10 points expliqués",
+   "download": "Mandarinette - Grammaire HSK 2.pdf",
+   "pages": 5,
+   "size": 161575
+  },
+  {
+   "id": "grammaire-hsk3",
+   "file": "grammaire-hsk3.pdf",
+   "group": "Grammaire",
+   "title": "Grammaire HSK 3",
+   "desc": "9 points expliqués",
+   "download": "Mandarinette - Grammaire HSK 3.pdf",
+   "pages": 5,
+   "size": 155956
+  },
+  {
+   "id": "grammaire-hsk4",
+   "file": "grammaire-hsk4.pdf",
+   "group": "Grammaire",
+   "title": "Grammaire HSK 4",
+   "desc": "4 points expliqués",
+   "download": "Mandarinette - Grammaire HSK 4.pdf",
+   "pages": 2,
+   "size": 110464
+  },
+  {
+   "id": "voyage",
+   "file": "voyage.pdf",
+   "group": "Autres fiches",
+   "title": "Phrases de voyage",
+   "desc": "75 phrases utiles",
+   "download": "Mandarinette - Phrases de voyage.pdf",
+   "pages": 5,
+   "size": 119640
+  },
+  {
+   "id": "themes",
+   "file": "themes.pdf",
+   "group": "Autres fiches",
+   "title": "Vocabulaire par thème",
+   "desc": "17 thèmes",
+   "download": "Mandarinette - Vocabulaire par thème.pdf",
+   "pages": 62,
+   "size": 1383463
+  },
+  {
+   "id": "culture",
+   "file": "culture.pdf",
+   "group": "Autres fiches",
+   "title": "Vocabulaire de la culture",
+   "desc": "31 leçons",
+   "download": "Mandarinette - Vocabulaire de la culture.pdf",
+   "pages": 8,
+   "size": 161476
+  },
+  {
+   "id": "classificateurs",
+   "file": "classificateurs.pdf",
+   "group": "Autres fiches",
+   "title": "Classificateurs",
+   "desc": "78 classificateurs",
+   "download": "Mandarinette - Classificateurs.pdf",
+   "pages": 4,
+   "size": 217596
+  }
+ ]
+}

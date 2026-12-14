@@ -5,13 +5,14 @@ import type { Settings } from '../lib/settings'
 import type { Deck } from '../lib/storage'
 
 /** Pages annexes, ouvertes depuis l'accueil ou le bouton central (chargées à la demande) */
-export type Annex = 'lists' | 'themes' | 'radicals' | 'classifiers' | 'culture' | 'travel'
+export type Annex = 'lists' | 'themes' | 'radicals' | 'classifiers' | 'culture' | 'travel' | 'fiches'
 
 const ListsPage = lazy(() => import('../views/ListsPage').then((m) => ({ default: m.ListsPage })))
 const ThemesPage = lazy(() => import('../views/ThemesPage').then((m) => ({ default: m.ThemesPage })))
 const RadicalsPage = lazy(() => import('../views/RadicalsPage').then((m) => ({ default: m.RadicalsPage })))
 const ClassifiersPage = lazy(() => import('../views/ClassifiersPage').then((m) => ({ default: m.ClassifiersPage })))
 const CulturePage = lazy(() => import('../views/CulturePage').then((m) => ({ default: m.CulturePage })))
+const FichesPage = lazy(() => import('../views/FichesPage').then((m) => ({ default: m.FichesPage })))
 const TravelPage = lazy(() => import('../views/TravelPage').then((m) => ({ default: m.TravelPage })))
 
 interface Props {
@@ -39,6 +40,7 @@ export function Annexes({ annex, lesson, words, deck, settings, onWrite, onPract
       {annex === 'radicals' && <RadicalsPage {...common} />}
       {annex === 'classifiers' && <ClassifiersPage {...common} onPractice={() => onPractice('measure')} />}
       {annex === 'travel' && <TravelPage onClose={onClose} />}
+      {annex === 'fiches' && <FichesPage settings={settings} onClose={onClose} />}
     </Suspense>
   )
 }

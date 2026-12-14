@@ -1,4 +1,4 @@
-import { ChevronRight, Compass, Layers, Plane, Sparkles, Star, X, type LucideIcon } from 'lucide-react'
+import { ChevronRight, Compass, FileDown, Layers, Plane, Sparkles, Star, X, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { dailyDone } from '../lib/daily'
 import { FAMILIES, MODES, type Mode } from '../lib/modes'
@@ -84,6 +84,16 @@ export function ActivitySheet({ dueCount, onDaily, onReview, onGrammar, onPracti
           <Small zh="部" title="Radicaux" onClick={go(() => onAnnex('radicals'))} />
           <Small zh="量" title="Classificateurs" onClick={go(() => onAnnex('classifiers'))} />
         </div>
+        <button type="button" onClick={go(() => onAnnex('fiches'))} className="mt-1.5 flex w-full items-center gap-3 rounded-2xl border border-line bg-card px-3.5 py-3 text-left active:scale-[0.98]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+            <FileDown size={19} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Fiches PDF</span>
+            <span className="block truncate text-xs text-muted">Listes HSK, grammaire, voyage à télécharger</span>
+          </span>
+          <ChevronRight size={18} className="text-muted" />
+        </button>
       </div>
     </div>
   )

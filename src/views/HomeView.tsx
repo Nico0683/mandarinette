@@ -1,4 +1,4 @@
-import { ChevronRight, CircleHelp, Compass, Flame, Layers, Sparkles, Star } from 'lucide-react'
+import { ChevronRight, CircleHelp, Compass, FileDown, Flame, Layers, Sparkles, Star } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { AudioButton } from '../components/AudioButton'
 import { GoalRing } from '../components/GoalRing'
@@ -139,6 +139,16 @@ export function HomeView({ words, deck, settings, progress, dueCount, onReview, 
           <Mini icon={<span className="han text-lg leading-none">部</span>} title="Radicaux" onClick={() => onAnnex('radicals')} />
           <Mini icon={<span className="han text-lg leading-none">量</span>} title="Classif." onClick={() => onAnnex('classifiers')} />
         </div>
+        <button type="button" onClick={() => onAnnex('fiches')} className="mt-2 flex w-full items-center gap-3 rounded-2xl border border-line bg-card px-3.5 py-3 text-left active:scale-[0.98]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+            <FileDown size={19} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Fiches PDF</span>
+            <span className="block truncate text-xs text-muted">Listes HSK, grammaire, voyage : à télécharger ou imprimer</span>
+          </span>
+          <ChevronRight size={18} className="text-muted" />
+        </button>
       </Section>
 
       <button type="button" onClick={onTour} className="mx-auto mt-6 flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-muted">
